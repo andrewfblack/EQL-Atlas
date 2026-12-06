@@ -1,0 +1,53 @@
+EverQuest Legends: remaining unlinked exit labels in the installed map pack
+318 of 382 recognized exit markers link to a map. 64 markers (49 distinct labels, case-insensitive) remain unlinked. Includes same-map and ambiguous destinations.
+
+Label | Map file short names | Occurrences
+Portal to Island 1 (above) | airplane | 1
+Portal to Island 1 (Thunder Spirits) | airplane | 1
+Portal to Island 1.5 Noble Dojorn (Key of Swords) | airplane | 1
+Portal to Island 2 Azarack (Key of the Misplaced) | airplane | 2
+Portal to Island 3 Gorgalisk (Key of Misfortune) | airplane | 1
+Portal to Island 4 Pegasus (Key of Beasts) | airplane | 1
+Portal to Island 5 Spiroc (Avian Key) | airplane | 1
+Portal to Island 6 Bees (Key of the Swarm) | airplane | 1
+Portal to Island 7 Drakes(Key of Scale) | airplane | 1
+Portal to Island 8 Veeshan (Veeshan's Key) | airplane | 1
+Portal to Quest Room (Efreeti's Key) | airplane | 1
+portal to Tower | freportw | 1
+To Blightfire Moors | stonehive | 1
+to Butcherblock/Ocean of Tears/Qeynos | freporte | 1
+to Cabilis | timorous | 1
+To Direwind Cliffs | ashengate | 1
+To Dragonscale Hills | crystallos | 1
+to Eastern Wastes | greatdivide, kael | 2
+to Enchanter Guild | felwitheb | 1
+to Erud's Crossing or Freeport (boat or translocator) | qeynos | 1
+to Erudin City (in zone) | erudnext | 1
+to Erudin Docks (in zone) | erudnext | 1
+to Erudin or South Qeynos (boat or translocator) | erudsxing | 1
+to Fungus Grove | echo | 1
+to Griegs End | dawnshroud | 1
+to Grimling Forest | hollowshade, tenebrous | 2
+to Katta Castellum | tenebrous | 1
+To Korascian Warrens | toskirakk | 1
+to Lake of ill Omen | cabwest, firiona | 3
+To Loping Plains | hillsofshade | 1
+to Magician Guild | felwitheb | 1
+to Maiden's Eye | dawnshroud | 1
+to Netherbian Lair | dawnshroud, nexus | 2
+to North Qeynos | qeynos | 2
+to Sanctus Seru | dawnshroud | 1
+to Shadeweaver's Thicket | paludal, sharvahl | 2
+to Siren's Grotto | cobaltscar | 1
+to Skyshrine | cobaltscar | 1
+to South Qeynos | qeynos2 | 2
+to The Deep | echo | 1
+to The Lake of Ill Omen | frontiermtns, veksar, warslikswood | 3
+To The Void | toskirakk | 1
+to Tomar's Terrorfields | dreadlands, swampofnohope | 3
+to Velketor's Labyrinth | greatdivide | 1
+to Wakening Lands | kael | 1
+to Wizard Guild | felwitheb | 1
+to Zone in | charasis | 3
+translocator to Butcherblock/Field of Bone | timorous | 1
+translocator to Oasis of Marr/Field of Bone | timorous | 1

@@ -1,0 +1,140 @@
+EverQuest Legends: unlinked exit labels in the installed map pack
+128 of 382 recognized exit markers link to a map. 254 markers (136 distinct labels, case-insensitive) do not. Includes same-map and ambiguous destinations.
+
+Label | Map file short names | Occurrences
+portal to Innothule Swamp | gukbottom | 1
+Portal to Island 1 (above) | airplane | 1
+Portal to Island 1 (Thunder Spirits) | airplane | 1
+Portal to Island 1.5 Noble Dojorn (Key of Swords) | airplane | 1
+Portal to Island 2 Azarack (Key of the Misplaced) | airplane | 2
+Portal to Island 3 Gorgalisk (Key of Misfortune) | airplane | 1
+Portal to Island 4 Pegasus (Key of Beasts) | airplane | 1
+Portal to Island 5 Spiroc (Avian Key) | airplane | 1
+Portal to Island 6 Bees (Key of the Swarm) | airplane | 1
+Portal to Island 7 Drakes(Key of Scale) | airplane | 1
+Portal to Island 8 Veeshan (Veeshan's Key) | airplane | 1
+portal to Neriak - Third Gate | hole | 1
+Portal to Quest Room (Efreeti's Key) | airplane | 1
+portal to The Plane of Fear | feerrott | 1
+portal to Tower | freportw | 1
+To Blightfire Moors | stonehive | 1
+to Butcherblock Mountains | gfaydark, kaladima | 2
+to Butcherblock/Ocean of Tears/Qeynos | freporte | 1
+to Cabilis | fieldofbone, swampofnohope, timorous, warslikswood | 4
+to Castle Nektropos | lakenerius | 1
+to Clan Crushbone | gfaydark | 1
+to Dagnor's Cauldron | butcher, kedge, unrest | 3
+To Direwind Cliffs | ashengate | 1
+To Dragonscale Hills | crystallos | 1
+to Eastern Wastes | greatdivide, kael | 2
+to Echo Caverns | shadowhaven | 3
+to Enchanter Guild | felwitheb | 1
+to Erud's Crossing (ferry to ship) | erudnext | 1
+to Erud's Crossing (translocator) | erudnext | 1
+to Erud's Crossing or Freeport (boat or translocator) | qeynos | 1
+to Erudin City (in zone) | erudnext | 1
+to Erudin Docks (in zone) | erudnext | 1
+to Erudin or South Qeynos (boat or translocator) | erudsxing | 1
+to Everfrost Peaks | blackburrow, halas, permafrost | 3
+to Frontier Mountains | burningwood, dreadlands, droga, nurga, overthere | 5
+to Fungus Grove | echo | 1
+to Griegs End | dawnshroud | 1
+to Grimling Forest | hollowshade, tenebrous | 2
+to Highpass Hold | eastkarana, highkeep, kithicor | 4
+to Hollowshade Moor | paludal, sharvahl | 2
+to Howling Stones | overthere | 1
+to Icewell Keep | thurgadina | 2
+to Innothule Swamp | feerrott, grobb, guktop, sro | 4
+to Karnor's Castle | dreadlands | 1
+to Katta Castellum | tenebrous | 1
+to Kedge Keep | cauldron | 1
+to Kithicor Forest | commons, highpass, rivervale | 3
+To Korascian Warrens | toskirakk | 1
+to Lake of ill Omen | cabwest, firiona | 3
+to Lake Rathetear | arena, rathemtn, southkarana | 3
+To Loping Plains | hillsofshade | 1
+to Magician Guild | felwitheb | 1
+to Maiden's Eye | dawnshroud | 1
+to Nagafen's Lair (SolB) | lavastorm, soldunga | 7
+to Nagafen's Lair (SolB) One-Way | soldunga | 1
+to Nektulos Forest | ecommons, lakenerius, lavastorm, neriaka | 4
+to Neriak - Commons | neriaka, neriakc, timorous | 3
+to Neriak - Foreign Quarter | nektulos, neriakb | 3
+to Neriak - Third Gate | neriakb | 1
+to Netherbian Lair | dawnshroud, nexus | 2
+to North Qeynos | qeynos | 2
+to North Qeynos (East) | qcat | 1
+to North Qeynos (near Crow's) | qcat | 1
+to North Qeynos (near hidden pool) | qcat | 1
+to North Qeynos (near Rogue Guild) | qcat | 1
+to Oasis of Marr | nro, sro | 2
+to Paludal Caverns | hollowshade, shadowhaven | 3
+to Permafrost Keep | everfrost | 1
+To Plane of Knowledge | barter, bazaar | 2
+to Qeynos Hills | blackburrow, qey2hh1, qeynos2, qrg | 4
+to Sanctus Seru | dawnshroud | 1
+to Shadeweaver's Thicket | paludal, sharvahl | 2
+to Siren's Grotto | cobaltscar | 1
+to Skyfire Mountains | burningwood, overthere | 2
+to Skyshrine | cobaltscar | 1
+to Solusek's Eye (SolA) | lavastorm, soldungb | 6
+to South Kaladim | butcher, kaladimb, timorous | 4
+to South Qeynos | qeynos2 | 2
+to South Qeynos (near Arena) | qcat | 1
+to South Qeynos (near Bank) | qcat | 1
+to South Qeynos (near Docks) | qcat | 1
+to Surefall Glade | qeytoqrg | 1
+to Temple of Cazic-Thule | feerrott | 1
+to The Burning Woods | chardok, dreadlands, frontiermtns, skyfire | 4
+to The Butcherblock Mountains | cauldron | 1
+to The Castle of Mistmoore | lfaydark | 1
+to The City of Guk | gukbottom, innothule | 5
+to The City of Mist | emeraldjungle | 1
+to The City of Thurgadin | greatdivide, thurgadinb | 3
+to The Crypt of Dalnir | warslikswood | 1
+to The Deep | echo | 1
+to The Eastern Plains of Karana | beholder, northkarana | 2
+to The Estate of Unrest | cauldron | 1
+to The Feerott | innothule | 1
+to The Gorge of King Xorbb | eastkarana, runnyeye | 2
+to The Lair of the Splitpaw | southkarana | 1
+to The Lake of Ill Omen | frontiermtns, veksar, warslikswood | 3
+to The Lavastorm Mountains | najena, nektulos, soldunga, soldungb, soltemple | 5
+to The Lesser Faydark | gfaydark, mistmoore, steamfont | 3
+to The Liberated Citadel of Runnyeye | beholder, misty | 2
+to The Mines of Nurga | droga, frontiermtns | 3
+to The Northern Plains of Karana | eastkarana, qey2hh1, southkarana | 3
+to The Ocean of Tears (boat or translocator) | butcher | 1
+to The Plane of Hate (click) | oasis | 1
+to The Qeynos Aquaduct System | qeynos | 1
+to The Qeynos Aqueduct System | qeynos, qeynos2 | 6
+to The Rathe Mountains | feerrott, lakerathe | 2
+to The Ruins of Old Guk | guktop | 4
+to The Ruins of Old Paineel (Hole - jump) | paineel | 1
+to The Ruins of Old Paineel (Hole) | paineel | 1
+to The Ruins of Sebilis | trakanon | 1
+to The Skyfire Mountains | veeshan | 3
+to The Southern Desert of Ro | innothule, oasis | 2
+to The Southern Plains of Karana | lakerathe, northkarana, paw | 3
+to The Steamfont Mountains | akanon, lfaydark | 2
+to The Stonebrunt Mountains | warrens | 1
+to The Temple of Droga | frontiermtns, nurga | 3
+to The Temple of Solusek Ro | lavastorm | 1
+To The Void | toskirakk | 1
+to The Western Plains of Karana | northkarana, qeytoqrg | 2
+to Timorous Deep | overthere | 1
+to Tomar's Terrorfields | dreadlands, swampofnohope | 3
+to Toxullia Forest | paineel | 1
+to Toxxulia Forest | erudnext, kerraridge | 2
+to Veeshan's Peak (click) | skyfire | 1
+to Velketor's Labyrinth | greatdivide | 1
+to Wakening Lands | kael | 1
+to Warslik's Woods | cabwest, overthere | 3
+to Warsliks Woods | dalnir, fieldofbone | 4
+to West Commonlands | befallen, ecommons, kithicor | 3
+to Western Cabilis | cabeast | 1
+to Wizard Guild | felwitheb | 1
+to Zone in | charasis | 3
+translocator to Butcherblock/Field of Bone | timorous | 1
+translocator to Oasis of Marr/Field of Bone | timorous | 1
+translocator to Timorous Deep | fieldofbone | 1
