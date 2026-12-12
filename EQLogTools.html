@@ -615,7 +615,6 @@
     <select id="installPreset">
       <option value="windows">Windows · Daybreak default</option>
       <option value="wine">Wine · Default prefix</option>
-      <option value="lutris">Wine / Lutris · EQL Map Tools local example</option>
       <option value="custom">Custom install</option>
     </select>
     <p id="installHint"><small id="installInstructions"></small><br><code id="installExpectedPath"></code></p>
@@ -892,7 +891,6 @@ const daybreakInstall='Daybreak Game Company/Installed Games/EverQuest Legends';
 const installPresets={
   windows:`C:\\Users\\Public\\${daybreakInstall.replaceAll('/','\\')}`,
   wine:`~/.wine/drive_c/users/Public/${daybreakInstall}`,
-  lutris:`/home/andrewblack/Games/everquest/prefix/drive_c/users/Public/${daybreakInstall}`,
 };
 function renderInstallPaths() {
   const preset=$('installPreset').value, custom=preset==='custom';
