@@ -25,7 +25,7 @@ In the desktop app, open **Settings → Direct Connect**, select the network add
 
 Direct Connect is off by default and uses **unencrypted HTTP on your local network**. Only use it on trusted Wi-Fi; do not forward the port on your router. If prompted by your firewall, allow access on private networks only. You can revoke a device or stop Direct Connect on the PC. Pairings expire after 12 hours or when Direct Connect stops. If the phone can’t reach the PC, check that both devices are on the same subnet; guest Wi-Fi may prevent devices from talking to each other.
 
-On a Linux build host, install [appimagetool](https://github.com/AppImage/appimagetool/releases) or set `APPIMAGETOOL` to its executable path, then run `npm run package:portable -- linux x64 appimage`.
+On a Debian or Ubuntu x64 build host, install `libgdiplus` and [appimagetool](https://github.com/AppImage/appimagetool/releases) (or set `APPIMAGETOOL` to its executable path), then run `npm run package:portable -- linux x64 appimage`. The build copies libgdiplus, its JPEG and GIF libraries and their notices into the AppImage for LanternExtractor.
 
 Under **Settings → Appearance**, select the [themes](themes/) folder next to the HTML file and choose **Moonlit**. Each custom theme has a `theme.json` and can include images in its own `assets/` folder. See the [theme guide](themes/README.md) for supported options.
 

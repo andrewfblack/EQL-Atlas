@@ -40,15 +40,18 @@ await mkdir(out,{recursive:true});
 const target=await mkdtemp(join(out,'.build-'));
 const repo=process.env.GITHUB_REPOSITORY || '';
 const releases=/^[\w.-]+\/[\w.-]+$/.test(repo)?`<meta name="portable-releases" content="https://github.com/${repo}/releases">`:'';
-const app=(await readFile(join(root,'EQLogTools.html'),'utf8')).replace('<!-- pages-install-metadata -->',`<link rel="manifest" href="./manifest.webmanifest">\n<meta name="theme-color" content="#192228">\n${releases}`);
+const app=(await readFile(join(root,'EQLogTools.html'),'utf8')).replace(/<link rel="icon" href="data:[^"]+">/,`<link rel="icon" href="./favicon.ico">
+${[16,32,48,64].map(size=>`<link rel="icon" type="image/png" sizes="${size}x${size}" href="./icons/favicon-${size}.png">`).join('\n')}
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">`).replace('<!-- pages-install-metadata -->',`<link rel="manifest" href="./manifest.webmanifest">\n<meta name="theme-color" content="#192228">\n${releases}`);
+await mkdir(join(target,'icons'));
 await mkdir(join(target,'maps'));
 await Promise.all([
   writeFile(join(target,'index.html'),app),writeFile(join(target,'.nojekyll'),''),
   writeFile(join(target,'maps/catalog.json'),JSON.stringify(records.map(r=>r.entry))),
   copyFile(join(root,'web/sw.js'),join(target,'sw.js')),
   copyFile(join(root,'web/manifest.webmanifest'),join(target,'manifest.webmanifest')),
-  copyFile(join(root,'desktop/eq-log-tools.png'),join(target,'icon.png')),
-  copyFile(join(root,'desktop/eq-log-tools.svg'),join(target,'icon.svg')),
+  copyFile(join(root,'web/favicon.ico'),join(target,'favicon.ico')),
+  ...['favicon-16','favicon-32','favicon-48','favicon-64','apple-touch-icon','icon-192','icon-512','maskable-192','maskable-512'].map(name=>copyFile(join(root,`web/icons/${name}.png`),join(target,`icons/${name}.png`))),
   ...records.map(({entry,png})=>copyFile(png,join(target,'maps',entry.file))),
 ]);
 console.log(`Built ${records.length} online color maps and app shell at ${target}`);

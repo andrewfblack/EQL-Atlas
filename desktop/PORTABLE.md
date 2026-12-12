@@ -20,7 +20,7 @@ If FUSE is unavailable, use `./EQLMapTools-linux-x64.AppImage --appimage-extract
 
 ### Generate local color maps
 
-Go to **Settings → Game Folder → Generate color maps…** and choose your EverQuest Legends installation. The Windows and Linux **x64** packages include LanternExtractor; there is no separate download or .NET installation needed. Linux may need the system `libgdiplus` package for texture rendering. The bundled helper uses LanternExtractor’s existing .NET 6 runtime; use it with your own trusted game installation. Development and ARM64 builds without the bundled helper prompt for a compatible, trusted extractor executable.
+Go to **Settings → Game Folder → Generate color maps…** and choose your EverQuest Legends installation. The Windows and Linux **x64** packages include LanternExtractor; there is no separate download or .NET installation needed. The Linux x64 AppImage includes `libgdiplus` for texture rendering. The Linux ZIP may need the system `libgdiplus` package. The bundled helper uses LanternExtractor’s existing .NET 6 runtime; use it with your own trusted game installation. Development and ARM64 builds without the bundled helper prompt for a compatible, trusted extractor executable.
 
 Select **Keep 3D models (.glb)** (off by default) to save textured models in `EQLogTools-data/generated-maps/models/`. Running again fills in missing models without replacing existing maps or models. Unchecking the box leaves saved models in place. The 104 zones tested used about 763 MB extra (0.8–22.3 MB per model).
 

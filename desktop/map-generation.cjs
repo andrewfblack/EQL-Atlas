@@ -59,6 +59,13 @@ function installMapGeneration({ win, ipcMain, dialog, BrowserWindow, protocol, d
       const summary={generated:0,modelsSaved:0,modelFolder,unsupported,failed,existing:done.size};
       if (!work.length) return summary;
       const packaged=await hasBundled();
+      let env=process.env;
+      if (packaged && process.platform==='linux') {
+        const native=path.join(path.dirname(bundled),'native');
+        if (await fs.access(path.join(native,'libgdiplus.so')).then(()=>true,()=>false)) {
+          env={...process.env,LD_LIBRARY_PATH:[native,process.env.LD_LIBRARY_PATH].filter(Boolean).join(path.delimiter)};
+        }
+      }
       if (!packaged && !converter) {
         const pick=await dialog.showOpenDialog(win,{title:'Choose your trusted LanternExtractor executable',properties:['openFile']});
         if (pick.canceled || signal.aborted) return {canceled:true};
@@ -74,7 +81,7 @@ function installMapGeneration({ win, ipcMain, dialog, BrowserWindow, protocol, d
         if (!win.isDestroyed()) win.webContents.send('maps:progress',{zone,index:i+1,total:work.length});
         const exportDir=path.join(scratch,'Exports',zone), model=path.join(exportDir,'Zone',`${zone}.glb`);
         try {
-          await run(packaged?bundled:converter,[files.get(`${zone}.s3d`)],{cwd:scratch,timeout:75000,signal,windowsHide:true});
+          await run(packaged?bundled:converter,[files.get(`${zone}.s3d`)],{cwd:scratch,env,timeout:75000,signal,windowsHide:true});
           const size=(await fs.stat(model)).size;
           if (size<20 || size>96*1024*1024) throw Error('Unsupported model size.');
           if (needsModel(zone)) {

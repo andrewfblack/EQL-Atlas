@@ -32,6 +32,8 @@ async function jsonBody(req) {
 function createDirectConnect({ request, approve, interfaces = lanInterfaces }) {
   const files = new Map([
     ['/', ['mobile.html', 'text/html; charset=utf-8']],
+    ['/favicon.ico', ['../web/favicon.ico', 'image/x-icon']],
+    ['/apple-touch-icon.png', ['../web/icons/apple-touch-icon.png', 'image/png']],
     ['/mobile.css', ['mobile.css', 'text/css; charset=utf-8']],
     ['/mobile.js', ['mobile.js', 'text/javascript; charset=utf-8']],
   ].map(([url, [file, type]]) => [url, { bytes: readFileSync(path.join(__dirname, file)), type }]));

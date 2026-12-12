@@ -1,7 +1,7 @@
 import { createWriteStream } from 'node:fs';
 import { chmod, cp, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { once } from 'node:events';
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { packager } from '@electron/packager';
@@ -19,13 +19,34 @@ if (!['linux', 'win32'].includes(platform) || !['x64', 'arm64'].includes(arch)) 
 }
 if (format !== 'zip' && (format !== 'appimage' || platform !== 'linux' || process.platform !== 'linux')) throw new Error('AppImage builds require a Linux build host and Linux target.');
 
+async function bundleGdiPlus(app) {
+  if (process.arch !== 'x64') throw Error('Build the x64 AppImage on an x64 Linux host.');
+  const lantern = join(app, 'resources', 'lantern');
+  const native = join(lantern, 'native');
+  await mkdir(native);
+  const files = execFileSync('dpkg-query', ['-L', 'libgdiplus:amd64'], {encoding:'utf8'}).split('\n');
+  const library = files.find(file=>file.endsWith('/libgdiplus.so'));
+  if (!library) throw Error('Install libgdiplus on the AppImage build host.');
+  const deps = execFileSync('ldd', [library], {encoding:'utf8'});
+  if (deps.includes('not found')) throw Error(`Missing libgdiplus dependencies:\n${deps}`);
+  await cp(library, join(native,'libgdiplus.so'), {dereference:true});
+  await cp('/usr/share/doc/libgdiplus/copyright', join(lantern,'third-party-notices/libgdiplus-copyright'));
+  // JPEG and GIF sonames differ across distributions. Keep these private to the extractor.
+  for (const [,name,file] of deps.matchAll(/^\s*(lib(?:jpeg|gif)\.so\.\d+) => (\/\S+)/gm)) {
+    const source = file.replace(/^\/lib\//,'/usr/lib/');
+    const pkg = execFileSync('dpkg-query',['-S',source],{encoding:'utf8'}).split(':')[0];
+    await cp(source,join(native,name),{dereference:true});
+    await cp(`/usr/share/doc/${pkg}/copyright`,join(lantern,'third-party-notices',`${pkg}-copyright`));
+  }
+}
+
 async function buildAppImage(app, label, stage, dist) {
+  if (arch === 'x64') await bundleGdiPlus(app);
   const appRun = join(app, 'AppRun');
   await Promise.all([
     chmod(app, 0o755),
     writeFile(appRun, '#!/bin/sh\nset -eu\nAPPDIR=${APPDIR:-$(dirname "$(readlink -f "$0")")}\nexec "$APPDIR/' + executableName + '" "$@"\n', { mode: 0o755 }),
     cp(join(root, 'desktop', 'eq-log-tools.desktop'), join(app, 'eq-log-tools.desktop')),
-    cp(join(root, 'desktop', 'eq-log-tools.png'), join(app, 'eq-log-tools.png')),
   ]);
   const image = `${label}.AppImage`, output = join(stage, image);
   await new Promise((resolve, reject) => {
@@ -48,6 +69,7 @@ try {
   await mkdir(join(source, 'desktop'), { recursive: true });
   await Promise.all([
     cp(join(root, 'EQLogTools.html'), join(source, 'EQLogTools.html')),
+    ...['desktop/icon.ico','web/favicon.ico','web/icons/apple-touch-icon.png','web/icons/icon-512.png'].map(file=>cp(join(root,file),join(source,file))),
     ...['main.cjs','preload.cjs','direct-connect.cjs','mobile.html','mobile.css','mobile.js','map-generation.cjs','map-renderer.html','map-renderer.js'].map(file=>cp(join(root, 'desktop', file), join(source, 'desktop', file))),
     cp(join(root, 'node_modules', 'qrcode-generator'), join(source, 'node_modules', 'qrcode-generator'), { recursive: true }),
     writeFile(join(source, 'package.json'), JSON.stringify({ name: metadata.name, productName: metadata.productName, version: metadata.version, description: metadata.description, main: metadata.main })),
@@ -58,8 +80,10 @@ try {
     await cp(join(root,'node_modules','three',name),target);
   }
   const [app] = await packager({ dir: source, name: metadata.productName, executableName, platform, arch,
+    icon: platform === 'win32' ? join(root,'desktop','icon.ico') : undefined,
     electronVersion: metadata.devDependencies.electron, out: join(stage, 'out'), asar: true, prune: false });
   await Promise.all([
+    platform === 'linux' && cp(join(root,'web/icons/icon-512.png'),join(app,'eq-log-tools.png')),
     cp(join(root, 'themes'), join(app, 'themes'), { recursive: true, filter: path => !/\.~\d+~$/.test(path) }),
     cp(join(root, 'desktop', 'PORTABLE.md'), join(app, 'README.md')),
     bundleLantern(platform, arch, stage, join(app,'resources','lantern')),

@@ -82,6 +82,7 @@ function wikiUrl(value) {
 
 function createWindow() {
   const win = new BrowserWindow({
+    icon: path.join(__dirname, process.platform === 'win32' ? 'icon.ico' : '../web/icons/icon-512.png'),
     title: app.getName(), width: 1280, height: 850,
     minWidth: 400, minHeight: 330, backgroundColor: '#10161b',
     autoHideMenuBar: true,
