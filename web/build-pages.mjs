@@ -54,7 +54,18 @@ ${[16,32,48,64].map(size=>`<link rel="icon" type="image/png" sizes="${size}x${si
 ${releases}`);
 await mkdir(join(target,'icons'));
 await mkdir(join(target,'maps'));
+const exits=JSON.parse(await readFile(join(root,'web/zone-exits.json'),'utf8'));
+const available=new Set(records.map(({entry})=>entry.zone));
+if (available.size) for (const zone of ['oasis','warslikswood','fearplane']) available.add(zone);
+const links=[];
+for (const [from,destinations] of Object.entries(exits)) {
+  for (const [to,[x,y,z,travel]] of Object.entries(destinations)) {
+    if (from===to || ![x,y,z].every(Number.isFinite) || (travel && !['boat','translocator','portal'].includes(travel))) throw Error(`Invalid exit: ${from} → ${to}`);
+    if (available.has(from) && available.has(to)) links.push({from,to,x,y,z,travel});
+  }
+}
 await Promise.all([
+  writeFile(join(target,'maps/exits.json'),JSON.stringify(links)),
   writeFile(join(target,'index.html'),app),writeFile(join(target,'.nojekyll'),''),
   writeFile(join(target,'maps/catalog.json'),JSON.stringify(records.map(r=>r.entry))),
   copyFile(join(root,'web/sw.js'),join(target,'sw.js')),

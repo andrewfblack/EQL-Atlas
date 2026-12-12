@@ -63,7 +63,7 @@ Choose **Auto Elevation** or **Overview** once to use that style across zones. B
 
 Open **Zone Guide → Zone mobs & loot** to search the current map’s documented NPCs, including common mobs. Select an entry for its level, known drops, and any listed locations. **Map Layers → Named mobs / loot** is optional. Coverage depends on the EQL Wiki; these aren’t live spawns.
 
-Open **EQL Map Tools → Map → Zone routes**, choose a start zone and destination, and select **Find route**. The route uses the fewest marked zone exits in your loaded maps. Choose **Show exit on map** for any step to center that exit. Routes don’t give directions inside zones or verify travel requirements.
+Open **EQL Map Tools → Map → Zone routes**, choose a start zone and destination, and select **Find route**. The web app loads an exit index for all hosted zones, so you can plan a route before opening any intermediate maps. The route uses the fewest marked exits. Choose **Show exit on map** for any step to center that exit. Some zones have no marked departures. Routes don’t give directions inside zones or verify travel requirements.
 
 Select **Start guidance** to highlight the next exit. With a character log open, the guide advances on logged zone changes, shows straight-line distance from your last `/loc`, and offers **Reroute** if you enter a different mapped zone. Enable **Follow my character’s zone** in Settings to switch maps automatically.
 

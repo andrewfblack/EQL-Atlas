@@ -412,7 +412,7 @@
       </div>
       <div class="row"><button id="findRoute" type="submit">Find route</button><button id="routeUseMap" type="button">Start from displayed map</button></div>
     </form>
-    <p><small>Uses marked exits in your loaded maps. Some exits may require a boat, portal, or special access.</small></p>
+    <p><small>Routes use marked exits across all available zones. Some exits may require a boat, portal, or special access.</small></p>
     <p><small id="routeStatus" role="status"></small></p>
   </div>
   <div class="row" style="padding:8px 12px"><button id="startRouteGuidance" type="button" hidden>Start guidance</button></div>
@@ -16876,6 +16876,12 @@ function zoneLink(label, sourceZone=zone, packFor=mapPackFor) {
   return null;
 }
 
+function pointExit(point,source,packFor=mapPackFor) {
+  if (!point.destination) return zoneLink(point.label,source,packFor);
+  const pack=packFor(point.destination);
+  return pack===null?null:{zone:point.destination,pack,name:zoneName(point.destination)};
+}
+
 async function followExit(target) {
   if (!map || (target.zone===zone && target.pack===$('pack').value)) return;
   mapHistory.push({zone,pack:$('pack').value});
@@ -17030,7 +17036,10 @@ async function findZoneRoute(event) {
     const {exits,warning}=await buildRouteGraph(source,preferredPack);
     if (routeRequest!==request || source!==catalog || !$('routeDialog').open) return;
     const steps=shortestZoneRoute(start,end,exits);
-    if (!steps) {status.textContent=`No linked route from ${routeZoneName(start)} to ${routeZoneName(end)} in the loaded maps.${warning}`;return;}
+    if (!steps) {
+      const message=exits.has(start)?`No linked route from ${routeZoneName(start)} to ${routeZoneName(end)}.`:`No marked departures from ${routeZoneName(start)}.`;
+      status.textContent=message+warning;return;
+    }
     routePlan={source,start,end,steps,exits,warning};renderZoneRoute(routePlan);
   } catch {
     if (routeRequest===request) status.textContent='Could not read the loaded maps. Try finding the route again.';
@@ -17043,7 +17052,7 @@ async function buildRouteGraph(source,preferredPack) {
   const packFor=key=>packs.get(key) ?? null, exits=new Map();
   for (const {p,pack,key} of rows) {
     if (pack!==packFor(key)) continue;
-    const target=zoneLink(p.label,key,packFor);if (!target) continue;
+    const target=pointExit(p,key,packFor);if (!target) continue;
     if (!exits.has(key)) exits.set(key,[]);
     exits.get(key).push({from:key,pack,point:p,target});
   }
@@ -17141,9 +17150,9 @@ async function campExitTargets(source, pack) {
   else {
     const files=catalog.get(pack)?.get(source);
     if (!files?.length) return [];
-    points=parseMaps(await Promise.all(files.map(({file})=>file.text())))?.points || [];
+    points=files[0].hosted?.points || parseMaps(await Promise.all(files.map(({file})=>file.text())))?.points || [];
   }
-  return [...new Set(points.filter(p=>!/^\s*(portal|translocator)\b|\b(?:boat|ferry|translocator)\b/i.test(p.label)).map(p=>zoneLink(p.label,source)?.zone).filter(Boolean))];
+  return [...new Set(points.filter(p=>!/^\s*(portal|translocator)\b|\b(?:boat|ferry|translocator)\b/i.test(p.label)).map(p=>pointExit(p,source)?.zone).filter(Boolean))];
 }
 
 async function readCampDirectory(key,signal) {
@@ -18228,8 +18237,8 @@ function indexMapLabels(source) {
       if (catalog!==source) break;
       const batch=await Promise.all(jobs.slice(i,i+8).map(async ({pack,key,layers})=>{
         try {
-          const texts=await Promise.all(layers.map(({file})=>file.text()));
-          return (parseMaps(texts,true)?.points || []).map(p=>({p,pack,key}));
+          const points=layers[0]?.hosted?.points || parseMaps(await Promise.all(layers.map(({file})=>file.text())),true)?.points || [];
+          return points.map(p=>({p,pack,key}));
         } catch {unreadable++;return [];}
       }));
       for (const items of batch) rows.push(...items);
@@ -18319,15 +18328,15 @@ async function loadZone() {
   try {
     const texts=await Promise.all(entries.sort((a,b)=>a.layer-b.layer).map(e=>e.file.text()));
     if (id!==loadId) return;
-    map=entries[0]?.hosted ? {...entries[0].hosted,lines:[],points:[]} : parseMaps(texts);
+    map=entries[0]?.hosted ? {...entries[0].hosted,lines:[]} : parseMaps(texts);
     if (!map) throw new Error('No usable L or P records in these files.');
-    for (const point of map.points) point.exit=zoneLink(point.label);
+    for (const point of map.points) point.exit=pointExit(point,zone);
     map.landmarks=zoneLandmarks(map.points);
     $('empty').hidden=true;
     for (const key of ['query','searchAllMaps','fit','pinMode']) $(key).disabled=false;
     $('filter').checked=false;
     $('height').min=Math.floor(map.minZ);$('height').max=Math.ceil(map.maxZ);$('height').value=(map.minZ+map.maxZ)/2;
-    $('status').textContent=`${zoneName(zone)} · ${entries.length} file(s) · ${map.points.length} labels`;
+    $('status').textContent=map.exitsOnly?`${zoneName(zone)} · Exit markers only · No color map available`:`${zoneName(zone)} · ${entries.length} file(s) · ${map.points.length} labels`;
     fit();keepPositionInView();renderResults();renderLog();refreshVendorOverlay();renderLandmarks();refreshQuestOverlay();refreshMobOverlay();renderShopping();
     refreshColorMapChoices();
   } catch (error) {
@@ -18563,10 +18572,27 @@ function addHostedMapPack() {
   if (!hostedMaps.size) return;
   catalog.set('Hosted color maps',new Map([...hostedMaps].map(([key, bounds])=>[key,[{hosted:bounds,layer:0,file:{text:async()=>''}}]])));
 }
+function addHostedExits(links) {
+  const byZone=new Map();
+  for (const {from,to,x,y,z,travel} of links) {
+    if (!/^[a-z][a-z0-9]*$/.test(from) || !/^[a-z][a-z0-9]*$/.test(to) || ![x,y,z].every(Number.isFinite)) continue;
+    if (!byZone.has(from)) byZone.set(from,[]);
+    byZone.get(from).push({x,y,z,destination:to,label:`${travel?travel+' ':''}to ${zoneName(to)}`});
+  }
+  for (const [key,points] of byZone) {
+    // Transit zones without a PNG still need a view for Show exit and guidance.
+    if (!hostedMaps.has(key)) {
+      const xs=points.map(p=>p.x),ys=points.map(p=>p.y),zs=points.map(p=>p.z);
+      hostedMaps.set(key,{exitsOnly:true,minX:Math.min(...xs)-250,maxX:Math.max(...xs)+250,minY:Math.min(...ys)-250,maxY:Math.max(...ys)+250,minZ:Math.min(...zs)-1,maxZ:Math.max(...zs)+1});
+    }
+    hostedMaps.get(key).points=points;
+  }
+}
 async function loadHostedMaps() {
   try {
     const root=new URL('./maps/',location.href);
-    const response=await fetch(new URL('catalog.json',root),{cache:'no-store',signal:AbortSignal.timeout(12000)});
+    const get=name=>fetch(new URL(name,root),{cache:'no-store',signal:AbortSignal.timeout(12000)});
+    const [response,links]=await Promise.all([get('catalog.json'),get('exits.json').then(r=>r.ok?r.json():null).catch(()=>null)]);
     if (!response.ok) throw Error('No catalog');
     const records=await response.json();
     if (!Array.isArray(records)) throw Error('Invalid catalog');
@@ -18580,12 +18606,17 @@ async function loadHostedMaps() {
       hostedMaps.set(zone,bounds?{minX:Math.min(bounds.minX,minX),minY:Math.min(bounds.minY,minY),maxX:Math.max(bounds.maxX,maxX),maxY:Math.max(bounds.maxY,maxY),minZ:Math.min(bounds.minZ,low),maxZ:Math.max(bounds.maxZ,high)}:{minX,minY,maxX,maxY,minZ:low,maxZ:high});
     }
     if (!hostedMaps.size) throw Error('No maps');
+    const colorZones=hostedMaps.size;
+    for (const bounds of hostedMaps.values()) bounds.points=[];
+    if (Array.isArray(links)) addHostedExits(links);
     try {if (!localStorage.getItem(colorMapModeKey)) colorMapMode=overviewColorMap;} catch {colorMapMode=overviewColorMap;}
     addHostedMapPack();
+    routeCatalog=null;mapSearchIndex=null;
+    if ($('routeDialog').open) setRouteZones();
     options($('pack'),[...catalog.keys()].map(name=>[name,name]));
     await selectPack();
     $('colorMapStatus').textContent='Hosted color maps load online. They are not saved for offline use.';
-    $('mapFolderStatus').textContent=`${hostedMaps.size} hosted color zones. Local line maps are optional in the installed app.`;
+    $('mapFolderStatus').textContent=`${colorZones} hosted color zones. ${links?.length?'Zone exits loaded.':'Zone exits unavailable. Reload to retry.'} Local line maps are optional in the installed app.`;
   } catch {
     if (!map) $('empty').textContent='Hosted color maps are unavailable. An internet connection and a published map catalog are required.';
   }
