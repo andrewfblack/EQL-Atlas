@@ -18453,8 +18453,15 @@ function applyTheme(theme) {
   }
 }
 
+const builtInThemes=Object.entries(JSON.parse($('builtInThemes')?.textContent || '{}')).map(([id,files])=>
+  [id,path=>Object.hasOwn(files,path.join('/'))?new Blob([files[path.join('/')]]):null]);
+
 async function scanThemes(entries,scan,folderName,extra='') {
   const found=new Map(), invalid=[];
+  for (const [id,readFile] of builtInThemes) {
+    try {found.set(id,await readThemePackage(id,readFile));}
+    catch {invalid.push(id);}
+  }
   for await (const [id,readFile] of entries) {
     if (scan!==themeScan) return;
     try {const theme=await readThemePackage(id,readFile);found.set(id,theme);}
@@ -18468,7 +18475,7 @@ async function scanThemes(entries,scan,folderName,extra='') {
   $('themeChoice').value=selected?.id || '';applyTheme(selected);
   const missing=chosenTheme && !selected?' Saved theme unavailable; using Default.':'';
   const skipped=invalid.length?` Skipped ${invalid.length} invalid theme${invalid.length===1?'':'s'}: ${invalid.slice(0,3).join(', ')}${invalid.length>3?', …':''}.`:'';
-  $('themeStatus').textContent=`${folderName} · ${found.size} custom theme${found.size===1?'':'s'} loaded.${skipped}${missing}${extra}`;
+  $('themeStatus').textContent=`${folderName} · ${found.size} theme${found.size===1?'':'s'} loaded.${skipped}${missing}${extra}`;
 }
 
 async function* themesFromDirectory(folder) {
@@ -18521,6 +18528,7 @@ $('themeFiles').onchange=async()=>{
   const entries=ids.map(id=>[id,async path=>byPath.get(`${id}/${path.join('/')}`)]);
   await scanThemes(entries,++themeScan,files[0].webkitRelativePath.split('/')[0] || 'Themes',' Select the folder again after refreshing the page to reload these files.');
 };
+if (builtInThemes.length) void scanThemes([],0,'Built-in themes',' Select a themes folder to add custom themes.');
 if (window.showDirectoryPicker) void folderSetting('themeFolder','readonly').then(folder=>{
   if (!folder || themeFolder || themeScan) return;
   themeFolder=folder;$('reloadThemes').hidden=false;return reloadThemeFolder();

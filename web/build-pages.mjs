@@ -39,10 +39,19 @@ if (process.env.REQUIRE_PAGES_MAPS==='1' && !records.length) throw Error('No app
 await mkdir(out,{recursive:true});
 const target=await mkdtemp(join(out,'.build-'));
 const repo=process.env.GITHUB_REPOSITORY || '';
+// Embed the two shipped themes so the installed app can restore them offline.
+const themePackages={};
+for (const [id,image] of [['moonlit','assets/moonrise.svg'],['sunlit','assets/sunrise.svg']]) {
+  const dir=join(root,'themes',id);
+  themePackages[id]={'theme.json':await readFile(join(dir,'theme.json'),'utf8'),[image]:await readFile(join(dir,image),'utf8')};
+}
 const releases=/^[\w.-]+\/[\w.-]+$/.test(repo)?`<meta name="portable-releases" content="https://github.com/${repo}/releases">`:'';
 const app=(await readFile(join(root,'EQLogTools.html'),'utf8')).replace(/<link rel="icon" href="data:[^"]+">/,`<link rel="icon" href="./favicon.ico">
 ${[16,32,48,64].map(size=>`<link rel="icon" type="image/png" sizes="${size}x${size}" href="./icons/favicon-${size}.png">`).join('\n')}
-<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">`).replace('<!-- pages-install-metadata -->',`<link rel="manifest" href="./manifest.webmanifest">\n<meta name="theme-color" content="#192228">\n${releases}`);
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">`).replace('<!-- pages-install-metadata -->',()=>`<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#192228">
+<script type="application/json" id="builtInThemes">${JSON.stringify(themePackages).replaceAll('<','\\u003c')}</script>
+${releases}`);
 await mkdir(join(target,'icons'));
 await mkdir(join(target,'maps'));
 await Promise.all([
