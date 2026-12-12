@@ -578,7 +578,7 @@
   <h3>Find a Vendor by Item</h3>
   <p>Enter an item name to find sellers listed on the EverQuest Legends Wiki. A recent <code>/loc</code> lets the viewer rank sellers in your zone by straight-line distance. Click a vendor name to see their wiki-listed inventory, not live stock.</p>
   <h3>Map controls</h3>
-  <p>Drag to pan, scroll to zoom, or click <b>Fit map</b> to reset the view. With the map focused, you can also use the arrow keys, <kbd>+</kbd>/<kbd>−</kbd>, and <kbd>Home</kbd>. Click blue exit labels to switch maps.</p>
+  <p>Drag to pan, pinch or scroll to zoom, or tap <b>Fit map</b> to reset the view. With the map focused, you can also use the arrow keys, <kbd>+</kbd>/<kbd>−</kbd>, and <kbd>Home</kbd>. Tap blue exit labels to switch maps.</p>
   <h3>Map styles and elevations</h3>
   <p>Open the layers icon in the bottom-right corner of the map. <b>Line Map</b> draws the map pack’s linework. <b>Overview</b> shows the imported overview, or the entrance or widest-range view if there’s no overview. Under Overview, use <b>+</b> or <b>−</b> to step through imported elevation views, or the middle reset icon to return to the default view.</p>
   <p><b>Auto Elevation</b> starts with the overview and switches to the best matching view after a <code>/loc</code> in that zone. The selected style carries across zones, but manually stepped elevations reset when you change zones. Zones without imported color maps use Line Map. The height filter still applies to markers; it doesn’t crop a color image.</p>
@@ -18910,12 +18910,37 @@ $('followHeight').onchange=()=>{
 };
 canvas.addEventListener('wheel',e=>{if(!map)return;e.preventDefault();zoom(e.deltaY<0?1.2:1/1.2,e.offsetX,e.offsetY);},{passive:false});
 let mapClickReady=false;
+function pinchGeometry(points) {
+  const [a,b]=points.values();
+  return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,distance:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))};
+}
 canvas.addEventListener('pointerdown',e=>{
-  if (!map || e.button!==0 || drag) return;
+  if (!map || e.button!==0) return;
   mapClickReady=false;
-  drag={id:e.pointerId,x:e.offsetX,y:e.offsetY,cx,cy,moved:false};canvas.setPointerCapture(e.pointerId);
+  const point={x:e.offsetX,y:e.offsetY};
+  if (drag) {
+    if (e.pointerType!=='touch' || drag.touches?.size!==1) return;
+    drag.touches.set(e.pointerId,point);
+    drag.moved=true;
+  } else {
+    const touches=e.pointerType==='touch'?new Map([[e.pointerId,point]]):null;
+    drag={id:e.pointerId,...point,cx,cy,moved:false,touches};
+  }
+  canvas.setPointerCapture(e.pointerId);
 });
 canvas.addEventListener('pointermove',e=>{
+  const touches=drag?.touches;
+  if (touches?.has(e.pointerId)) {
+    const before=touches.size===2?pinchGeometry(touches):null;
+    touches.set(e.pointerId,{x:e.offsetX,y:e.offsetY});
+    if (before) {
+      // Pan to the new midpoint before zooming around it.
+      const after=pinchGeometry(touches);
+      cx+=(before.x-after.x)/scale;cy+=(before.y-after.y)/scale;
+      zoom(after.distance/before.distance,after.x,after.y);
+      return;
+    }
+  }
   if (!drag) {
     const target=!pinning && mapLinkAt(e.offsetX,e.offsetY);
     canvas.classList.toggle('zoneLink',Boolean(target));
@@ -18927,7 +18952,7 @@ canvas.addEventListener('pointermove',e=>{
   drag.moved=true;cx=drag.cx-dx/scale;cy=drag.cy-dy/scale;draw();
 });
 canvas.addEventListener('pointerup',e=>{
-  if (!drag || drag.id!==e.pointerId) return;
+  if (!drag || (drag.id!==e.pointerId && !drag.touches?.has(e.pointerId))) return;
   mapClickReady=!drag.moved;finishMapDrag(e);
 });
 // Open dialogs after the pointer gesture, so it can't also dismiss their backdrop.
@@ -18949,6 +18974,11 @@ canvas.addEventListener('click',e=>{
   pins[zone]=[...zonePins(),p];focus=p;setPinMode(false);savePins();renderResults();draw();
 });
 function finishMapDrag(e) {
+  if (drag?.touches?.size===2 && drag.touches.delete(e.pointerId)) {
+    const [id,point]=drag.touches.entries().next().value;
+    Object.assign(drag,{id,...point,cx,cy});
+    return;
+  }
   if (drag?.id!==e.pointerId) return;
   const follow=drag.followPosition;drag=null;
   // Let a tap finish hit-testing against the view it started on before panning.
