@@ -1,0 +1,18 @@
+{
+  "zone": "soldunga",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 2048,
+  "height": 1943,
+  "elevationBand": {
+    "min": -36,
+    "max": 98
+  },
+  "pixelsPerGameUnit": 1.540457699467835,
+  "mapCoordinates": {
+    "xMin": -71.48750000000007,
+    "yMin": -130.35984497070308,
+    "xMax": 1257.9875000000002,
+    "yMax": 1130.9535949707033
+  }
+}

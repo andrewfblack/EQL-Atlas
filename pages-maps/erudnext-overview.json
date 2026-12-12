@@ -1,0 +1,18 @@
+{
+  "zone": "erudnext",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 1975,
+  "height": 2048,
+  "elevationBand": {
+    "min": -48,
+    "max": 769
+  },
+  "pixelsPerGameUnit": 0.6382588746674841,
+  "mapCoordinates": {
+    "xMin": -293.6934852600099,
+    "yMin": -1504.3959375000004,
+    "xMax": 2800.66223526001,
+    "yMax": 1704.3334375000004
+  }
+}

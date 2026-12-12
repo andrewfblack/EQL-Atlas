@@ -1,0 +1,18 @@
+{
+  "zone": "cauldron",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 1286,
+  "height": 2048,
+  "elevationBand": {
+    "min": -469,
+    "max": 728
+  },
+  "pixelsPerGameUnit": 0.3755578196351709,
+  "mapCoordinates": {
+    "xMin": -900.4323558044434,
+    "yMin": -3160.3451562500004,
+    "xMax": 2523.807355804444,
+    "yMax": 2292.8764062500004
+  }
+}

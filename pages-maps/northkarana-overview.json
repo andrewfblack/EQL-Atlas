@@ -1,0 +1,18 @@
+{
+  "zone": "northkarana",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 1812,
+  "height": 2048,
+  "elevationBand": {
+    "min": -213,
+    "max": 451
+  },
+  "pixelsPerGameUnit": 0.2197669094533908,
+  "mapCoordinates": {
+    "xMin": -4211.096544799804,
+    "yMin": -3235.5759375000002,
+    "xMax": 4034.002794799806,
+    "yMax": 6083.388437500002
+  }
+}

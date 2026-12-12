@@ -1,0 +1,18 @@
+{
+  "zone": "everfrost",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 2048,
+  "height": 2000,
+  "elevationBand": {
+    "min": -323,
+    "max": 448
+  },
+  "pixelsPerGameUnit": 0.22493471466916803,
+  "mapCoordinates": {
+    "xMin": -1630.6039062500008,
+    "yMin": -5443.062530517578,
+    "xMax": 7474.260156250002,
+    "yMax": 3448.40628051758
+  }
+}

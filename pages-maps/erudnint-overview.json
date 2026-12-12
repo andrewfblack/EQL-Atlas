@@ -1,0 +1,18 @@
+{
+  "zone": "erudnint",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 2048,
+  "height": 1888,
+  "elevationBand": {
+    "min": -34,
+    "max": 320
+  },
+  "pixelsPerGameUnit": 0.7821799135539381,
+  "mapCoordinates": {
+    "xMin": -1045.27109375,
+    "yMin": -1006.9615844726561,
+    "xMax": 1573.0523437499996,
+    "yMax": 1406.805334472656
+  }
+}

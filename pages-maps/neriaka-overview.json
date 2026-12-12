@@ -1,0 +1,18 @@
+{
+  "zone": "neriaka",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 1663,
+  "height": 2048,
+  "elevationBand": {
+    "min": -15,
+    "max": 84
+  },
+  "pixelsPerGameUnit": 2.106500142070474,
+  "mapCoordinates": {
+    "xMin": -235.7930691528321,
+    "yMin": -323.676875,
+    "xMax": 553.6680691528321,
+    "yMax": 648.5518750000002
+  }
+}

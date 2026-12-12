@@ -1,0 +1,18 @@
+{
+  "zone": "dalnir",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 2048,
+  "height": 1289,
+  "elevationBand": {
+    "min": -198,
+    "max": 86
+  },
+  "pixelsPerGameUnit": 1.5367472433470772,
+  "mapCoordinates": {
+    "xMin": -253.49875000000011,
+    "yMin": -461.36107543945315,
+    "xMax": 1079.18625,
+    "yMax": 377.42357543945326
+  }
+}

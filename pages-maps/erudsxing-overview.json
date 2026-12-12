@@ -1,0 +1,18 @@
+{
+  "zone": "erudsxing",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 2048,
+  "height": 2032,
+  "elevationBand": {
+    "min": -345,
+    "max": 129
+  },
+  "pixelsPerGameUnit": 0.23576286190270226,
+  "mapCoordinates": {
+    "xMin": -5322.6754687500015,
+    "yMin": -3332.7743176269537,
+    "xMax": 3364.0192187499997,
+    "yMax": 5286.055567626952
+  }
+}

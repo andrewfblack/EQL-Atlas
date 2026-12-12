@@ -1,0 +1,18 @@
+{
+  "zone": "frontiermtns",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 1732,
+  "height": 2048,
+  "elevationBand": {
+    "min": -688,
+    "max": 1303
+  },
+  "pixelsPerGameUnit": 0.15950404988317815,
+  "mapCoordinates": {
+    "xMin": -4728.391727905274,
+    "yMin": -8465.618437500001,
+    "xMax": 6130.266727905276,
+    "yMax": 4374.180937500001
+  }
+}

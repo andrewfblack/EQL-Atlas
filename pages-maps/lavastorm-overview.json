@@ -1,0 +1,18 @@
+{
+  "zone": "lavastorm",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 1181,
+  "height": 2048,
+  "elevationBand": {
+    "min": -227,
+    "max": 406
+  },
+  "pixelsPerGameUnit": 0.4050002851984125,
+  "mapCoordinates": {
+    "xMin": -1706.179914627075,
+    "yMin": -1820.56515625,
+    "xMax": 1209.867414627075,
+    "yMax": 3236.2214062499997
+  }
+}

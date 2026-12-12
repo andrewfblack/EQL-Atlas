@@ -1,0 +1,18 @@
+{
+  "zone": "dreadlands",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 2048,
+  "height": 897,
+  "elevationBand": {
+    "min": -155,
+    "max": 2373
+  },
+  "pixelsPerGameUnit": 0.11267321835344535,
+  "mapCoordinates": {
+    "xMin": -11000.74453125,
+    "yMin": -4760.9127582550045,
+    "xMax": 7175.71328125,
+    "yMax": 3200.1627582550045
+  }
+}

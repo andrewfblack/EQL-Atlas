@@ -1,0 +1,18 @@
+{
+  "zone": "oggok",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 2048,
+  "height": 1841,
+  "elevationBand": {
+    "min": -143,
+    "max": 160
+  },
+  "pixelsPerGameUnit": 1.2027452307525155,
+  "mapCoordinates": {
+    "xMin": -1234.2293750000001,
+    "yMin": -958.754363098145,
+    "xMax": 468.5418750000006,
+    "yMax": 571.9106130981447
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "zone": "najena",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 2048,
+  "height": 1129,
+  "elevationBand": {
+    "min": -53,
+    "max": 66
+  },
+  "pixelsPerGameUnit": 1.477436272936152,
+  "mapCoordinates": {
+    "xMin": -1004.9675000000001,
+    "yMin": -571.0026525878907,
+    "xMax": 381.21749999999986,
+    "yMax": 193.15890258789057
+  }
+}

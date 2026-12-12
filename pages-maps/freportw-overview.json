@@ -1,0 +1,18 @@
+{
+  "zone": "freportw",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 2048,
+  "height": 1604,
+  "elevationBand": {
+    "min": -114,
+    "max": 68
+  },
+  "pixelsPerGameUnit": 0.6188727480684779,
+  "mapCoordinates": {
+    "xMin": -1507.68375,
+    "yMin": -1722.7326586914064,
+    "xMax": 1801.55875,
+    "yMax": 869.076408691406
+  }
+}

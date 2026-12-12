@@ -1,0 +1,18 @@
+{
+  "zone": "neriakc",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 2048,
+  "height": 1552,
+  "elevationBand": {
+    "min": -140,
+    "max": 56
+  },
+  "pixelsPerGameUnit": 1.0056580541646052,
+  "mapCoordinates": {
+    "xMin": -80.61375000000012,
+    "yMin": -1478.3528027343752,
+    "xMax": 1955.86375,
+    "yMax": 64.91530273437502
+  }
+}

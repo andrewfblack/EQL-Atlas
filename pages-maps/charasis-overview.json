@@ -1,0 +1,18 @@
+{
+  "zone": "charasis",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 2048,
+  "height": 1999,
+  "elevationBand": {
+    "min": -200,
+    "max": 126
+  },
+  "pixelsPerGameUnit": 1.2816463648714376,
+  "mapCoordinates": {
+    "xMin": -753.9879687499999,
+    "yMin": -716.8719312286375,
+    "xMax": 843.9567187499999,
+    "yMax": 842.8406812286375
+  }
+}

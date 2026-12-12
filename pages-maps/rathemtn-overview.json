@@ -1,0 +1,18 @@
+{
+  "zone": "rathemtn",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 1492,
+  "height": 2048,
+  "elevationBand": {
+    "min": -69,
+    "max": 353
+  },
+  "pixelsPerGameUnit": 0.20174575214461835,
+  "mapCoordinates": {
+    "xMin": -3560.723456726074,
+    "yMin": -7311.492343750001,
+    "xMax": 3834.723456726075,
+    "yMax": 2839.8985937499992
+  }
+}

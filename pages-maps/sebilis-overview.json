@@ -1,0 +1,18 @@
+{
+  "zone": "sebilis",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 1424,
+  "height": 2048,
+  "elevationBand": {
+    "min": -270,
+    "max": 157
+  },
+  "pixelsPerGameUnit": 0.7491266894672349,
+  "mapCoordinates": {
+    "xMin": -998.4244140625001,
+    "yMin": -359.3312499999999,
+    "xMax": 902.4556640624996,
+    "yMax": 2374.51875
+  }
+}

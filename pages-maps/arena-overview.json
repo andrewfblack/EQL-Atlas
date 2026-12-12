@@ -1,0 +1,18 @@
+{
+  "zone": "arena",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 2048,
+  "height": 1594,
+  "elevationBand": {
+    "min": -3,
+    "max": 267
+  },
+  "pixelsPerGameUnit": 0.7445370773466051,
+  "mapCoordinates": {
+    "xMin": -1636.53875,
+    "yMin": -1058.8700646972654,
+    "xMax": 1114.16375,
+    "yMax": 1082.057564697266
+  }
+}

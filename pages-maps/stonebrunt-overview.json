@@ -1,0 +1,18 @@
+{
+  "zone": "stonebrunt",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 1757,
+  "height": 2048,
+  "elevationBand": {
+    "min": -463,
+    "max": 2437
+  },
+  "pixelsPerGameUnit": 0.1367809581604631,
+  "mapCoordinates": {
+    "xMin": -6422.677628631591,
+    "yMin": -5509.0159374999985,
+    "xMax": 6422.677628631591,
+    "yMax": 9463.8284375
+  }
+}

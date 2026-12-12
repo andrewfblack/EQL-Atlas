@@ -1,0 +1,18 @@
+{
+  "zone": "commons",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 2048,
+  "height": 772,
+  "elevationBand": {
+    "min": -285,
+    "max": 220
+  },
+  "pixelsPerGameUnit": 0.2884553890862047,
+  "mapCoordinates": {
+    "xMin": -4568.051718750001,
+    "yMin": -1347.068110046387,
+    "xMax": 2531.832968750001,
+    "yMax": 1329.2556100463873
+  }
+}

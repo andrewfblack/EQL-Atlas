@@ -1,0 +1,18 @@
+{
+  "zone": "halas",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 1428,
+  "height": 2048,
+  "elevationBand": {
+    "min": -132,
+    "max": 600
+  },
+  "pixelsPerGameUnit": 1.2638740044745487,
+  "mapCoordinates": {
+    "xMin": -529.9453549194337,
+    "yMin": -761.7229687500002,
+    "xMax": 599.9141049194337,
+    "yMax": 858.6917187500004
+  }
+}

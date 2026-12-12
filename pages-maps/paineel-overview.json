@@ -1,0 +1,18 @@
+{
+  "zone": "paineel",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 2048,
+  "height": 1672,
+  "elevationBand": {
+    "min": -784,
+    "max": 84
+  },
+  "pixelsPerGameUnit": 0.9304055617627391,
+  "mapCoordinates": {
+    "xMin": -1023.6265625000001,
+    "yMin": -1724.2047668457033,
+    "xMax": 1177.5640625,
+    "yMax": 72.86101684570303
+  }
+}

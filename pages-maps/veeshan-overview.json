@@ -1,0 +1,18 @@
+{
+  "zone": "veeshan",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 2048,
+  "height": 1906,
+  "elevationBand": {
+    "min": -120,
+    "max": 960
+  },
+  "pixelsPerGameUnit": 0.5566232699374851,
+  "mapCoordinates": {
+    "xMin": -2119.5393750000003,
+    "yMin": -2111.9376458740235,
+    "xMax": 1559.7893750000003,
+    "yMax": 1312.281395874024
+  }
+}

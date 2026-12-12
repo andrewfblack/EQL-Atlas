@@ -1,0 +1,18 @@
+{
+  "zone": "feerrott",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 2048,
+  "height": 1383,
+  "elevationBand": {
+    "min": -167,
+    "max": 267
+  },
+  "pixelsPerGameUnit": 0.2750842029823902,
+  "mapCoordinates": {
+    "xMin": -3907.7778125000004,
+    "yMin": -2270.291379852295,
+    "xMax": 3537.2153125000004,
+    "yMax": 2757.260129852296
+  }
+}

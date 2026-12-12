@@ -1,0 +1,18 @@
+{
+  "zone": "cabwest",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 1745,
+  "height": 2048,
+  "elevationBand": {
+    "min": -100,
+    "max": 168
+  },
+  "pixelsPerGameUnit": 1.0131103303367923,
+  "mapCoordinates": {
+    "xMin": -1399.990512084961,
+    "yMin": -953.78,
+    "xMax": 322.428012084961,
+    "yMax": 1067.7175000000002
+  }
+}

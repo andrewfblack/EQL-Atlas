@@ -1,0 +1,18 @@
+{
+  "zone": "cabeast",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 1678,
+  "height": 2048,
+  "elevationBand": {
+    "min": -130,
+    "max": 168
+  },
+  "pixelsPerGameUnit": 0.9031984741987689,
+  "mapCoordinates": {
+    "xMin": -635.045966949463,
+    "yMin": -1451.60796875,
+    "xMax": 1222.795966949463,
+    "yMax": 815.88921875
+  }
+}

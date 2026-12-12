@@ -1,0 +1,18 @@
+{
+  "zone": "steamfont",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 2048,
+  "height": 1755,
+  "elevationBand": {
+    "min": -216,
+    "max": 117
+  },
+  "pixelsPerGameUnit": 0.396515748547205,
+  "mapCoordinates": {
+    "xMin": -2548.47953125,
+    "yMin": -2179.0112300872806,
+    "xMax": 2616.51078125,
+    "yMax": 2247.0424800872806
+  }
+}

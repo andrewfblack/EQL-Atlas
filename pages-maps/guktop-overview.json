@@ -1,0 +1,18 @@
+{
+  "zone": "guktop",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 1639,
+  "height": 2048,
+  "elevationBand": {
+    "min": -252,
+    "max": 29
+  },
+  "pixelsPerGameUnit": 1.0625873619618174,
+  "mapCoordinates": {
+    "xMin": -722.2463297271729,
+    "yMin": -1762.35734375,
+    "xMax": 820.2150797271729,
+    "yMax": 165.01359375000038
+  }
+}

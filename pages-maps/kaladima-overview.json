@@ -1,0 +1,18 @@
+{
+  "zone": "kaladima",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 2048,
+  "height": 1434,
+  "elevationBand": {
+    "min": -34,
+    "max": 49
+  },
+  "pixelsPerGameUnit": 1.9658684725523532,
+  "mapCoordinates": {
+    "xMin": -579.8581250000001,
+    "yMin": -495.6774237060547,
+    "xMax": 461.9206250000001,
+    "yMax": 233.7711737060547
+  }
+}

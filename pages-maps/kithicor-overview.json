@@ -1,0 +1,18 @@
+{
+  "zone": "kithicor",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 2048,
+  "height": 1002,
+  "elevationBand": {
+    "min": -221,
+    "max": 900
+  },
+  "pixelsPerGameUnit": 0.3113364550589703,
+  "mapCoordinates": {
+    "xMin": -5198.85875,
+    "yMin": -2153.7071984863283,
+    "xMax": 1379.2337500000012,
+    "yMax": 1064.6759484863287
+  }
+}

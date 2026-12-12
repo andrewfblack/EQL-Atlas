@@ -1,0 +1,18 @@
+{
+  "zone": "burningwood",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 1302,
+  "height": 2048,
+  "elevationBand": {
+    "min": -680,
+    "max": 550
+  },
+  "pixelsPerGameUnit": 0.14248963147462373,
+  "mapCoordinates": {
+    "xMin": -3735.6753573608403,
+    "yMin": -7904.456562500001,
+    "xMax": 5401.83160736084,
+    "yMax": 6468.5190625
+  }
+}

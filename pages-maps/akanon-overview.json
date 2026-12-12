@@ -1,0 +1,18 @@
+{
+  "zone": "akanon",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 1103,
+  "height": 2048,
+  "elevationBand": {
+    "min": -602,
+    "max": 78
+  },
+  "pixelsPerGameUnit": 0.818284544166214,
+  "mapCoordinates": {
+    "xMin": -254.12718582153317,
+    "yMin": -2336.9609375,
+    "xMax": 1093.8146858215332,
+    "yMax": 165.8359375
+  }
+}

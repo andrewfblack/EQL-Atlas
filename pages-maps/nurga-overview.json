@@ -1,0 +1,18 @@
+{
+  "zone": "nurga",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 2048,
+  "height": 1354,
+  "elevationBand": {
+    "min": -361,
+    "max": 112
+  },
+  "pixelsPerGameUnit": 0.5271961828473645,
+  "mapCoordinates": {
+    "xMin": -1790.4134375000003,
+    "yMin": -100.62068817138709,
+    "xMax": 2094.2884375000003,
+    "yMax": 2467.683188171387
+  }
+}

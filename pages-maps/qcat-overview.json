@@ -1,0 +1,18 @@
+{
+  "zone": "qcat",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 1933,
+  "height": 2048,
+  "elevationBand": {
+    "min": -98,
+    "max": 392
+  },
+  "pixelsPerGameUnit": 1.5367472433470772,
+  "mapCoordinates": {
+    "xMin": -558.9414318847657,
+    "yMin": -1107.155,
+    "xMax": 698.9101818847657,
+    "yMax": 225.5300000000002
+  }
+}

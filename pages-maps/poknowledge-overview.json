@@ -1,0 +1,18 @@
+{
+  "zone": "poknowledge",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 2048,
+  "height": 2048,
+  "elevationBand": {
+    "min": -216,
+    "max": 720
+  },
+  "pixelsPerGameUnit": 0.972570473368285,
+  "mapCoordinates": {
+    "xMin": -1628.88,
+    "yMin": -1052.88,
+    "xMax": 476.8800000000001,
+    "yMax": 1052.88
+  }
+}

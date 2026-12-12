@@ -1,0 +1,18 @@
+{
+  "zone": "nektulos",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 1286,
+  "height": 2048,
+  "elevationBand": {
+    "min": -199,
+    "max": 194
+  },
+  "pixelsPerGameUnit": 0.2908566726699645,
+  "mapCoordinates": {
+    "xMin": -2354.351467895508,
+    "yMin": -3818.103125,
+    "xMax": 2067.070217895507,
+    "yMax": 3223.165624999999
+  }
+}

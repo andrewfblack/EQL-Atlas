@@ -1,0 +1,18 @@
+{
+  "zone": "paw",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 988,
+  "height": 2048,
+  "elevationBand": {
+    "min": -79,
+    "max": 202
+  },
+  "pixelsPerGameUnit": 1.1507270531477307,
+  "mapCoordinates": {
+    "xMin": -366.3250592041016,
+    "yMin": -1513.6221875,
+    "xMax": 492.2625592041016,
+    "yMax": 266.1221875000001
+  }
+}

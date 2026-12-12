@@ -1,0 +1,18 @@
+{
+  "zone": "overthere",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 1201,
+  "height": 2048,
+  "elevationBand": {
+    "min": -727,
+    "max": 965
+  },
+  "pixelsPerGameUnit": 0.09941598569487457,
+  "mapCoordinates": {
+    "xMin": -6409.697951354982,
+    "yMin": -11933.341875000002,
+    "xMax": 5670.854201354982,
+    "yMax": 8666.966875000002
+  }
+}

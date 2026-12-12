@@ -1,0 +1,18 @@
+{
+  "zone": "grobb",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 2048,
+  "height": 1741,
+  "elevationBand": {
+    "min": -78,
+    "max": 127
+  },
+  "pixelsPerGameUnit": 1.564339849586012,
+  "mapCoordinates": {
+    "xMin": -226.76109374999996,
+    "yMin": -816.3553856658937,
+    "xMax": 1082.41734375,
+    "yMax": 296.57413566589344
+  }
+}

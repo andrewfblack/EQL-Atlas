@@ -1,0 +1,18 @@
+{
+  "zone": "crushbone",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 1996,
+  "height": 2048,
+  "elevationBand": {
+    "min": -185,
+    "max": 178
+  },
+  "pixelsPerGameUnit": 1.4505979710309809,
+  "mapCoordinates": {
+    "xMin": -958.8827633666995,
+    "yMin": -516.99390625,
+    "xMax": 417.10151336669924,
+    "yMax": 894.8376562500005
+  }
+}

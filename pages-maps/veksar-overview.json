@@ -1,0 +1,18 @@
+{
+  "zone": "veksar",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 2048,
+  "height": 1862,
+  "elevationBand": {
+    "min": -81,
+    "max": 280
+  },
+  "pixelsPerGameUnit": 1.2106380085950568,
+  "mapCoordinates": {
+    "xMin": -812.3350000000003,
+    "yMin": -822.5160009765627,
+    "xMax": 879.335,
+    "yMax": 715.5160009765625
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "zone": "butcher",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 2048,
+  "height": 1594,
+  "elevationBand": {
+    "min": -90,
+    "max": 436
+  },
+  "pixelsPerGameUnit": 0.23167055553352062,
+  "mapCoordinates": {
+    "xMin": -5315.2259375,
+    "yMin": -3634.4487704467783,
+    "xMax": 3524.9134375000003,
+    "yMax": 3246.0112704467774
+  }
+}

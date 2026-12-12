@@ -1,0 +1,18 @@
+{
+  "zone": "fieldofbone",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 1464,
+  "height": 2048,
+  "elevationBand": {
+    "min": -326,
+    "max": 880
+  },
+  "pixelsPerGameUnit": 0.18627749178335087,
+  "mapCoordinates": {
+    "xMin": -5477.965053100586,
+    "yMin": -4968.84703125,
+    "xMax": 2381.2775531005864,
+    "yMax": 6025.50328125
+  }
+}

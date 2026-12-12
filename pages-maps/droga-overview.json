@@ -1,0 +1,18 @@
+{
+  "zone": "droga",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 2048,
+  "height": 1646,
+  "elevationBand": {
+    "min": -352,
+    "max": 53
+  },
+  "pixelsPerGameUnit": 0.5114278401038838,
+  "mapCoordinates": {
+    "xMin": -2386.08125,
+    "yMin": -1641.2045532226562,
+    "xMax": 1618.3937500000002,
+    "yMax": 1577.2358032226566
+  }
+}

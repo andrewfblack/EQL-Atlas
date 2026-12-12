@@ -1,0 +1,18 @@
+{
+  "zone": "cazicthule",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 2004,
+  "height": 2048,
+  "elevationBand": {
+    "min": -305,
+    "max": 133
+  },
+  "pixelsPerGameUnit": 1.2722751527978464,
+  "mapCoordinates": {
+    "xMin": -926.518611755371,
+    "yMin": -1445.09171875,
+    "xMax": 648.612361755371,
+    "yMax": 164.62296874999993
+  }
+}

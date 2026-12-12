@@ -1,0 +1,18 @@
+{
+  "zone": "lfaydark",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 2048,
+  "height": 1123,
+  "elevationBand": {
+    "min": -63,
+    "max": 155
+  },
+  "pixelsPerGameUnit": 0.30093894180489433,
+  "mapCoordinates": {
+    "xMin": -4206.44921875,
+    "yMin": -2427.4676151275635,
+    "xMax": 2598.91796875,
+    "yMax": 1304.1863651275635
+  }
+}

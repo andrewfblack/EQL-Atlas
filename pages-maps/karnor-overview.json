@@ -1,0 +1,18 @@
+{
+  "zone": "karnor",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 2048,
+  "height": 846,
+  "elevationBand": {
+    "min": -100,
+    "max": 203
+  },
+  "pixelsPerGameUnit": 1.4473073118656186,
+  "mapCoordinates": {
+    "xMin": -578.0676562500001,
+    "yMin": -306.2512602233887,
+    "xMax": 836.9739062500001,
+    "yMax": 278.2825102233887
+  }
+}

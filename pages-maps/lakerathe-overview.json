@@ -1,0 +1,18 @@
+{
+  "zone": "lakerathe",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 2033,
+  "height": 2048,
+  "elevationBand": {
+    "min": -436,
+    "max": 392
+  },
+  "pixelsPerGameUnit": 0.3414841555020134,
+  "mapCoordinates": {
+    "xMin": -3183.571423339844,
+    "yMin": -4757.425,
+    "xMax": 2769.852673339844,
+    "yMax": 1239.9250000000002
+  }
+}

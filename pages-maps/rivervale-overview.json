@@ -1,0 +1,18 @@
+{
+  "zone": "rivervale",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 1905,
+  "height": 2048,
+  "elevationBand": {
+    "min": -48,
+    "max": 132
+  },
+  "pixelsPerGameUnit": 2.028435109483064,
+  "mapCoordinates": {
+    "xMin": -234.66755867004395,
+    "yMin": -544.80703125,
+    "xMax": 704.4800586700441,
+    "yMax": 464.83828125
+  }
+}

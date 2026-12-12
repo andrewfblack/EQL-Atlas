@@ -1,0 +1,18 @@
+{
+  "zone": "hateplane",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 1891,
+  "height": 2048,
+  "elevationBand": {
+    "min": -9,
+    "max": 200
+  },
+  "pixelsPerGameUnit": 1.2962940619027095,
+  "mapCoordinates": {
+    "xMin": -746.7775965118409,
+    "yMin": -812.1785937499999,
+    "xMax": 711.9963465118409,
+    "yMax": 767.7098437500001
+  }
+}

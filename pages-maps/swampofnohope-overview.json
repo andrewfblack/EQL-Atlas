@@ -1,0 +1,18 @@
+{
+  "zone": "swampofnohope",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 1581,
+  "height": 2048,
+  "elevationBand": {
+    "min": -123,
+    "max": 527
+  },
+  "pixelsPerGameUnit": 0.16807283450234517,
+  "mapCoordinates": {
+    "xMin": -4296.568072433472,
+    "yMin": -6792.799843749999,
+    "xMax": 5110.068072433472,
+    "yMax": 5392.393593750001
+  }
+}

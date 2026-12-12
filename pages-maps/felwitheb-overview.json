@@ -1,0 +1,18 @@
+{
+  "zone": "felwitheb",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 2048,
+  "height": 1732,
+  "elevationBand": {
+    "min": -59,
+    "max": 602
+  },
+  "pixelsPerGameUnit": 1.9499092079475695,
+  "mapCoordinates": {
+    "xMin": -76.32453125000012,
+    "yMin": -830.966992492676,
+    "xMax": 973.9807812500003,
+    "yMax": 57.279492492675786
+  }
+}

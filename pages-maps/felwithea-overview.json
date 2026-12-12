@@ -1,0 +1,18 @@
+{
+  "zone": "felwithea",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 2048,
+  "height": 1073,
+  "elevationBand": {
+    "min": -68,
+    "max": 171
+  },
+  "pixelsPerGameUnit": 1.6282159164962948,
+  "mapCoordinates": {
+    "xMin": -377.01859375,
+    "yMin": -427.47050376892093,
+    "xMax": 880.79984375,
+    "yMax": 231.53300376892082
+  }
+}

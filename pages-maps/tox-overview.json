@@ -1,0 +1,18 @@
+{
+  "zone": "tox",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 1660,
+  "height": 2048,
+  "elevationBand": {
+    "min": -203,
+    "max": 357
+  },
+  "pixelsPerGameUnit": 0.3305071748994486,
+  "mapCoordinates": {
+    "xMin": -3014.5575515747073,
+    "yMin": -3027.1592187500005,
+    "xMax": 2008.0263015747073,
+    "yMax": 3169.3779687500005
+  }
+}

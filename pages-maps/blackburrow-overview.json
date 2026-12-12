@@ -1,0 +1,18 @@
+{
+  "zone": "blackburrow",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 2048,
+  "height": 1394,
+  "elevationBand": {
+    "min": -228,
+    "max": 66
+  },
+  "pixelsPerGameUnit": 2.1611304516721748,
+  "mapCoordinates": {
+    "xMin": -519.81046875,
+    "yMin": -370.000768890381,
+    "xMax": 427.84171875000027,
+    "yMax": 275.03201889038087
+  }
+}

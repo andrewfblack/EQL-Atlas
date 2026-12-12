@@ -1,0 +1,18 @@
+{
+  "zone": "highkeep",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 2048,
+  "height": 968,
+  "elevationBand": {
+    "min": -81,
+    "max": 100
+  },
+  "pixelsPerGameUnit": 2.5261320684171045,
+  "mapCoordinates": {
+    "xMin": -178.45656250000008,
+    "yMin": -200.59726684570313,
+    "xMax": 632.2690625,
+    "yMax": 182.59726684570313
+  }
+}

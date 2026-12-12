@@ -1,0 +1,18 @@
+{
+  "zone": "freporte",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 2048,
+  "height": 1823,
+  "elevationBand": {
+    "min": -276,
+    "max": 22
+  },
+  "pixelsPerGameUnit": 0.5770874378694962,
+  "mapCoordinates": {
+    "xMin": -521.9278125000001,
+    "yMin": -1155.6552256774903,
+    "xMax": 3026.9278125000005,
+    "yMax": 2003.3114756774908
+  }
+}

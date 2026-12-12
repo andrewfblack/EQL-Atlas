@@ -1,0 +1,18 @@
+{
+  "zone": "kurn",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 4096,
+  "height": 3302,
+  "elevationBand": {
+    "min": -195,
+    "max": -66
+  },
+  "pixelsPerGameUnit": 5.541856508400391,
+  "mapCoordinates": {
+    "xMin": -367.05125000000004,
+    "yMin": -327.3989813232422,
+    "xMax": 372.0512499999999,
+    "yMax": 268.4302313232422
+  }
+}

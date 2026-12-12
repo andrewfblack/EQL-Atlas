@@ -1,0 +1,18 @@
+{
+  "zone": "misty",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 2048,
+  "height": 1237,
+  "elevationBand": {
+    "min": -101,
+    "max": 282
+  },
+  "pixelsPerGameUnit": 0.46195373667537376,
+  "mapCoordinates": {
+    "xMin": -1645.9221875000003,
+    "yMin": -1338.738035125733,
+    "xMax": 2787.422187500001,
+    "yMax": 1339.0192851257325
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "zone": "warrens",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 2048,
+  "height": 1102,
+  "elevationBand": {
+    "min": -136,
+    "max": 42
+  },
+  "pixelsPerGameUnit": 0.828187385989333,
+  "mapCoordinates": {
+    "xMin": -1264.4195312500003,
+    "yMin": -983.1833702087403,
+    "xMax": 1208.4507812499999,
+    "yMax": 347.43337020874026
+  }
+}

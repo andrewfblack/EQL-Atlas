@@ -1,0 +1,18 @@
+{
+  "zone": "sro",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 914,
+  "height": 2048,
+  "elevationBand": {
+    "min": -115,
+    "max": 157
+  },
+  "pixelsPerGameUnit": 0.34107340697443495,
+  "mapCoordinates": {
+    "xMin": -1636.3562658691403,
+    "yMin": -2379.3799999999997,
+    "xMax": 1043.4187658691408,
+    "yMax": 3625.1924999999997
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "zone": "chardok",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 2048,
+  "height": 1763,
+  "elevationBand": {
+    "min": -380,
+    "max": 140
+  },
+  "pixelsPerGameUnit": 0.9870050460211284,
+  "mapCoordinates": {
+    "xMin": -1437.31015625,
+    "yMin": -638.2152446746827,
+    "xMax": 637.6539062500001,
+    "yMax": 1147.9964946746825
+  }
+}

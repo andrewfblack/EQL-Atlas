@@ -1,0 +1,18 @@
+{
+  "zone": "innothule",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 1042,
+  "height": 2048,
+  "elevationBand": {
+    "min": -56,
+    "max": 110
+  },
+  "pixelsPerGameUnit": 0.3335544271491805,
+  "mapCoordinates": {
+    "xMin": -2144.2139782714844,
+    "yMin": -2964.182500000001,
+    "xMax": 979.7139782714844,
+    "yMax": 3175.745
+  }
+}

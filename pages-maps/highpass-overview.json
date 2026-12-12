@@ -1,0 +1,18 @@
+{
+  "zone": "highpass",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 915,
+  "height": 2048,
+  "elevationBand": {
+    "min": -46,
+    "max": 124
+  },
+  "pixelsPerGameUnit": 0.9910776396576233,
+  "mapCoordinates": {
+    "xMin": -613.0718536376953,
+    "yMin": -963.2499999999999,
+    "xMax": 310.1656036376953,
+    "yMax": 1103.1875
+  }
+}

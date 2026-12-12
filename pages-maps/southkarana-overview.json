@@ -1,0 +1,18 @@
+{
+  "zone": "southkarana",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 1387,
+  "height": 2048,
+  "elevationBand": {
+    "min": -299,
+    "max": 494
+  },
+  "pixelsPerGameUnit": 0.14559046457100608,
+  "mapCoordinates": {
+    "xMin": -4520.220780868531,
+    "yMin": -4642.81828125,
+    "xMax": 5006.502030868531,
+    "yMax": 9424.03703125
+  }
+}

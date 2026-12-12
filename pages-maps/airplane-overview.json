@@ -1,0 +1,18 @@
+{
+  "zone": "airplane",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 1887,
+  "height": 2048,
+  "elevationBand": {
+    "min": -1032,
+    "max": 1277
+  },
+  "pixelsPerGameUnit": 0.5609822050616966,
+  "mapCoordinates": {
+    "xMin": -1478.9496558380133,
+    "yMin": -1788.8542187500007,
+    "xMax": 1884.7934058380133,
+    "yMax": 1861.8854687500007
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "zone": "trakanon",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 2048,
+  "height": 1541,
+  "elevationBand": {
+    "min": -605,
+    "max": 189
+  },
+  "pixelsPerGameUnit": 0.17088546681632702,
+  "mapCoordinates": {
+    "xMin": -5562.614531250001,
+    "yMin": -5286.305423965455,
+    "xMax": 6422.020781250001,
+    "yMax": 3731.430423965455
+  }
+}

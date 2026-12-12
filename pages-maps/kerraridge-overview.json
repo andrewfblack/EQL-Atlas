@@ -1,0 +1,18 @@
+{
+  "zone": "kerraridge",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 1747,
+  "height": 2048,
+  "elevationBand": {
+    "min": -48,
+    "max": 144
+  },
+  "pixelsPerGameUnit": 1.0294574111005967,
+  "mapCoordinates": {
+    "xMin": -571.6146075439453,
+    "yMin": -1072.6675000000002,
+    "xMax": 1125.3958575439458,
+    "yMax": 916.7300000000002
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "zone": "timorous",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 1192,
+  "height": 2048,
+  "elevationBand": {
+    "min": -377,
+    "max": 532
+  },
+  "pixelsPerGameUnit": 0.07676609697295404,
+  "mapCoordinates": {
+    "xMin": -6728.828356933595,
+    "yMin": -11783.096875000001,
+    "xMax": 8798.859606933594,
+    "yMax": 14895.346875000001
+  }
+}

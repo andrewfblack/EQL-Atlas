@@ -1,0 +1,18 @@
+{
+  "zone": "soltemple",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 773,
+  "height": 2048,
+  "elevationBand": {
+    "min": -72,
+    "max": 40
+  },
+  "pixelsPerGameUnit": 3.0106467818934872,
+  "mapCoordinates": {
+    "xMin": -135.3621051025391,
+    "yMin": -644.00125,
+    "xMax": 121.39335510253909,
+    "yMax": 36.25125000000014
+  }
+}

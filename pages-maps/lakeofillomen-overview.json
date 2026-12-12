@@ -1,0 +1,18 @@
+{
+  "zone": "lakeofillomen",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 2048,
+  "height": 1838,
+  "elevationBand": {
+    "min": -236,
+    "max": 643
+  },
+  "pixelsPerGameUnit": 0.15098580116955937,
+  "mapCoordinates": {
+    "xMin": -5470.3134375,
+    "yMin": -7620.540056457519,
+    "xMax": 8093.875937500002,
+    "yMax": 4552.790056457521
+  }
+}

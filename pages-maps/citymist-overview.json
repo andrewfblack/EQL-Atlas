@@ -1,0 +1,18 @@
+{
+  "zone": "citymist",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 2048,
+  "height": 1460,
+  "elevationBand": {
+    "min": -90,
+    "max": 452
+  },
+  "pixelsPerGameUnit": 1.0532319593286865,
+  "mapCoordinates": {
+    "xMin": -837.2923437500002,
+    "yMin": -783.0734298706057,
+    "xMax": 1107.1985937500003,
+    "yMax": 603.1359298706057
+  }
+}

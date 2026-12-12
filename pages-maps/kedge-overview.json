@@ -1,0 +1,18 @@
+{
+  "zone": "kedge",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 2048,
+  "height": 1605,
+  "elevationBand": {
+    "min": -350,
+    "max": 364
+  },
+  "pixelsPerGameUnit": 2.2795265224176977,
+  "mapCoordinates": {
+    "xMin": -323.26296875,
+    "yMin": -317.0624172210693,
+    "xMax": 575.16921875,
+    "yMax": 387.0311672210693
+  }
+}

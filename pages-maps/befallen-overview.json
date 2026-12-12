@@ -1,0 +1,18 @@
+{
+  "zone": "befallen",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 945,
+  "height": 2048,
+  "elevationBand": {
+    "min": -87,
+    "max": 21
+  },
+  "pixelsPerGameUnit": 1.848233143149797,
+  "mapCoordinates": {
+    "xMin": -212.66519050598149,
+    "yMin": -64.24578124999996,
+    "xMax": 298.6339405059814,
+    "yMax": 1043.8395312500002
+  }
+}

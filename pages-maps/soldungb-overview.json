@@ -1,0 +1,18 @@
+{
+  "zone": "soldungb",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 1694,
+  "height": 2048,
+  "elevationBand": {
+    "min": -136,
+    "max": 213
+  },
+  "pixelsPerGameUnit": 1.1834105829438348,
+  "mapCoordinates": {
+    "xMin": -404.8529241943359,
+    "yMin": -84.60812500000017,
+    "xMax": 1026.602924194336,
+    "yMax": 1645.983125
+  }
+}

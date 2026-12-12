@@ -1,0 +1,18 @@
+{
+  "zone": "skyfire",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 1597,
+  "height": 2048,
+  "elevationBand": {
+    "min": -622,
+    "max": 722
+  },
+  "pixelsPerGameUnit": 0.14837318255246743,
+  "mapCoordinates": {
+    "xMin": -5936.200292892458,
+    "yMin": -6359.782343750001,
+    "xMax": 4827.200292892458,
+    "yMax": 7443.251093750003
+  }
+}

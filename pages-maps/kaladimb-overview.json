@@ -1,0 +1,18 @@
+{
+  "zone": "kaladimb",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 993,
+  "height": 2048,
+  "elevationBand": {
+    "min": -96,
+    "max": 84
+  },
+  "pixelsPerGameUnit": 1.2714300153787623,
+  "mapCoordinates": {
+    "xMin": -471.47392448425296,
+    "yMin": -1534.0954687499998,
+    "xMax": 309.53642448425296,
+    "yMax": 76.68921875000024
+  }
+}

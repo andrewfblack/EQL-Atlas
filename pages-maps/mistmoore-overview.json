@@ -1,0 +1,18 @@
+{
+  "zone": "mistmoore",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 2048,
+  "height": 1775,
+  "elevationBand": {
+    "min": -280,
+    "max": -69
+  },
+  "pixelsPerGameUnit": 2.2795265224176977,
+  "mapCoordinates": {
+    "xMin": -645.13796875,
+    "yMin": -305.36648750305176,
+    "xMax": 253.29421875000003,
+    "yMax": 473.30398750305176
+  }
+}

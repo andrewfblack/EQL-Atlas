@@ -1,0 +1,18 @@
+{
+  "zone": "permafrost",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 1445,
+  "height": 2048,
+  "elevationBand": {
+    "min": -113,
+    "max": 168
+  },
+  "pixelsPerGameUnit": 1.2531169697575777,
+  "mapCoordinates": {
+    "xMin": -499.5935482025146,
+    "yMin": -1340.9592187499998,
+    "xMax": 653.5310482025146,
+    "yMax": 293.3654687500002
+  }
+}

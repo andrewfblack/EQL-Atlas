@@ -1,0 +1,18 @@
+{
+  "zone": "emeraldjungle",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 2048,
+  "height": 1835,
+  "elevationBand": {
+    "min": -477,
+    "max": 213
+  },
+  "pixelsPerGameUnit": 0.19702572211448377,
+  "mapCoordinates": {
+    "xMin": -6554.7284375,
+    "yMin": -4865.533628082276,
+    "xMax": 3839.8534375000017,
+    "yMax": 4447.971128082276
+  }
+}

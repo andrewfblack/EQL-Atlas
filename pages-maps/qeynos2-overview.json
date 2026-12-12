@@ -1,0 +1,18 @@
+{
+  "zone": "qeynos2",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 1995,
+  "height": 2048,
+  "elevationBand": {
+    "min": -391,
+    "max": 80
+  },
+  "pixelsPerGameUnit": 0.8476258754043249,
+  "mapCoordinates": {
+    "xMin": -1176.816363143921,
+    "yMin": -2078.22078125,
+    "xMax": 1176.816363143921,
+    "yMax": 337.9395312500005
+  }
+}

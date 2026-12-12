@@ -1,0 +1,18 @@
+{
+  "zone": "tutorial",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 1571,
+  "height": 2048,
+  "elevationBand": {
+    "min": -329,
+    "max": 210
+  },
+  "pixelsPerGameUnit": 2.2795265224176973,
+  "mapCoordinates": {
+    "xMin": -330.58910316467296,
+    "yMin": -407.23171875,
+    "xMax": 358.58910316467285,
+    "yMax": 491.20046875000014
+  }
+}

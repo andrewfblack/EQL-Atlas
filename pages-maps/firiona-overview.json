@@ -1,0 +1,18 @@
+{
+  "zone": "firiona",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 1398,
+  "height": 2048,
+  "elevationBand": {
+    "min": -183,
+    "max": 643
+  },
+  "pixelsPerGameUnit": 0.11630025355144694,
+  "mapCoordinates": {
+    "xMin": -6462.851914367677,
+    "yMin": -7020.9834375,
+    "xMax": 5557.758164367675,
+    "yMax": 10588.608437500003
+  }
+}

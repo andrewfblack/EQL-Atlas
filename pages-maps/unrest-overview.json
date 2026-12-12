@@ -1,0 +1,18 @@
+{
+  "zone": "unrest",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 1422,
+  "height": 2048,
+  "elevationBand": {
+    "min": -73,
+    "max": 120
+  },
+  "pixelsPerGameUnit": 1.953890264804961,
+  "mapCoordinates": {
+    "xMin": -363.88942245483406,
+    "yMin": -963.9107812500001,
+    "xMax": 363.88942245483406,
+    "yMax": 84.25453125000013
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "zone": "runnyeye",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 1589,
+  "height": 2048,
+  "elevationBand": {
+    "min": -165,
+    "max": 39
+  },
+  "pixelsPerGameUnit": 2.8837797509694956,
+  "mapCoordinates": {
+    "xMin": -238.02210212707521,
+    "yMin": -403.07390625000005,
+    "xMax": 312.9908521270753,
+    "yMax": 307.10515625000005
+  }
+}

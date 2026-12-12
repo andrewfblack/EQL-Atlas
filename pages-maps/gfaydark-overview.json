@@ -1,0 +1,18 @@
+{
+  "zone": "gfaydark",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 2026,
+  "height": 2048,
+  "elevationBand": {
+    "min": -57,
+    "max": 485
+  },
+  "pixelsPerGameUnit": 0.3466777500288165,
+  "mapCoordinates": {
+    "xMin": -2958.5844639587413,
+    "yMin": -2910.454843750001,
+    "xMax": 2885.4594639587413,
+    "yMax": 2997.048593750001
+  }
+}

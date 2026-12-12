@@ -1,0 +1,18 @@
+{
+  "zone": "kaesora",
+  "projection": "orthographic",
+  "orientation": "north-up",
+  "width": 2048,
+  "height": 1148,
+  "elevationBand": {
+    "min": -352,
+    "max": 162
+  },
+  "pixelsPerGameUnit": 1.3151095727318642,
+  "mapCoordinates": {
+    "xMin": -818.62671875,
+    "yMin": -476.4499075317383,
+    "xMax": 738.6579687500002,
+    "yMax": 396.4811575317384
+  }
+}
