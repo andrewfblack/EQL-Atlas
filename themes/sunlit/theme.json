@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "name": "Sunlit",
+  "colors": {
+    "background": "#f6f5fb",
+    "text": "#1f2340",
+    "surface": "#ebe9f4",
+    "panel": "#f2f0f8",
+    "control": "#e1deec",
+    "hover": "#d6d2e6",
+    "accent": "#6f5cc6",
+    "border": "#c8c4d9",
+    "muted": "#5c607a",
+    "link": "#1f6fb2",
+    "mapBackground": "#eceef6"
+  },
+  "assets": {
+    "headerImage": "assets/sunrise.svg"
+  }
+}

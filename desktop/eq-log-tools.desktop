@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=EQL Map Tools
+Comment=Local map and log viewer for EverQuest Legends
+Exec=EQLMapTools
+Icon=eq-log-tools
+Categories=Game;
+Terminal=false

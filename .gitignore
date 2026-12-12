@@ -1,3 +1,6 @@
 # Local backups and numbered editor snapshots
 /backups/
 *.~[0-9]*~
+/node_modules/
+/dist/
+/EQLogTools-data/

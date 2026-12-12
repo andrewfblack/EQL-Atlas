@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#17192e"/>
+      <stop offset="1" stop-color="#303559"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1200v120H0z"/>
+  <g fill="#d1c5ff" opacity=".68">
+    <circle cx="1000" cy="54" r="17"/>
+    <circle cx="840" cy="36" r="1.5"/>
+    <circle cx="1090" cy="32" r="1.5"/>
+    <circle cx="1140" cy="58" r="2"/>
+    <circle cx="696" cy="49" r="1.5"/>
+    <circle cx="918" cy="62" r="1.3"/>
+  </g>
+  <path fill="#161a30" d="M0 103l220-13 160 11 180-24 126 19 134-20 104 12 118-21 158 24v29H0z"/>
+</svg>

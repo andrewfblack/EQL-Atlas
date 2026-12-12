@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "name": "Moonlit",
+  "colors": {
+    "background": "#101222",
+    "text": "#f2f0ff",
+    "surface": "#20233a",
+    "panel": "#181b30",
+    "control": "#292e49",
+    "hover": "#343a5a",
+    "accent": "#c9b8ff",
+    "border": "#464e74",
+    "muted": "#bcbfdb",
+    "link": "#a4deff",
+    "mapBackground": "#121426"
+  },
+  "assets": {
+    "headerImage": "assets/moonrise.svg"
+  }
+}

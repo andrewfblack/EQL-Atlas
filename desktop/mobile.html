@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>EQL Map Tools · Direct Connect</title>
+<link rel="stylesheet" href="/mobile.css">
+<script src="/mobile.js" defer></script>
+</head>
+<body>
+<header><h1>EQL Map Tools</h1><p>Direct Connect</p></header>
+<main>
+  <p id="status" role="status"></p>
+  <form id="pair" hidden>
+    <h2>Pair this device</h2>
+    <p>Use the code shown in EQL Map Tools and approve the request on your PC. Connect only on a trusted network.</p>
+    <label>Device name <input id="device" maxlength="50" value="My phone" required></label>
+    <label>Pairing code <input id="code" maxlength="10" pattern="[a-fA-F0-9]{10}" autocomplete="off" autocapitalize="off" spellcheck="false" required></label>
+    <button>Pair device</button>
+  </form>
+  <div id="companion" hidden>
+    <nav id="tabs" aria-label="Companion tools">
+      <button type="button" data-view="maps">Maps</button><button type="button" data-view="routes">Routes</button>
+      <button type="button" data-view="exports">Gear &amp; spells</button><button type="button" data-view="shopping">Spell checklist</button>
+      <button type="button" data-view="sessions">Sessions</button>
+    </nav>
+    <section id="view"></section>
+    <footer><button type="button" id="refresh">Refresh</button> <button type="button" id="disconnect">Unpair this device</button></footer>
+  </div>
+</main>
+</body>
+</html>

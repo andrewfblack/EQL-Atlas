@@ -1,0 +1,55 @@
+import { copyFile, mkdir, mkdtemp, readFile, readdir, stat, writeFile } from 'node:fs/promises';
+import { basename, dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root=fileURLToPath(new URL('../',import.meta.url));
+const [destination=join(root,'dist/pages'),source=join(root,'pages-maps')]=process.argv.slice(2);
+const out=resolve(destination);
+const records=[], used=new Set();
+const pairs=[];
+async function scan(dir) {
+  for (const entry of (await readdir(dir,{withFileTypes:true})).sort((a,b)=>a.name.localeCompare(b.name))) {
+    const file=join(dir,entry.name);
+    if (entry.isDirectory()) await scan(file);
+    else if (entry.isFile() && /^[a-z0-9][a-z0-9_-]*\.json$/.test(entry.name)) pairs.push(file);
+  }
+}
+await scan(resolve(source)).catch(error=>{if (error.code!=='ENOENT') throw error;});
+for (const json of pairs) {
+  const file=basename(json,'.json')+'.png', png=join(dirname(json),file);
+  const pngStat=await stat(png).catch(()=>null);
+  if (!pngStat?.isFile() || pngStat.size>32*1024*1024) throw Error(`Missing or oversized approved PNG: ${png}`);
+  if (used.has(file)) throw Error(`Duplicate map filename: ${file}`);
+  used.add(file);
+  const d=JSON.parse(await readFile(json,'utf8'));
+  const {xMin:minX,yMin:minY,xMax:maxX,yMax:maxY}=d.mapCoordinates||{};
+  const {min:low,max:high}=d.elevationBand||{};
+  const {width,height,pixelsPerGameUnit:scale}=d;
+  const header=(await readFile(png)).subarray(0,24);
+  if (!/^[a-z][a-z0-9]*$/.test(d.zone) || d.projection!=='orthographic' || d.orientation!=='north-up' ||
+      ![minX,minY,maxX,maxY,low,high,scale].every(Number.isFinite) || minX>=maxX || minY>=maxY || low>high || scale<=0 ||
+      ![width,height].every(n=>Number.isInteger(n)&&n>0&&n<=8192) || width*height>32*1024*1024 ||
+      Math.abs((maxX-minX)*scale-width)>.01 || Math.abs((maxY-minY)*scale-height)>.01 ||
+      header.length!==24 || header.toString('hex',0,8)!=='89504e470d0a1a0a' || header.toString('ascii',12,16)!=='IHDR' ||
+      header.readUInt32BE(16)!==width || header.readUInt32BE(20)!==height) throw Error(`Invalid map pair: ${json}`);
+  records.push({entry:{zone:d.zone,file,minX,minY,maxX,maxY,low,high},png});
+}
+if (process.env.REQUIRE_PAGES_MAPS==='1' && !records.length) throw Error('No approved color maps in pages-maps/. See web/README.md.');
+// Never copy game folders, installed profiles, raw logs, or entire dist directories.
+await mkdir(out,{recursive:true});
+const target=await mkdtemp(join(out,'.build-'));
+const repo=process.env.GITHUB_REPOSITORY || '';
+const releases=/^[\w.-]+\/[\w.-]+$/.test(repo)?`<meta name="portable-releases" content="https://github.com/${repo}/releases">`:'';
+const app=(await readFile(join(root,'EQLogTools.html'),'utf8')).replace('<!-- pages-install-metadata -->',`<link rel="manifest" href="./manifest.webmanifest">\n<meta name="theme-color" content="#192228">\n${releases}`);
+await mkdir(join(target,'maps'));
+await Promise.all([
+  writeFile(join(target,'index.html'),app),writeFile(join(target,'.nojekyll'),''),
+  writeFile(join(target,'maps/catalog.json'),JSON.stringify(records.map(r=>r.entry))),
+  copyFile(join(root,'web/sw.js'),join(target,'sw.js')),
+  copyFile(join(root,'web/manifest.webmanifest'),join(target,'manifest.webmanifest')),
+  copyFile(join(root,'desktop/eq-log-tools.png'),join(target,'icon.png')),
+  copyFile(join(root,'desktop/eq-log-tools.svg'),join(target,'icon.svg')),
+  ...records.map(({entry,png})=>copyFile(png,join(target,'maps',entry.file))),
+]);
+console.log(`Built ${records.length} online color maps and app shell at ${target}`);
+if (process.env.GITHUB_OUTPUT) await writeFile(process.env.GITHUB_OUTPUT,`site=${target}\n`,{flag:'a'});

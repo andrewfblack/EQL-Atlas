@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#cfe8ff"/>
+      <stop offset="1" stop-color="#f7ecd8"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1200v120H0z"/>
+  <g fill="#ffd78a" opacity=".95">
+    <circle cx="980" cy="56" r="18"/>
+  </g>
+  <g fill="#fff3c9" opacity=".7">
+    <circle cx="980" cy="56" r="28"/>
+  </g>
+  <g fill="#ffffff" opacity=".55">
+    <ellipse cx="220" cy="42" rx="46" ry="10"/>
+    <ellipse cx="255" cy="48" rx="34" ry="8"/>
+    <ellipse cx="760" cy="36" rx="52" ry="10"/>
+    <ellipse cx="800" cy="42" rx="30" ry="8"/>
+  </g>
+  <path fill="#c9c4dc" d="M0 103l220-13 160 11 180-24 126 19 134-20 104 12 118-21 158 24v29H0z"/>
+</svg>

@@ -1,0 +1,82 @@
+import { createWriteStream } from 'node:fs';
+import { chmod, cp, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { once } from 'node:events';
+import { spawn } from 'node:child_process';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { packager } from '@electron/packager';
+import archiver from 'archiver';
+import { bundleLantern } from './bundle-lantern.mjs';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const metadata = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
+const executableName = 'EQLMapTools';
+const platform = process.argv[2] || process.platform;
+const arch = process.argv[3] || process.arch;
+const format = process.argv[4] || 'zip';
+if (!['linux', 'win32'].includes(platform) || !['x64', 'arm64'].includes(arch)) {
+  throw new Error('Usage: npm run package:portable -- <linux|win32> <x64|arm64> [zip|appimage]');
+}
+if (format !== 'zip' && (format !== 'appimage' || platform !== 'linux' || process.platform !== 'linux')) throw new Error('AppImage builds require a Linux build host and Linux target.');
+
+async function buildAppImage(app, label, stage, dist) {
+  const appRun = join(app, 'AppRun');
+  await Promise.all([
+    chmod(app, 0o755),
+    writeFile(appRun, '#!/bin/sh\nset -eu\nAPPDIR=${APPDIR:-$(dirname "$(readlink -f "$0")")}\nexec "$APPDIR/' + executableName + '" "$@"\n', { mode: 0o755 }),
+    cp(join(root, 'desktop', 'eq-log-tools.desktop'), join(app, 'eq-log-tools.desktop')),
+    cp(join(root, 'desktop', 'eq-log-tools.png'), join(app, 'eq-log-tools.png')),
+  ]);
+  const image = `${label}.AppImage`, output = join(stage, image);
+  await new Promise((resolve, reject) => {
+    const child = spawn(process.env.APPIMAGETOOL || 'appimagetool', ['--no-appstream', app, output], {
+      stdio: 'inherit', env: { ...process.env, ARCH: arch === 'x64' ? 'x86_64' : 'aarch64', APPIMAGE_EXTRACT_AND_RUN: '1' },
+    });
+    child.once('error', error => reject(new Error('Could not launch appimagetool. Install it or set APPIMAGETOOL to its executable path.', { cause: error })));
+    child.once('exit', code => code === 0 ? resolve() : reject(new Error(`appimagetool failed (${code})`)));
+  });
+  await chmod(output, 0o755);
+  const destination = join(dist, image);
+  await rename(output, destination);
+  console.log(`Built ${destination}`);
+}
+const dist = join(root, 'dist');
+await mkdir(dist, { recursive: true });
+const stage = await mkdtemp(join(dist, '.desktop-'));
+try {
+  const source = join(stage, 'src');
+  await mkdir(join(source, 'desktop'), { recursive: true });
+  await Promise.all([
+    cp(join(root, 'EQLogTools.html'), join(source, 'EQLogTools.html')),
+    ...['main.cjs','preload.cjs','direct-connect.cjs','mobile.html','mobile.css','mobile.js','map-generation.cjs','map-renderer.html','map-renderer.js'].map(file=>cp(join(root, 'desktop', file), join(source, 'desktop', file))),
+    cp(join(root, 'node_modules', 'qrcode-generator'), join(source, 'node_modules', 'qrcode-generator'), { recursive: true }),
+    writeFile(join(source, 'package.json'), JSON.stringify({ name: metadata.name, productName: metadata.productName, version: metadata.version, description: metadata.description, main: metadata.main })),
+  ]);
+  for (const name of ['LICENSE','build/three.module.js','build/three.core.js','examples/jsm/loaders/GLTFLoader.js','examples/jsm/utils/BufferGeometryUtils.js','examples/jsm/utils/SkeletonUtils.js']) {
+    const target=join(source,'node_modules','three',name);
+    await mkdir(join(target,'..'),{recursive:true});
+    await cp(join(root,'node_modules','three',name),target);
+  }
+  const [app] = await packager({ dir: source, name: metadata.productName, executableName, platform, arch,
+    electronVersion: metadata.devDependencies.electron, out: join(stage, 'out'), asar: true, prune: false });
+  await Promise.all([
+    cp(join(root, 'themes'), join(app, 'themes'), { recursive: true, filter: path => !/\.~\d+~$/.test(path) }),
+    cp(join(root, 'desktop', 'PORTABLE.md'), join(app, 'README.md')),
+    bundleLantern(platform, arch, stage, join(app,'resources','lantern')),
+  ]);
+  const label = `${executableName}-${platform === 'win32' ? 'windows' : 'linux'}-${arch}`;
+  if (format === 'appimage') await buildAppImage(app, label, stage, dist);
+  else {
+    const zip = join(dist, `${label}.zip`);
+    const stream = createWriteStream(zip);
+    const archive = archiver('zip', { zlib: { level: 6 } });
+    const closed = once(stream, 'close');
+    const error = new Promise((_, reject) => archive.once('error', reject));
+    archive.pipe(stream);
+    archive.directory(app, label);
+    await Promise.race([Promise.all([archive.finalize(), closed]), error]);
+    console.log(`Built ${zip}`);
+  }
+} finally {
+  await rm(stage, { recursive: true, force: true });
+}
