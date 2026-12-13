@@ -1,6 +1,12 @@
 # EQL Map Tools
 
-Open `EQLogTools.html` in Chrome or Edge to use the EverQuest Legends map viewer and watch a character log. The standalone filename is unchanged so your browser keeps its existing settings and history.
+[Launch the web app](https://andrewfblack.github.io/EQL-Map-Tools/) · [Download apps and maps](https://github.com/andrewfblack/EQL-Map-Tools/releases/latest)
+
+The released apps include **107 line maps**, with 179 floor layers in 32 dungeons and 318 zone exit markers. Choose **Map Style → Line Map**. NPCs, merchants, quests and landmarks are separate interactive overlays. The web app downloads linework per zone; the standalone HTML and portable apps include it offline. To use a different map folder, go to **Settings → Maps**.
+
+**Playing inside EverQuest Legends?** Extract `EQL-InGame-POI.zip` into the game's `maps` folder and select `EQL-InGame-POI` in the game. Use **Visible → 2** to toggle the 2,812 additional markers. Location references include Brewell's maps and the EQL Wiki. Some locations can differ by server.
+
+Open the release's `EQLogTools.html` in Chrome or Edge to use the EverQuest Legends map viewer and watch a character log. To build it from source, run `npm run build:standalone` and open `dist/EQLogTools.html`. The root HTML is the template and can also open a local map folder directly.
 
 For a public color-map viewer, see [GitHub Pages deployment](web/README.md). The website redirects log tools to the portable app or installed PWA. The PWA loads hosted maps online without keeping offline copies.
 
@@ -13,6 +19,32 @@ Wiki lookups are cached locally for 30 days from download. **Settings → Privac
 On Linux, make **EQLMapTools-linux-x64.AppImage** executable and run it, or extract the Linux ZIP and run **EQLMapTools**. On Windows, extract the ZIP and run **EQLMapTools.exe**. The app runs in its own window without an installer or an external browser. See the [portable guide](desktop/PORTABLE.md) for file access and data storage. The standalone HTML still works separately.
 
 To build x64 ZIPs from source, install Node.js 22.12 or later, Git, and the .NET SDK (or set `DOTNET` to its executable path). Run `npm ci`, then `npm run package:portable -- linux x64` or `npm run package:portable -- win32 x64`. The builds appear under `dist/` and include a self-contained LanternExtractor built from pinned source, but no local profile or game data. Run `npm start` to open the development version.
+
+### Generate text line maps from local models
+
+After `npm ci`, run `node desktop/generate-line-maps.mjs dist/line-maps /path/to/generated-maps/models` from the project root. Use the models saved by **Keep 3D models (.glb)**. The converter accepts one or more model folders or GLB files and refuses to replace existing text maps. Choose a new output folder for each run.
+
+For full building coverage, use LanternExtractor with `ModelExportFormat = 2`, `ExportGltfInGlbFormat = true` and `ExportZoneWithObjects = true` in its `settings.txt`. Keep each zone's matching `_obj.s3d` in the game folder. Pass the resulting `Exports` directory to the converter. The portable color-map exporter saves base geometry only, so its models omit separately placed structures such as the inns in East Commonlands.
+
+In **Settings → Maps → Override Maps Folder**, select the output folder, then choose **Map Style → Line Map**. Each zone file contains elevation-aware `L` segments for floors, ledges and wall bases, plus `P` markers for known exits between included zones. Large outdoor areas include terrain contours at 50-unit elevation intervals. Road and water outlines depend on recognizable material names. Use the height filter where floors overlap. Outlines are approximate and do not guarantee walkability.
+
+The converter removes duplicate segments and simplifies continuous runs between junctions, corners, color changes and elevation changes. The maximum horizontal deviation is 0.4 game units for outlines and 3 units for terrain contours. Height error is limited to 0.2 units.
+
+For supported dungeons, the converter estimates floors from concentrations of level ledges. Kurn's Tower uses its existing color-map elevations. Keep `zone.txt` and all numbered `zone_N.txt` layers together in the same folder. **Map Style → Line Map → Dungeon floor** defaults to all levels until a matching `/loc` arrives. Choose a specific floor (numbered bottom to top), **All floors**, or **Custom height filter** to override automatic selection. Ramps are split at the boundaries. These are elevation bands; irregular caves can span more than one band.
+
+**Map Style → Line Map** shows a legend for features identified in the current zone: gold roads, blue water, pink stairs and green buildings. These colors are stored in the text map's line records. The converter uses material and placed-object names, so features without recognizable names can retain their ordinary outline color.
+
+### In-game map layers
+
+Run `node desktop/export-game-maps.mjs dist/line-maps-v5 dist/EQLMapTools` with a generated pack and a new output folder. Copy the resulting `EQLMapTools` folder into the game's `maps` directory. Select **EQLMapTools** in the in-game map window. Under **Layers → Visible**, toggle **Base** (geometry, buildings and stairs), **1** (roads and water), **2** (terrain contours), or **3** (exit labels). **Active** selects the layer for editing. Some zones have no features on a particular layer. The export combines dungeon floors and preserves elevation coordinates for the game's height filter.
+
+### Two map editions
+
+Use the generated `line-maps` folder directly with EQL Map Tools. NPCs, vendors, quests and landmarks are interactive overlays in the web and portable apps.
+
+For a local in-game edition with labels, run `node desktop/export-game-maps.mjs dist/line-maps-v6 dist/EQL-InGame-POI --landmarks /path/to/maps/Brewell`. Optionally append a local overlay JSON file keyed by zone short name, each value an array of `{type,label,x,y,z}` markers in map coordinates. Unknown heights require a unique matching local position. Labels are inferred from local map names and colors; check them against the current game version.
+
+Copy `EQL-InGame-POI` under the game's `maps` folder. Select it in the game and use **Layers → Visible**: **Base** for structures and stairs, **1** for roads, water and terrain, **2** for NPCs, vendors, quest starters, named enemies and landmarks, **3** for exits. Keep the folder name so EQL Map Tools can skip the static landmark layer when scanning your game folder.
 
 ### Direct Connect on your phone
 
@@ -64,6 +96,8 @@ Choose **Auto Elevation** or **Overview** once to use that style across zones. B
 Open **Zone Guide → Zone mobs & loot** to search the current map’s documented NPCs, including common mobs. Select an entry for its level, known drops, and any listed locations. **Map Layers → Named mobs / loot** is optional. Coverage depends on the EQL Wiki; these aren’t live spawns.
 
 Open **EQL Map Tools → Map → Zone routes**, choose a start zone and destination, and select **Find route**. The web app loads an exit index for all hosted zones, so you can plan a route before opening any intermediate maps. The route uses the fewest marked exits. Choose **Show exit on map** for any step to center that exit. Some zones have no marked departures. Routes don’t give directions inside zones or verify travel requirements.
+
+Check **Avoid boats, portals and translocators** before finding a route to skip marked transport links. When multiple crossings lead to the same zone, use **Choose exit** on a step to select the coordinates for **Show exit on map** and guidance.
 
 Select **Start guidance** to highlight the next exit. With a character log open, the guide advances on logged zone changes, shows straight-line distance from your last `/loc`, and offers **Reroute** if you enter a different mapped zone. Enable **Follow my character’s zone** in Settings to switch maps automatically.
 

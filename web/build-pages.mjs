@@ -1,6 +1,8 @@
 import { copyFile, mkdir, mkdtemp, readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {readZoneExits} from './zone-exits.mjs';
+import {bundledHTML} from './line-pack.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
 const [destination=join(root,'dist/pages'),source=join(root,'pages-maps')]=process.argv.slice(2);
@@ -46,24 +48,17 @@ for (const [id,image] of [['moonlit','assets/moonrise.svg'],['sunlit','assets/su
   themePackages[id]={'theme.json':await readFile(join(dir,'theme.json'),'utf8'),[image]:await readFile(join(dir,image),'utf8')};
 }
 const releases=/^[\w.-]+\/[\w.-]+$/.test(repo)?`<meta name="portable-releases" content="https://github.com/${repo}/releases">`:'';
-const app=(await readFile(join(root,'EQLogTools.html'),'utf8')).replace(/<link rel="icon" href="data:[^"]+">/,`<link rel="icon" href="./favicon.ico">
+const app=(await bundledHTML(join(target,'maps','lines'))).replace(/<link rel="icon" href="data:[^"]+">/,`<link rel="icon" href="./favicon.ico">
 ${[16,32,48,64].map(size=>`<link rel="icon" type="image/png" sizes="${size}x${size}" href="./icons/favicon-${size}.png">`).join('\n')}
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">`).replace('<!-- pages-install-metadata -->',()=>`<link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#192228">
 <script type="application/json" id="builtInThemes">${JSON.stringify(themePackages).replaceAll('<','\\u003c')}</script>
 ${releases}`);
 await mkdir(join(target,'icons'));
-await mkdir(join(target,'maps'));
-const exits=JSON.parse(await readFile(join(root,'web/zone-exits.json'),'utf8'));
+const exits=await readZoneExits();
 const available=new Set(records.map(({entry})=>entry.zone));
 if (available.size) for (const zone of ['oasis','warslikswood','fearplane']) available.add(zone);
-const links=[];
-for (const [from,destinations] of Object.entries(exits)) {
-  for (const [to,[x,y,z,travel]] of Object.entries(destinations)) {
-    if (from===to || ![x,y,z].every(Number.isFinite) || (travel && !['boat','translocator','portal'].includes(travel))) throw Error(`Invalid exit: ${from} → ${to}`);
-    if (available.has(from) && available.has(to)) links.push({from,to,x,y,z,travel});
-  }
-}
+const links=[...exits.values()].flat().filter(({from,to})=>available.has(from) && available.has(to));
 await Promise.all([
   writeFile(join(target,'maps/exits.json'),JSON.stringify(links)),
   writeFile(join(target,'index.html'),app),writeFile(join(target,'.nojekyll'),''),

@@ -17,4 +17,8 @@ To prepare a local preview from already extracted maps:
 REQUIRE_PAGES_MAPS=1 node web/build-pages.mjs dist/pages dist/maps/classic-zone-overviews
 ```
 
-Serve the output directory printed by the command over HTTP on localhost for a preview. The build publishes `maps/exits.json` alongside the image catalog. `web/zone-exits.json` lists directed links by source and destination short name, with `[mapX, mapY, height, optional travel type]` for each departure. Coordinates are approximate. Oasis of Marr, Warsliks Woods and the Plane of Fear have exit-only views. Routes do not require local line maps or downloading intermediate zone images.
+Serve the output directory printed by the command over HTTP on localhost for a preview. The build publishes compressed zone geometry under `maps/lines/` and `maps/exits.json` alongside the image catalog. `web/zone-exits.json` lists directed links by source and destination short name, with `[mapX, mapY, height, optional travel type]` or a list of these tuples for alternate departures. Coordinates are approximate. Oasis of Marr, Warsliks Woods and the Plane of Fear have line maps only. Routes do not require local map files or downloading intermediate zone images.
+
+Run `npm run build:standalone -- dist/line-maps-v6` to refresh `line-maps/` from a generated clean app pack. Only linework and layer metadata are included. All release targets read the same compressed geometry. The in-game POI ZIP is a separate release download.
+
+The v6 index contains 318 departure markers for 256 directed connections. Coordinates were compared with the default and Brewell map labels, rounded to whole game units. The Butcherblock dock is marked on both maps, but the return service to East Freeport is inferred and labeled unconfirmed. A location match does not establish that a service or portal is active on a particular server.

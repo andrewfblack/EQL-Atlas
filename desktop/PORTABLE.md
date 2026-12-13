@@ -1,5 +1,7 @@
 # EQL Map Tools — portable edition
 
+The built-in pack contains 107 offline line maps. Select **Map Style → Line Map** for floor controls in supported dungeons. **Settings → Maps** lets you choose another pack. The game folder is optional for map viewing; select it for character logs, inventory and local color map generation.
+
 ## Linux AppImage
 
 Put `EQLMapTools-linux-x64.AppImage` in a writable folder, then make it executable and run it:

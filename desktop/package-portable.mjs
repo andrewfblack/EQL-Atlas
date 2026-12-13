@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { packager } from '@electron/packager';
 import archiver from 'archiver';
 import { bundleLantern } from './bundle-lantern.mjs';
+import { bundledHTML } from '../web/line-pack.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const metadata = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
@@ -68,7 +69,7 @@ try {
   const source = join(stage, 'src');
   await mkdir(join(source, 'desktop'), { recursive: true });
   await Promise.all([
-    cp(join(root, 'EQLogTools.html'), join(source, 'EQLogTools.html')),
+    writeFile(join(source, 'EQLogTools.html'), await bundledHTML()),
     ...['desktop/icon.ico','web/favicon.ico','web/icons/apple-touch-icon.png','web/icons/icon-512.png'].map(file=>cp(join(root,file),join(source,file))),
     ...['main.cjs','preload.cjs','direct-connect.cjs','mobile.html','mobile.css','mobile.js','map-generation.cjs','map-renderer.html','map-renderer.js'].map(file=>cp(join(root, 'desktop', file), join(source, 'desktop', file))),
     cp(join(root, 'node_modules', 'qrcode-generator'), join(source, 'node_modules', 'qrcode-generator'), { recursive: true }),
