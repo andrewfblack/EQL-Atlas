@@ -3,6 +3,8 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('eqDesktop', {
   wikiImage: url => ipcRenderer.invoke('wiki:image', url),
   maps: {
+    install: () => ipcRenderer.invoke('maps:install'),
+    installStatus: callback => ipcRenderer.on('maps:installStatus', (_event, text) => callback(text)),
     generate: keepModels => ipcRenderer.invoke('maps:generate', keepModels === true),
     hasBundled: () => ipcRenderer.invoke('maps:hasBundled'),
     cancel: () => ipcRenderer.invoke('maps:cancel'),

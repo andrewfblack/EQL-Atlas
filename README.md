@@ -4,7 +4,7 @@
 
 The released apps include **107 line maps**, with 179 floor layers in 32 dungeons and 318 zone exit markers. Choose **Map Style → Line Map**. NPCs, merchants, quests and landmarks are separate interactive overlays. The web app downloads linework per zone; the standalone HTML and portable apps include it offline. To use a different map folder, go to **Settings → Maps**.
 
-**Playing inside EverQuest Legends?** Extract `EQL-InGame-POI.zip` into the game's `maps` folder and select `EQL-InGame-POI` in the game. Use **Visible → 2** to toggle the 2,812 additional markers. Location references include Brewell's maps and the EQL Wiki. Some locations can differ by server.
+**Playing inside EverQuest Legends?** In the portable app, choose **Settings → Game Folder → Install or update in-game maps…** to download the latest verified pack from GitHub. You can also extract `EQL-InGame-POI.zip` into the game's `maps` folder manually. Select `EQL-InGame-POI` in the game. Use **Visible → 2** to toggle the 2,812 additional markers. Location references include Brewell's maps and the EQL Wiki. Some locations can differ by server.
 
 Open the release's `EQLogTools.html` in Chrome or Edge to use the EverQuest Legends map viewer and watch a character log. To build it from source, run `npm run build:standalone` and open `dist/EQLogTools.html`. The root HTML is the template and can also open a local map folder directly.
 
@@ -13,6 +13,12 @@ For a public color-map viewer, see [GitHub Pages deployment](web/README.md). The
 Settings are grouped in a left sidebar: **Game Folder**, **Maps**, **Character Logs**, **Direct Connect**, **Appearance**, and **Privacy & Data**.
 
 Wiki lookups are cached locally for 30 days from download. **Settings → Privacy & Data → EQL Wiki cache** lets you clear cached data without touching game files or session history. The desktop edition also caches wiki images; the standalone HTML leaves those images to the browser’s cache. Links opened in your regular browser are separate.
+
+### Windows installer
+
+Run `EQLMapTools-Setup-0.3.0-x64.exe` to install for your Windows account. Use the **EQL Map Tools** shortcut on the desktop or in Start. Close the app before updating. Windows Settings → Apps → Installed apps can remove it. The installer keeps the profile in `%LOCALAPPDATA%\Programs\EQLMapTools\EQLogTools-data` during upgrades and uninstall.
+
+To build, install the portable build prerequisites below and NSIS 3, then run `npm run package:windows`. Set `MAKENSIS` to the compiler path if it is not on `PATH`.
 
 ### Portable desktop edition
 

@@ -1,8 +1,8 @@
 import { createWriteStream } from 'node:fs';
-import { chmod, cp, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { chmod, cp, mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { once } from 'node:events';
 import { execFileSync, spawn } from 'node:child_process';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { packager } from '@electron/packager';
 import archiver from 'archiver';
@@ -18,7 +18,31 @@ const format = process.argv[4] || 'zip';
 if (!['linux', 'win32'].includes(platform) || !['x64', 'arm64'].includes(arch)) {
   throw new Error('Usage: npm run package:portable -- <linux|win32> <x64|arm64> [zip|appimage]');
 }
-if (format !== 'zip' && (format !== 'appimage' || platform !== 'linux' || process.platform !== 'linux')) throw new Error('AppImage builds require a Linux build host and Linux target.');
+if (format === 'installer') {
+  if (platform!=='win32' || arch!=='x64') throw Error('The Windows installer requires a win32 x64 target.');
+} else if (format !== 'zip' && (format !== 'appimage' || platform !== 'linux' || process.platform !== 'linux')) throw new Error('AppImage builds require a Linux build host and Linux target.');
+
+async function buildWindowsInstaller(app,stage,dist) {
+  // Only remove files from this build. Never recursively delete EQLogTools-data.
+  const files=[],dirs=[];
+  for (const entry of await readdir(app,{recursive:true,withFileTypes:true})) {
+    const name=relative(app,join(entry.parentPath,entry.name)).replaceAll('/','\\');
+    if (/["$\r\n]/.test(name) || /^EQLogTools-data/i.test(name)) throw Error(`Unexpected installer path: ${name}`);
+    if (entry.isDirectory()) dirs.push(`RMDir "$INSTDIR\\${name}"`);
+    else files.push(`Delete "$INSTDIR\\${name}"`);
+  }
+  const manifest=join(stage,'remove-files.nsh');
+  await writeFile(manifest,[...files,...dirs.sort().reverse()].join('\n')+'\n');
+  const filename=`${executableName}-Setup-${metadata.version}-x64.exe`;
+  const flag=process.platform==='win32'?'/':'-';
+  execFileSync(process.env.MAKENSIS || 'makensis',[
+    `${flag}V2`,`${flag}DVERSION=${metadata.version}`,`${flag}DPAYLOAD=${app}`,
+    `${flag}DOUTPUT=${join(stage,filename)}`,`${flag}DREMOVE_FILES=${manifest}`,
+    join(root,'desktop','windows-installer.nsi'),
+  ],{stdio:'inherit'});
+  await rename(join(stage,filename),join(dist,filename));
+  console.log(`Built ${join(dist,filename)}`);
+}
 
 async function bundleGdiPlus(app) {
   if (process.arch !== 'x64') throw Error('Build the x64 AppImage on an x64 Linux host.');
@@ -71,8 +95,8 @@ try {
   await Promise.all([
     writeFile(join(source, 'EQLogTools.html'), await bundledHTML()),
     ...['desktop/icon.ico','web/favicon.ico','web/icons/apple-touch-icon.png','web/icons/icon-512.png'].map(file=>cp(join(root,file),join(source,file))),
-    ...['main.cjs','preload.cjs','direct-connect.cjs','mobile.html','mobile.css','mobile.js','map-generation.cjs','map-renderer.html','map-renderer.js'].map(file=>cp(join(root, 'desktop', file), join(source, 'desktop', file))),
-    cp(join(root, 'node_modules', 'qrcode-generator'), join(source, 'node_modules', 'qrcode-generator'), { recursive: true }),
+    ...['main.cjs','preload.cjs','direct-connect.cjs','mobile.html','mobile.css','mobile.js','map-generation.cjs','install-game-maps.cjs','map-renderer.html','map-renderer.js'].map(file=>cp(join(root, 'desktop', file), join(source, 'desktop', file))),
+    ...['qrcode-generator','yauzl','pend'].map(name=>cp(join(root,'node_modules',name),join(source,'node_modules',name),{recursive:true})),
     writeFile(join(source, 'package.json'), JSON.stringify({ name: metadata.name, productName: metadata.productName, version: metadata.version, description: metadata.description, main: metadata.main })),
   ]);
   for (const name of ['LICENSE','build/three.module.js','build/three.core.js','examples/jsm/loaders/GLTFLoader.js','examples/jsm/utils/BufferGeometryUtils.js','examples/jsm/utils/SkeletonUtils.js']) {
@@ -90,7 +114,8 @@ try {
     bundleLantern(platform, arch, stage, join(app,'resources','lantern')),
   ]);
   const label = `${executableName}-${platform === 'win32' ? 'windows' : 'linux'}-${arch}`;
-  if (format === 'appimage') await buildAppImage(app, label, stage, dist);
+  if (format === 'installer') await buildWindowsInstaller(app,stage,dist);
+  else if (format === 'appimage') await buildAppImage(app, label, stage, dist);
   else {
     const zip = join(dist, `${label}.zip`);
     const stream = createWriteStream(zip);

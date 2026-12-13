@@ -2,6 +2,12 @@
 
 The built-in pack contains 107 offline line maps. Select **Map Style → Line Map** for floor controls in supported dungeons. **Settings → Maps** lets you choose another pack. The game folder is optional for map viewing; select it for character logs, inventory and local color map generation.
 
+## Install or update the in-game pack
+
+In **Settings → Game Folder → In-game maps**, choose **Install or update in-game maps…**. Select the game folder containing `maps` and confirm the destination. The app downloads `EQL-InGame-POI.zip` from the project's latest GitHub release, checks its SHA-256 digest and extracts it to `maps/EQL-InGame-POI`. On update, the previous pack is moved to an `EQL-InGame-POI-backup-…` folder in the game directory. The status shows its location.
+
+Select **EQL-InGame-POI** in EverQuest’s map window. Toggle **Visible → 2** for landmarks and NPCs, or **3** for exits.
+
 ## Linux AppImage
 
 Put `EQLMapTools-linux-x64.AppImage` in a writable folder, then make it executable and run it:

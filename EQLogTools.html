@@ -631,6 +631,12 @@
     <p id="installHint"><small id="installInstructions"></small><br><code id="installExpectedPath"></code></p>
     <p><small id="installPathStatus" role="status"></small></p>
   </fieldset>
+  <fieldset id="gameMapInstaller" hidden>
+    <legend>In-game maps</legend>
+    <p><small>Choose your EverQuest Legends folder to install the latest EQL-InGame-POI pack from GitHub. Updates back up your previous pack, including personal edits.</small></p>
+    <button id="installGameMaps" type="button">Install or update in-game maps…</button>
+    <p><small id="gameMapInstallStatus" role="status" style="overflow-wrap:anywhere"></small></p>
+  </fieldset>
   <fieldset id="localMapSetup" hidden>
     <legend>Generate your own color maps</legend>
     <p><small id="localMapExtractorNote">Optional setup: build overview images from your local classic zone archives. The game files and images stay on this PC.</small></p>
@@ -18990,6 +18996,21 @@ else void folderSetting(colorMapStoreKey,'readonly').then(entries=>{
   updateColorMapLibrary();
   if (colorMaps.size) colorMapStatus.textContent=`${colorMaps.size} color map${colorMaps.size===1?'':'s'} available. Open Map style on a matching zone to switch.`;
 }).catch(()=>{}).finally(()=>{importColorMaps.disabled=false;});
+if (window.eqDesktop?.maps?.install) {
+  const installer=window.eqDesktop.maps,button=$('installGameMaps'),status=$('gameMapInstallStatus');
+  $('gameMapInstaller').hidden=false;
+  installer.installStatus(text=>{status.textContent=text;});
+  button.onclick=async()=>{
+    button.disabled=true;status.textContent='Choose your EverQuest Legends game folder…';
+    try {
+      const result=await installer.install();
+      if (result.canceled) status.textContent='Installation canceled.';
+      else if (result.error) status.textContent=`Could not install maps: ${result.error}`;
+      else status.textContent=`Installed ${result.tag} · ${result.zones} zones in ${result.target}. In EverQuest, select EQL-InGame-POI and toggle Visible → 2 for landmarks.`+(result.backup?` Backup: ${result.backup}`:'');
+    } catch {status.textContent='Could not install maps. Try again.';}
+    finally {button.disabled=false;}
+  };
+}
 if (window.eqDesktop?.maps) {
   const generator=window.eqDesktop.maps, status=$('localMapSetupStatus'), start=$('generateLocalMaps'), cancel=$('cancelLocalMaps'), change=$('changeMapConverter');
   let bundledExtractor=false;

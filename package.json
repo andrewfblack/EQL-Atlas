@@ -1,7 +1,7 @@
 {
   "name": "eq-log-tools",
   "productName": "EQL Map Tools",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Portable desktop wrapper for EQL Map Tools",
   "main": "desktop/main.cjs",
@@ -11,6 +11,7 @@
   "scripts": {
     "start": "electron .",
     "build:standalone": "node web/line-pack.mjs",
+    "package:windows": "node desktop/package-portable.mjs win32 x64 installer",
     "package:portable": "node desktop/package-portable.mjs"
   },
   "devDependencies": {
@@ -18,6 +19,7 @@
     "archiver": "7.0.1",
     "electron": "45.7.0",
     "qrcode-generator": "^2.0.4",
-    "three": "0.187.0"
+    "three": "0.187.0",
+    "yauzl": "3.4.0"
   }
 }

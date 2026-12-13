@@ -1,4 +1,5 @@
 const { execFile } = require('node:child_process');
+const {gameMapInstaller}=require('./install-game-maps.cjs');
 const fs = require('node:fs/promises');
 const { tmpdir } = require('node:os');
 const path = require('node:path');
@@ -114,7 +115,7 @@ function installMapGeneration({ win, ipcMain, dialog, BrowserWindow, protocol, d
       job=null;
     }
   }
-  const handlers={generate,list,hasBundled,cancel:()=>job?.abort(),resetConverter:()=>{if (!job) converter=null;},png:async zone=>{
+  const handlers={install:gameMapInstaller(win,dialog),generate,list,hasBundled,cancel:()=>job?.abort(),resetConverter:()=>{if (!job) converter=null;},png:async zone=>{
     if (typeof zone!=='string' || !slug.test(zone)) return null;
     const file=filename(zone)+'.png';
     if ((await fs.stat(file).catch(()=>null))?.size>32*1024*1024) return null;
