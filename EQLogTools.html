@@ -17,11 +17,18 @@
   #toolUtilities{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:10px;padding-top:8px;border-top:1px solid var(--edge)}
   #toolUtilities button{flex-direction:column;justify-content:center;gap:4px;padding:5px 2px;font-size:12px;text-align:center}
   #zone{flex:0 1 26ch;min-width:0;width:100%}
+  #noticeBell{position:relative;flex:none;margin-left:auto;padding:8px;line-height:0}
+  #noticeCount{position:absolute;top:-5px;right:-5px;min-width:18px;padding:0 4px;border-radius:12px;background:#ffcf66;color:#211809;font:bold 11px/18px sans-serif}
+  #noticeDrawer{position:fixed;inset:0 0 0 auto;margin:0;width:min(390px,100vw);height:100dvh;max-height:none;max-width:none;background:var(--theme-panel,#192228);color:inherit;border:0;border-left:1px solid var(--edge);padding:16px;box-shadow:-8px 0 25px #0005}
+  #noticeDrawer:popover-open{display:flex;flex-direction:column;gap:12px}
+  #noticeList{overflow:auto;list-style:none;padding:0;margin:0;overflow-wrap:anywhere}
+  #noticeList li{padding:12px 0;border-top:1px solid var(--edge)}
+  #noticeList strong{color:var(--accent)} #noticeList p{margin:5px 0}
   #compactSidebar{display:none}
   #compactSidebar svg{display:block;width:19px;height:19px} #compactSidebar[aria-expanded=true]{color:var(--accent);border-color:var(--accent)}
   #mapViewControls{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;align-items:flex-end;gap:4px} #mapViewControls[hidden]{display:none} #mapViewControls button{min-width:36px;min-height:36px;padding:2px 6px;background:#192228f5;font-size:19px} #mapViewControls :is(#pinMode,#locateCharacter){display:grid;place-items:center} #mapViewControls svg{width:19px;height:19px} #pinMode[aria-pressed=true]{color:var(--accent)} #locateCharacter:not(:disabled){color:#a8ddff}
   button,input,select{font:inherit;padding:7px 9px;border:1px solid var(--edge);border-radius:5px;background:#222e35;color:inherit} button,select{cursor:pointer} button:disabled{cursor:default;opacity:.5} button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
-  main{display:grid;grid-template-columns:265px minmax(0,1fr);flex:1;min-height:0} aside{padding:14px;overflow:auto;border-right:1px solid var(--edge);background:#151e24} aside input[type=search]{width:100%} aside input[type=number]{width:85px} aside input[type=range]{width:100%;padding:0;accent-color:var(--accent)}
+  main{--sidebar-width:clamp(360px,30vw,460px);position:relative;display:grid;grid-template-columns:var(--sidebar-width) minmax(0,1fr);flex:1;min-height:0} aside{padding:14px;overflow:auto;border-right:1px solid var(--edge);background:#151e24} aside input[type=search]{width:100%} aside input[type=number]{width:85px} aside input[type=range]{width:100%;padding:0;accent-color:var(--accent)}
   h2{font-size:14px;margin:16px 0 8px} p{margin:8px 0;line-height:1.45} small,footer,#heightValue{color:#b8c7cf} .row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   #results,#vendors{list-style:none;margin:10px 0;padding:0} #results li,#vendors li{display:flex;gap:4px;margin-bottom:4px} #results li button:first-child,#vendors li button{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}
   #vendors{max-height:35vh;overflow:auto} #vendors li{display:block;margin-bottom:9px} #vendors button{width:100%;margin-top:3px} #vendors small{display:block} a{color:#89e5fb}
@@ -37,6 +44,7 @@
   #mapTools summary::-webkit-details-marker{display:none} #mapTools summary svg{width:21px;height:21px} #mapTools summary:hover,#mapTools details[open] summary{border-color:var(--accent)}
   #mapOverlays .layerChoices{position:absolute;right:calc(100% + 6px);bottom:0;width:224px;max-width:calc(100cqw - 68px);max-height:min(65dvh,calc(100dvh - 155px));overflow:auto;overscroll-behavior:contain;padding:10px;border:1px solid var(--edge);border-radius:8px;background:var(--theme-surface,#192228);box-shadow:0 4px 16px #0006}
   #legendEntries{display:grid;list-style:none;margin:6px 0 0;padding:0} #legendEntries label{min-height:32px;padding:3px 0;gap:6px;font-size:13px;overflow-wrap:anywhere} #legendEntries :is(svg,input){flex:none} #legendEntries svg{width:20px;height:20px}
+  #questMode{width:100%;font-size:13px} #questLegend{display:grid;gap:3px;padding:5px 0;font-size:12px} #questLegend span{display:flex;align-items:center;gap:6px}
   #mapStyle .styleChoices{position:absolute;right:0;bottom:calc(100% + 6px);width:230px;max-width:calc(100cqw - 24px);max-height:55dvh;overflow:auto;overscroll-behavior:contain;padding:10px;border:1px solid var(--edge);border-radius:8px;background:var(--theme-surface,#192228);box-shadow:0 4px 16px #0006}
   #colorMapChoice{display:grid;gap:3px;margin:0;padding:0;border:0;min-width:0}
   #colorMapChoice legend{padding:0 0 6px;font-weight:700}
@@ -70,6 +78,14 @@
   #settingsDialog[open]{display:flex;flex-direction:column;width:min(780px,calc(100% - 16px));height:min(600px,calc(100dvh - 16px));max-height:none;padding:0;overflow:hidden}
   #settingsHead{flex:none;padding:12px 16px;border-bottom:1px solid var(--edge)} #settingsHead .libraryHeader{margin:0}
   #startupSetupStatus{margin:10px 0 0;padding:7px 10px;border-inline-start:2px solid var(--accent);background:var(--theme-panel,#151e24);font-size:13px}
+  #gameSetupDialog{width:min(610px,calc(100% - 16px));max-height:calc(100dvh - 24px);overflow:auto;padding:0;border:1px solid var(--edge);border-radius:10px;background:var(--theme-surface,#192228);color:inherit}
+  #gameSetupDialog::backdrop{background:#000a}
+  #gameSetupDialog .libraryHeader{margin:0}
+  #gameSetupBody{padding:0 16px 16px;line-height:1.5}
+  #gameSetupBody ol{padding-left:1.4rem}
+  #gameSetupBody li+li{margin-top:10px}
+  #gameSetupBody pre{padding:10px;margin:6px 0;background:var(--theme-panel,#151e24);border:1px solid var(--edge);border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all}
+  #gameSetupBody kbd{color:var(--accent);font-weight:bold}
   #settingsLayout{display:grid;grid-template-columns:clamp(104px,27vw,176px) minmax(0,1fr);flex:1;min-height:0}
   #settingsTabs{display:flex;flex-direction:column;gap:4px;padding:10px 8px;border-inline-end:1px solid var(--edge);background:var(--theme-panel,#151e24)}
   #settingsTabs button{min-height:37px;text-align:start;background:transparent;border-color:transparent;padding:7px 9px;overflow-wrap:anywhere}
@@ -98,8 +114,12 @@
   @media(max-width:420px){.sessionCards{grid-template-columns:repeat(2,minmax(0,1fr))} #sessionHead{padding-inline:8px} #sessionBody{padding-inline:8px}}
   @media(min-width:850px){.sessionCards{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px} .sessionCard{padding-inline:7px} .sessionCard span{font-size:11px}}
   .sessionCards[hidden],.sessionBreakdown[hidden]{display:none}
-  #commandsDialog,#campDialog,#inventoryDialog{width:min(740px,calc(100% - 16px));max-width:none;max-height:calc(100dvh - 16px);padding:0;overflow:auto;border:1px solid var(--edge);border-radius:10px;background:#192228;color:inherit} #commandsDialog::backdrop,#campDialog::backdrop,#inventoryDialog::backdrop{background:#000a}
-  #inventoryDialog{width:min(820px,calc(100% - 16px))} #inventoryDialog select{max-width:100%} #inventoryResults{padding:10px 12px 14px;container-type:inline-size} #inventoryResults h3{margin:0 0 8px;color:var(--accent)}
+  :is(#commandsDialog,#campDialog,#inventoryDialog,#journalDialog,#finderDialog){width:min(740px,calc(100% - 16px));max-width:none;max-height:calc(100dvh - 16px);padding:0;overflow:auto;border:1px solid var(--edge);border-radius:10px;background:#192228;color:inherit}
+  :is(#commandsDialog,#campDialog,#inventoryDialog,#journalDialog,#finderDialog)::backdrop{background:#000a}
+  :is(#inventoryDialog,#journalDialog,#finderDialog){width:min(820px,calc(100% - 16px))}
+  :is(#inventoryDialog,#journalDialog,#finderDialog) select{max-width:100%}
+  #inventoryResults,#journalBody{padding:10px 12px 14px;container-type:inline-size}
+  :is(#inventoryResults,#journalBody) h3{margin:0 0 8px;color:var(--accent)}
   #inventorySearchDialog{width:min(740px,calc(100% - 16px));max-width:none;max-height:calc(100dvh - 16px);overflow:auto;border:1px solid var(--edge);border-radius:10px;background:#192228;color:inherit;padding:14px} #inventorySearchDialog::backdrop{background:#000a} #inventorySearchQuery{flex:1;min-width:0} #inventorySearchResults{list-style:none;padding:0} #inventorySearchResults li{margin:6px 0} #inventorySearchResults button{width:100%;display:grid;gap:3px;text-align:left;overflow-wrap:anywhere}
   #itemDialog{width:min(430px,calc(100% - 16px));max-height:calc(100dvh - 16px);padding:0;overflow:auto;border:1px solid var(--edge);border-radius:10px;background:#192228;color:inherit} #itemDialog::backdrop{background:#000a} .itemDialogHead{position:sticky;top:0;z-index:1;padding:10px 12px;background:#192228;border-bottom:1px solid var(--edge)} .itemDialogHead .libraryHeader{margin-bottom:5px} #itemDialogStatus{margin:4px 0 0;font-size:12px;color:#b8c7cf} #itemDialogStatus:empty{display:none} #itemDialogBody{padding:12px}
   .itemWindow{border:1px solid #8b7442;border-radius:5px;background:linear-gradient(160deg,#202c37,#10161b 60%);box-shadow:inset 0 0 20px #0008,0 2px 10px #0006;overflow:hidden} .itemWindowTitle{padding:7px 10px;text-align:center;border-bottom:1px solid #8b7442;background:linear-gradient(#33414d,#1c2831);color:#f2d48a;font-size:17px;font-weight:700;letter-spacing:.02em;text-shadow:0 1px 0 #000;overflow-wrap:anywhere} .itemWindowBody{display:grid;grid-template-columns:78px minmax(0,1fr);gap:10px;padding:10px} .itemFlags{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px} .itemFlag{padding:1px 5px;border:1px solid #66543a;border-radius:4px;background:#2a2418;color:#f0c674;font-size:11px;letter-spacing:.03em;text-transform:uppercase} .itemWindowIcon{display:grid;place-items:center;width:78px;height:78px;border:1px solid #66543a;border-radius:4px;background:#0b1014} .itemWindowIcon .detailIcon{width:70px;height:70px;background:none;border:0} .itemWindowIcon .detailIcon svg{width:48px;height:48px} .itemWindowIcon .detailIcon img{background:#0b1014} .itemWindowStats{display:grid;gap:3px;align-content:start;min-width:0;font-size:13px;line-height:1.35} .itemStatLine{white-space:pre-wrap;overflow-wrap:anywhere;color:#dbe5ea} .itemStatLabel{color:#f0c674;font-weight:600} .itemWindowNote{padding:0 10px 10px;color:#b8c7cf;font-size:12px} .itemLore{padding:0 10px 10px;color:#9db3c0;font-style:italic;font-size:12px;line-height:1.4} .itemMeta{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px} .itemMeta span{padding:3px 6px;border-radius:4px;background:#252f36;font-size:11px;color:#b8c7cf} .itemActions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px} .itemActions a{display:inline-flex;align-items:center;gap:6px;max-width:100%;overflow-wrap:anywhere;padding:7px 10px;border:1px solid var(--edge);border-radius:5px;background:#222e35;color:var(--accent);text-decoration:none;font-weight:600} .itemActions a:hover{border-color:var(--accent)}
@@ -128,8 +148,22 @@
   .libraryHeader{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px} .libraryHeader h2{margin:0;font-size:20px;color:var(--accent)}
   .libraryGrid{display:grid;grid-template-columns:minmax(200px,1fr) minmax(0,1.6fr);gap:16px} #librarySpells{width:100%;margin-top:8px} #libraryDetails{border-left:1px solid var(--edge);padding-left:16px} #libraryDetails h3{margin-top:0} #libraryDetails dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px} #libraryDetails dd{margin:0} #libraryDetails dt{color:#b8c7cf}
   main.sidebarCollapsed{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+  #sidebarEdge{position:absolute;left:var(--sidebar-width);top:50%;transform:translateY(-50%);z-index:3;display:grid;place-items:center;width:30px;height:54px;padding:0;border-radius:0 9px 9px 0;border-left:0;color:var(--accent);background:var(--theme-panel,#151e24);box-shadow:2px 2px 6px #0005}
+  #sidebarEdge:hover,#sidebarEdge:focus-visible{border-color:var(--accent)}
+  #sidebarEdge[aria-expanded=false]{left:0}
+  #sidebarEdge[aria-expanded=false] svg{transform:rotate(180deg)}
   .sidebarTabs{display:flex;gap:4px;margin-bottom:12px} .sidebarTabs button{flex:1;padding:6px 4px;font-size:12px;white-space:nowrap} .sidebarTabs [aria-selected=true]{border-color:var(--accent);color:var(--accent)}
-  #sideGuide:has(section:not([hidden]), #overlayStatus:not([hidden])) #guideEmpty{display:none}
+  #sideGuide:has(details:not([hidden]), #overlayStatus:not([hidden])) #guideEmpty{display:none}
+  #sideGuide details{margin-bottom:8px;border:1px solid var(--edge);border-radius:7px;overflow-wrap:anywhere}
+  #sideGuide summary{padding:12px;cursor:pointer;font-size:14px;font-weight:600;border-radius:6px}
+  #sideGuide summary:hover,#sideGuide details[open]>summary{color:var(--accent);background:var(--theme-surface,#192228)}
+  #sideGuide .guideBody{padding:10px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+  #sideGuide .guideBody :is(select,input){width:100%;min-width:0}
+  #sideGuide .guideBody p{margin:0}
+  #sideGuide .guideBody small:empty{display:none}
+  #questList,#dropQuests{max-height:min(38dvh,360px);overflow:auto;display:grid;gap:5px}
+  #questList button{white-space:normal;text-align:left;padding:8px;overflow-wrap:anywhere}
+  #questList small{display:block;margin-top:3px}
   .detailCard{margin:10px 0;padding:12px;background:#151e24;border:1px solid var(--edge);border-radius:8px;overflow-wrap:anywhere} .detailCard h3,.detailCard h4{margin:0 0 8px;color:var(--accent)} .detailCard p:last-child{margin-bottom:0}
   .detailHeading{display:flex;align-items:center;gap:10px;margin-bottom:8px} .detailHeading h3{margin:0!important}
   .detailIcon{position:relative;display:inline-grid;place-items:center;width:34px;height:34px;flex:none;background:#252c32;border:1px solid var(--edge);border-radius:6px;color:var(--accent)} .detailIcon svg{width:22px;height:22px} .detailIcon img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:inherit;background:#252c32}
@@ -140,7 +174,8 @@
     header,footer{padding-block:6px} #zone{flex:1;max-width:44ch}
     #compactSidebar{display:grid;place-items:center;min-width:38px;min-height:36px;margin-inline-start:auto;padding:4px}
     main,main.sidebarCollapsed{position:relative;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
-    #mapSidebar{position:absolute;inset:0 auto 0 0;z-index:2;width:min(clamp(300px,40vw,360px),calc(100% - 50px));padding:0 10px 10px;overscroll-behavior:contain;box-shadow:6px 0 18px #0008;scroll-padding-top:54px}
+    main{--sidebar-width:min(420px,calc(100% - 38px))}
+    #mapSidebar{position:absolute;inset:0 auto 0 0;z-index:2;width:var(--sidebar-width);padding:0 10px 10px;overscroll-behavior:contain;box-shadow:6px 0 18px #0008;scroll-padding-top:54px}
     .sidebarTabs{position:sticky;top:0;z-index:1;background:#151e24;margin-bottom:8px;padding:10px 0 6px}
     #sideCharacter button,#sideCharacter select,#sideCharacter input{font-size:13px;padding:5px 7px} #sideCharacter .classSlot{grid-template-columns:minmax(0,1fr) 60px}
     footer{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
@@ -148,6 +183,58 @@
   @media(max-width:700px){.libraryGrid{grid-template-columns:minmax(0,1fr)} #libraryDetails{border-left:0;padding-left:0} #librarySpells{max-height:28dvh} .sessionControls label{width:100%}}
   @media(max-width:420px){header,footer{padding:7px 8px} header{gap:7px} #toolsToggle{gap:5px;padding:5px 6px;font-size:13px} #toolsToggle img{width:23px;height:23px} #toolsToggle .hamburger{width:14px;height:14px} #toolActions{width:min(310px,calc(100vw - 16px))} footer{font-size:12px}}
   @media(pointer:coarse){#toolActions button{min-height:44px}}
+  #availableQuests{margin:8px 12px}
+  #availableQuestList{max-height:32vh;overflow:auto}
+  #availableQuestList p{margin:6px 0}
+  .questBadge{display:inline-block;background:#ffcf66;color:#211809;font:bold 12px/16px sans-serif;width:16px;text-align:center;border-radius:50%}
+  .inventoryTile .questBadge{position:absolute;left:2px;top:2px}
+  #journalDialog{scroll-padding-top:96px}
+  #journalOwner{flex:1;margin:0;overflow-wrap:anywhere}
+  #journalDialog :is(.row>*,.overlayToggle){min-width:0;max-width:100%}
+  #journalAdd input{flex:1 1 150px}
+  #journalAdd[hidden],#journalDialog .overlayToggle[hidden]{display:none}
+  #journalEntries,#finderResults{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-content:start}
+  #journalEntries{margin-top:10px}
+  #journalEntries section{overflow-wrap:anywhere;scroll-margin-top:8px}
+  #journalEntries section>.row:first-child>a{flex:1 1 180px;font-weight:650}
+  #journalDialog .overlayToggle input{flex:none}
+  #questReviewList,#turnInList{max-height:32vh;overflow:auto;overflow-wrap:anywhere}
+  #questReviewList article,#turnInList article{padding:9px 0;border-bottom:1px solid var(--edge)}
+  #journalDialog details{margin:8px 0} #journalDialog summary{cursor:pointer;color:var(--accent);font-weight:600}
+  #finderDialog[open]{display:flex;flex-direction:column}
+  #finderControls{display:grid;gap:8px;padding:10px 12px}
+  #finderDialog .commandsHead .libraryHeader{margin-bottom:0}
+  #finderDialog .row{flex-wrap:wrap;gap:6px}
+  #finderFilters{display:grid;grid-template-columns:repeat(auto-fit,minmax(144px,1fr));gap:6px}
+  #finderFilters :is(input,select){width:100%;min-width:0} #finderFilters label{font-size:12px}
+  #finderResults{padding:0 12px 14px;overflow:auto;overscroll-behavior:contain;min-height:120px;overflow-wrap:anywhere}
+  #finderResults small{display:block;margin:4px 0} #finderResults .questAction a{font-weight:bold}
+  #finderResults button{font-size:13px;padding:4px 7px} #finderSearch{flex:1;min-width:120px}
+  #questReviewList .row,#turnInList .row{flex-wrap:wrap;margin-top:4px}
+  #journalEntries textarea{display:block;width:100%;resize:vertical;margin-top:6px;font:inherit;color:inherit;background:var(--theme-control,#222e35);border:1px solid var(--edge);border-radius:5px;padding:7px 9px}
+  #journalEntries .row,.questAction{margin:4px 0;flex-wrap:wrap}
+  #questHud{background:var(--theme-surface,#192228);color:var(--theme-text,inherit);border:1px solid var(--edge);border-radius:7px;width:fit-content;max-width:min(310px,100%);font-size:13px;overflow-wrap:anywhere}
+  #questHud summary{padding:7px 10px;cursor:pointer}
+  #questHud summary,.questReady{color:var(--accent);font-weight:600}
+  #questHudList{max-height:30dvh;overflow:auto;overscroll-behavior:contain;border-top:1px solid var(--edge);padding:7px;display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+  #questHudList .questProgress{margin-bottom:0}
+  #questHudList article>strong{color:var(--accent)}
+  :is(#questHud,#journalDialog,#finderDialog) :is(button,summary):hover{background-color:var(--theme-hover,#273640)}
+  #questHud button,.questProgress button{font-size:12px;padding:4px 7px;margin:4px 4px 0 0}
+  .questProgress progress{width:54px;vertical-align:middle;accent-color:var(--accent);margin-right:6px}
+  .questProgress{margin:5px 0;line-height:1.5}
+  .questEdit input{min-width:0;flex:1 1 130px}.questEdit input[type=number]{flex:0 0 78px}
+  #questPlanList article,#questStops article,.questWalk li{padding:7px 0;border-bottom:1px solid var(--edge)}
+  #questPlanList small,#questStops small,.questWalk small{display:block;margin:4px 0}
+  #questPlanList select,#questPlanStart{max-width:100%}
+  .questWalk ol{padding-left:26px;max-height:40vh;overflow:auto;overscroll-behavior:contain}
+  .questWalk li:has(input:checked){opacity:.65} .questWalk li:has(input:checked) label{text-decoration:line-through}
+  .questWalk li:first-child,.questWalk li:has(input:checked)+li{border-top:1px solid var(--accent)}
+  .questChain{border-left:2px solid var(--accent);padding-left:12px;overflow-wrap:anywhere}
+  .questChain article{padding:5px 0}.questChain small{display:block}
+  .inventoryTile.questKeep{border-color:#ff987e;box-shadow:inset 0 0 0 1px #ff987e}
+  .inventoryTile.questKeep .questBadge{background:#ff987e}.questKeepText{color:#ffae94;font-weight:bold}
+  .questAction{display:inline-flex;align-items:center;gap:8px}
 </style>
 <style>
   :root[data-custom-theme]{background-color:var(--theme-background,#10161b);color:var(--theme-text,#eaf0f4)}
@@ -155,6 +242,9 @@
   :root[data-custom-theme] header{background-image:var(--theme-header-image,none);background-position:center;background-size:cover}
   :root[data-custom-theme] #viewport{background:var(--theme-map-background,var(--theme-background,#10161b)) var(--theme-map-image,none) center / cover no-repeat}
   :root[data-custom-theme] :is(aside,.sidebarTabs,.detailCard,.inventoryPane){background-color:var(--theme-panel,#151e24)}
+  :root[data-custom-theme] .inventoryPane{border-color:var(--edge)}
+  :root[data-custom-theme] #journalDialog .overlayToggle input:checked{background-color:var(--accent)}
+  :root[data-custom-theme] #journalDialog .overlayToggle input:checked::before{background-color:var(--theme-surface,#192228)}
   :root[data-custom-theme] :is(button,input,select,#toolsToggle,.wikiLogoButton,.itemActions a,.commandCopy summary){background-color:var(--theme-control,#222e35)}
   :root[data-custom-theme] .inventoryTile{background-image:linear-gradient(150deg,var(--theme-hover,#30343a),var(--theme-control,#1d2329))}
   :root[data-custom-theme] #toolActions button{background-color:transparent}
@@ -186,6 +276,8 @@
     <nav id="toolActions" aria-label="EQL Map Tools commands">
       <section aria-labelledby="toolsCharacter"><h2 id="toolsCharacter">Character</h2>
         <button id="openInventory" type="button" aria-haspopup="dialog">Inventory &amp; Bank</button>
+        <button id="openJournal" type="button" aria-haspopup="dialog">Quest Journal</button>
+        <button id="openFinder" type="button" aria-haspopup="dialog">Quest Finder</button>
         <button id="openFactionTracker" type="button" aria-haspopup="dialog">Faction Tracker</button>
         <button id="openLootWishlist" type="button" aria-haspopup="dialog">Loot Wishlist</button>
       </section>
@@ -202,7 +294,6 @@
       <section aria-labelledby="toolsMap"><h2 id="toolsMap">Map</h2>
         <button id="openRoutes" type="button" aria-haspopup="dialog">Zone routes</button>
         <button id="openCamp" type="button" aria-haspopup="dialog">Find a camp near my level</button>
-        <button id="toggleSidebar" type="button" aria-controls="mapSidebar" aria-expanded="true">Hide sidebar</button>
         <button id="backMap" type="button" disabled>Back to previous map</button>
         <button id="fit" type="button" disabled>Fit map</button>
       </section>
@@ -214,8 +305,15 @@
     </nav>
   </details>
   <select id="zone" aria-label="Zone" disabled></select>
+  <button id="noticeBell" type="button" popovertarget="noticeDrawer" aria-label="Notifications" title="Notifications"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5 10a7 7 0 0 1 14 0c0 5 2 6 2 7H3c0-1 2-2 2-7ZM10 20a2.2 2.2 0 0 0 4 0"/></svg><span id="noticeCount" hidden></span></button>
   <button id="compactSidebar" type="button" aria-label="Show sidebar" title="Show sidebar" aria-controls="mapSidebar" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M5.5 8H7m-1.5 4H7"/></svg></button>
 </header>
+<section id="noticeDrawer" popover aria-labelledby="noticeTitle">
+  <div class="libraryHeader"><h2 id="noticeTitle">Notifications</h2><button popovertarget="noticeDrawer" popovertargetaction="hide">Close</button></div>
+  <div class="row"><small>Last 100 alerts in this window</small><button id="clearNotices" disabled>Clear all</button></div>
+  <p id="noticeEmpty">No notifications yet.</p>
+  <ol id="noticeList" aria-label="Recent notifications"></ol>
+</section>
 <main id="mapLayout">
   <aside id="mapSidebar" aria-label="Map tools">
     <div id="sidebarTabs" class="sidebarTabs" role="tablist" aria-label="Map tools">
@@ -224,26 +322,41 @@
       <button id="tabCharacter" type="button" role="tab" aria-selected="false" aria-controls="sideCharacter" tabindex="-1">Character</button>
     </div>
     <div id="sideGuide" role="tabpanel" aria-labelledby="tabGuide" hidden>
-    <section id="mobPanel" hidden>
-      <h2>Zone mobs &amp; loot</h2>
+    <details name="zoneGuide" id="mobPanel" hidden open>
+      <summary>Mobs &amp; loot</summary>
+      <div class="guideBody">
       <select id="mobMode" aria-label="Browse mobs or loot"><option value="all">All documented mobs &amp; NPCs</option><option value="mobs">Named &amp; notable NPCs</option><option value="loot">Loot dropped in this zone</option></select>
       <input id="mobQuery" type="search" aria-label="Filter mobs and loot" placeholder="Find an NPC or drop…">
-      <p><small id="mobStatus" role="status"></small></p>
-      <select id="mobList" aria-label="Zone mobs, NPCs or loot" size="8" style="width:100%"></select>
+      <small id="mobStatus" role="status"></small>
+      <select id="mobList" aria-label="Zone mobs, NPCs or loot" size="8"></select>
       <button id="retryMobDirectory" type="button" hidden>Retry NPC and loot lookup</button>
-    </section>
-    <section id="questPanel" hidden>
-      <h2>Quest starters</h2>
-      <input id="questFilter" type="search" aria-label="Filter quests" placeholder="Find a quest or starter…">
-      <p><small id="questStatus" role="status"></small></p>
-      <select id="questList" aria-label="Quests that start in this zone" size="6" style="width:100%"></select>
-    </section>
-    <section id="landmarkPanel" hidden>
-      <h2>Landmarks</h2>
+      </div>
+    </details>
+    <details name="zoneGuide" id="questPanel" hidden>
+      <summary>Quests &amp; objectives</summary>
+      <div class="guideBody">
+      <button id="zoneFinder" type="button" aria-haspopup="dialog">Find rewards in this zone</button>
+      <input id="questFilter" type="search" aria-label="Filter quests" placeholder="Find a quest, starter or drop…">
+      <small id="questStatus" role="status"></small>
+      <div id="questList" role="group" aria-label="Quest starters and tracked objectives in this zone"></div>
+      </div>
+    </details>
+    <details name="zoneGuide" id="dropQuestPanel" hidden>
+      <summary>Quests using local drops</summary>
+      <div class="guideBody">
+      <input id="dropQuestFilter" type="search" aria-label="Filter quests using local drops" placeholder="Find a quest or drop…">
+      <small id="dropQuestStatus" role="status"></small>
+      <div id="dropQuests"></div>
+      </div>
+    </details>
+    <details name="zoneGuide" id="landmarkPanel" hidden>
+      <summary>Landmarks</summary>
+      <div class="guideBody">
       <select id="landmarkCategory" aria-label="Landmark category"></select>
-      <p><small id="landmarkStatus" role="status"></small></p>
-      <select id="landmarkList" aria-label="Landmarks in this zone" size="6" style="width:100%"></select>
-    </section>
+      <small id="landmarkStatus" role="status"></small>
+      <select id="landmarkList" aria-label="Landmarks in this zone" size="6"></select>
+      </div>
+    </details>
     <p id="overlayFeedback"><small id="overlayStatus" role="status" hidden></small></p>
     <p id="guideEmpty"><small>Load a map to view its zone guide.</small></p>
     </div>
@@ -283,6 +396,7 @@
     <div class="row"><output id="heightValue" for="height">—</output><label>± <input id="band" type="number" aria-label="Height range either side" min="1" max="10000" value="20" disabled></label></div>
     </div>
   </aside>
+  <button id="sidebarEdge" type="button" aria-label="Hide sidebar" title="Hide sidebar" aria-controls="mapSidebar" aria-expanded="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
   <section id="viewport" aria-label="Map view">
     <canvas id="map" tabindex="0" aria-label="Zone map. Arrow keys pan, plus and minus zoom, Home fits map."></canvas>
     <div id="mapViewControls" role="group" aria-label="Map view controls" hidden>
@@ -305,7 +419,15 @@
             <li><label class="overlayToggle" data-marker="trainer"><input id="trainerOverlay" type="checkbox" role="switch">Trainers</label></li>
             <li><label class="overlayToggle" data-marker="craft"><input id="craftOverlay" type="checkbox" role="switch">Crafting</label></li>
             <li><label class="overlayToggle" data-marker="travel"><input id="travelOverlay" type="checkbox" role="switch">Docks / travel</label></li>
-            <li><label class="overlayToggle" data-marker="quest"><input id="questOverlay" type="checkbox" role="switch">Quest starters</label></li>
+            <li><label class="overlayToggle" data-marker="quest"><input id="questOverlay" type="checkbox" role="switch">Quests</label>
+              <select id="questMode" aria-label="Quest marker status">
+                <option value="all">All quest markers</option><option value="tracked">Tracked only</option>
+                <option value="quest">Available</option><option value="questActive">In progress</option>
+                <option value="questReady">Ready to turn in</option><option value="questDrop">Required drops</option>
+                <option value="questDone">Completed</option><option value="questBlocked">Requirements not met</option>
+              </select>
+              <details><summary>Quest legend</summary><div id="questLegend"></div></details>
+            </li>
             <li><label class="overlayToggle" data-marker="mob"><input id="mobOverlay" type="checkbox" role="switch">Named mobs / loot</label></li>
             <li><label class="overlayToggle" data-marker="exit"><input id="exitOverlay" type="checkbox" role="switch" checked>Zone exits</label></li>
             <li><label class="overlayToggle" data-marker="route"><input id="routeOverlay" type="checkbox" role="switch" checked>Next route exit</label></li>
@@ -334,6 +456,9 @@
           <label for="lineFloor">Dungeon floor</label>
           <select id="lineFloor" style="width:100%"></select>
           <small id="lineFloorStatus" role="status"></small>
+        </div>
+        <div id="lineContourControls" hidden>
+          <label class="overlayToggle"><input id="lineContours" type="checkbox" role="switch" checked>Topographic detail</label>
         </div>
         <div id="lineLegend" role="group" aria-label="Line colors" hidden></div>
         <small id="colorMapElevation" role="status"></small>
@@ -367,6 +492,7 @@
       <strong id="routeHudTitle" role="status"></strong><small id="routeHudDetail"></small>
       <div class="row"><button id="routeCenterNext" type="button">Show next exit</button><button id="routeReroute" type="button" hidden>Reroute</button><button id="routeStop" type="button">Stop guidance</button></div>
     </section>
+    <details id="questHud" hidden open><summary id="questHudTitle">Quests</summary><div id="questHudList"></div></details>
     </div>
     <button id="petPrompt" type="button" aria-haspopup="dialog" hidden></button>
     <div id="lootWishAlert" role="status" hidden></div>
@@ -375,6 +501,56 @@
   </section>
 </main>
 <footer id="status" role="status">Local viewer. Map files stay on your computer.</footer>
+<dialog id="finderDialog" aria-labelledby="finderTitle" closedby="any">
+  <div class="commandsHead">
+    <div class="libraryHeader"><h2 id="finderTitle">Quest Finder</h2><form method="dialog"><button>Close</button></form></div>
+  </div>
+  <div id="finderControls">
+  <div class="row"><input id="finderSearch" type="search" placeholder="Quest, reward, NPC, zone or stat…" aria-label="Search quests and rewards" autofocus><button id="finderReset">Reset filters</button></div>
+  <div id="finderFilters">
+    <label>Starts in<select id="finderZone"></select></label>
+    <label>Class<select id="finderClass"></select></label>
+    <label>Up to level<input id="finderLevel" type="number" min="1" max="255" placeholder="Any level"></label>
+    <label>Reward<select id="finderReward"><option value="">All rewards</option><option value="gear">Equipment</option><option value="spell">Spells</option><option value="faction">Faction</option><option value="xp">Experience</option><option value="coin">Currency</option></select></label>
+    <label>Equipment slot<select id="finderSlot"></select></label>
+    <label>Show<select id="finderView"><option value="suggest">Recommended</option><option value="all">All quests</option><option value="upgrade">Potential upgrades</option><option value="owned">Have quest items</option><option value="new">Not in journal</option></select></label>
+  </div>
+  <div class="row"><button id="finderScan">Compare inventory</button><small id="finderOwner"></small></div>
+  <small id="finderScanStatus" role="status"></small>
+  <div class="row"><small id="finderStatus" role="status"></small><button id="finderRetry" hidden>Retry</button></div>
+  </div>
+  <div id="finderResults" aria-label="Quest recommendations"></div>
+</dialog>
+<dialog id="journalDialog" aria-labelledby="journalTitle" closedby="any">
+  <div class="commandsHead">
+    <div class="libraryHeader"><h2 id="journalTitle">Quest Journal</h2><form method="dialog"><button>Close</button></form></div>
+    <div class="row"><small id="journalOwner"></small><button id="journalFinder" type="button" aria-haspopup="dialog">Find quests &amp; rewards</button></div>
+  </div>
+  <div id="journalBody">
+  <form id="journalAdd" class="row"><input id="journalName" placeholder="Quest name" aria-label="Quest name" maxlength="150" required><button title="Looks up the quest name on EQL Wiki.">Add quest</button></form>
+  <div class="row"><button type="button" id="questSync" title="Counts use your last export plus logged loot. After trades or turn-ins, run /outputfile inventory in game, then refresh.">Refresh inventory</button><small id="questSyncStatus" role="status"></small></div>
+  <details id="questPlanner" hidden>
+    <summary title="Totals include one turn-in per active quest, adding shared item requirements together.">Shopping list &amp; route planner</summary>
+    <div id="questPlanList"></div>
+    <h3>Quest stops</h3><div id="questStops"></div>
+    <div class="row"><label>Start in <select id="questPlanStart"></select></label><button type="button" id="planQuestRoute">Plan route</button></div>
+    <div id="questItinerary" role="status"></div>
+  </details>
+  <details><summary>Quest alerts &amp; detection</summary>
+  <label class="overlayToggle" title="Availability checks level and class when listed. Faction and prerequisites aren’t checked."><input type="checkbox" id="questZoneAlerts" role="switch" checked>Zone-entry quest summaries</label>
+  <label class="overlayToggle" title="Suggested turn-ins only count after you confirm them."><input type="checkbox" id="questDetect" role="switch" checked>Suggest quests and turn-ins from live logs</label>
+  <label class="overlayToggle"><input type="checkbox" id="questLootLookup" role="switch">Look up newly looted item names on EQL Wiki</label>
+  </details>
+  <details id="questReviews" open hidden><summary id="questReviewTitle">Review suggestions</summary><div id="questReviewList"></div></details>
+  <details id="turnInHistory"><summary id="turnInTitle">Turn-in history</summary><div id="turnInList"></div></details>
+  <section class="detailCard">
+    <h3 title="Enable /log on and hail an NPC to see reply choices.">NPC replies</h3>
+    <label id="autoReplyLabel" class="overlayToggle" title="Replaces your clipboard with the reply. Paste it into /say and send it yourself." hidden><input type="checkbox" id="autoQuestReply" role="switch"> Auto-copy a single reply after a hail</label>
+    <div class="row" id="replyChoices"></div><small id="replyStatus" role="status"></small>
+  </section>
+  <div id="journalEntries"></div>
+  </div>
+</dialog>
 <dialog id="inventoryDialog" aria-labelledby="inventoryTitle" closedby="any">
   <div class="commandsHead">
     <div class="libraryHeader"><h2 id="inventoryTitle">Inventory &amp; Bank</h2><form method="dialog"><button>Close</button></form></div>
@@ -383,6 +559,14 @@
     <p><small id="inventoryStatus" role="status"></small></p>
     <details><summary>Item icons</summary><label class="overlayToggle"><input id="autoInventoryIcons" type="checkbox" role="switch"> Automatically look up missing icons</label><small>Most items use the built-in icon list. Unknown item names can be looked up on the EQL Wiki.</small><br><button id="resolveInventoryIcons" type="button">Look up missing icons now</button> <small id="inventoryIconStatus" role="status"></small></details>
   </div>
+  <details id="availableQuests" hidden>
+    <summary>Available Quests <span id="availableQuestCount"></span></summary>
+    <p><small>Scan all locations for this character. Only item names are sent to EQL Wiki. A <span class="questBadge">!</span> marks a quest item or a bag containing one. Check each quest for required quantities and eligibility.</small></p>
+    <button type="button" id="scanQuests">Scan inventory &amp; bank</button>
+    <small id="scanQuestStatus" role="status"></small>
+    <div id="availableQuestList"></div>
+  </details>
+  <small id="questKeepLegend" class="questKeepText" hidden>Coral ! — keep for a tracked quest. Check the item before selling.</small>
   <div id="inventoryResults"></div>
 </dialog>
 <dialog id="inventorySearchDialog" aria-labelledby="inventorySearchTitle" closedby="any">
@@ -573,8 +757,45 @@
   <p><small id="sessionImportStatus" role="status"></small></p>
   <ul id="sessionImportCounts" hidden></ul>
 </dialog>
+<dialog id="gameSetupDialog" aria-labelledby="gameSetupTitle" closedby="any">
+  <div class="commandsHead">
+    <div class="libraryHeader"><h2 id="gameSetupTitle">In-game setup</h2><form method="dialog"><button>Close</button></form></div>
+  </div>
+  <div id="gameSetupBody">
+    <p>Use five hotbar macros to update your map as you move. You can reopen this guide anytime from <b>Help → In-game setup</b>.</p>
+    <ol>
+      <li><strong>Enable logging.</strong> Type <code>/log on</code> in EverQuest Legends. In EQL Map Tools, open Settings, select your game folder, and choose your character log.</li>
+      <li><strong>Create a dedicated hotbar.</strong> Place five macros in order: Forward, Back, Left, Right, and Output. Enter each command on its own line.</li>
+      <li><strong>Forward, Left, and Right:</strong> Create three separate macros with these same two lines:
+        <pre><code>/loc
+/doability Sense Heading</code></pre>
+      </li>
+      <li><strong>Back:</strong> Add an inventory export so moving backward also refreshes your inventory snapshot.
+        <pre><code>/loc
+/doability Sense Heading
+/outputfile inventory</code></pre>
+      </li>
+      <li><strong>Bind the first four hotbar slots.</strong> Keep your normal movement bindings and also assign these keys to the hotbar:
+        <p>1. Forward <kbd>W</kbd> · 2. Back <kbd>S</kbd> · 3. Left <kbd>A</kbd> · 4. Right <kbd>D</kbd></p>
+        Each movement keypress now logs your position for the map.
+      </li>
+      <li><strong>Output:</strong> Bind slot 5 to a key of your choice. Press it whenever you want to refresh faction standings, known spells, and missing spells.
+        <pre><code>/outputfile faction
+/outputfile spellbook
+/outputfile missingspells</code></pre>
+      </li>
+    </ol>
+    <button type="button" id="gameSetupSettings">Open Game Folder settings</button>
+  </div>
+</dialog>
 <dialog id="helpDialog" aria-labelledby="helpTitle" closedby="any">
   <div class="libraryHeader"><h2 id="helpTitle">Help</h2><form method="dialog"><button>Close</button></form></div>
+  <section id="appUpdates" class="detailCard" hidden>
+    <div class="row"><strong id="appVersion"></strong><button type="button" id="checkUpdates">Check for updates</button></div>
+    <small id="updateStatus" role="status"></small>
+    <div id="updateAction"></div>
+  </section>
+  <button id="helpGameSetup" type="button" aria-haspopup="dialog">In-game setup</button>
   <h3>Inventory &amp; Bank</h3>
   <p>Item artwork comes from your selected EverQuest Legends installation. A built-in list of wiki icon IDs covers most items, so a fresh install usually needs no lookups. If an item still has no known icon ID, it uses a generic symbol. Under <b>Item icons</b>, enable automatic lookup or run a lookup once for just the unknown names. Lookups send those item names to the EQL Wiki and remember the icon IDs they find. They do not upload your inventory file or download images.</p>
   <p>Click an item in the inventory to open its detail window with the wiki stat block and a direct link to its EQL Wiki page. Detail lookups send only that item name to the wiki; the window may load the item icon from the wiki if a local icon isn’t available.</p>
@@ -595,6 +816,10 @@
   <p><b>Auto Elevation</b> starts with the overview and switches to the best matching view after a <code>/loc</code> in that zone. The selected style carries across zones, but manually stepped elevations reset when you change zones. Zones without imported color maps use Line Map. The height filter still applies to markers; it doesn’t crop a color image.</p>
   <h3>Map overlays</h3>
   <p>Open <b>Map Layers</b> above the Map Style icon to see each map symbol and turn its markers on or off. Hiding a marker doesn’t delete pins, stop log tracking, or change your route. <a data-wiki-logo href="https://eqlwiki.com/Freeport">Freeport landmark reference on EQL Wiki</a></p>
+  <p>Enable <b>Map Layers → Quests</b> and select a status or Tracked only. Click a marker for requirements, rewards and directions. Purple diamonds show documented sources of missing items, not live spawns. Zone Guide also lists objectives without fixed coordinates. Toggle zone-entry summaries in the Quest Journal.</p>
+  <p>In <b>Quest Journal → Shopping list &amp; route planner</b>, check how many items to withdraw or collect across all tracked quests. Use <b>Find drop zones</b> to choose an optional pickup for each missing item. Select turn-in stops and a starting zone, then plan the route. Guidance follows marked map exits and announces each stop. The planner uses the travel restrictions from Zone routes.</p>
+  <p>Expand a quest’s <b>Walkthrough</b> to check off instructions or copy a reply. The <b>Quest chain</b> shows documented prerequisites and follow-ups. Coral exclamation marks in Inventory &amp; Bank flag items needed by the selected character’s tracked quests. They are reminders; they cannot block in-game sales.</p>
+  <p>Open <b>Character → Quest Finder</b> to search popular wiki quests, or pick a start zone to include its local listings. Class and level filters use your saved profile. Listed levels may be recommendations. Use <b>Compare inventory</b> after <code>/outputfile inventory</code> to match quest items and compare reward stats with worn gear. A potential upgrade fills an empty slot or improves a listed stat; check tradeoffs in the item comparison.</p>
 </dialog>
 <dialog id="webLogDialog" aria-labelledby="webLogTitle" closedby="any">
   <div class="libraryHeader"><h2 id="webLogTitle">Use the app for log tools</h2><form method="dialog"><button>Close</button></form></div>
@@ -604,7 +829,7 @@
 </dialog>
 <dialog id="settingsDialog" aria-labelledby="settingsTitle" closedby="any">
   <div id="settingsHead">
-  <div class="libraryHeader"><h2 id="settingsTitle">Settings</h2><form method="dialog"><button>Close</button></form></div>
+  <div class="libraryHeader"><h2 id="settingsTitle">Settings</h2><small id="settingsVersion"></small><form method="dialog"><button>Close</button></form></div>
   <p id="startupSetupStatus" role="status" hidden></p>
   </div>
   <div id="settingsLayout">
@@ -640,8 +865,6 @@
   <fieldset id="localMapSetup" hidden>
     <legend>Generate your own color maps</legend>
     <p><small id="localMapExtractorNote">Optional setup: build overview images from your local classic zone archives. The game files and images stay on this PC.</small></p>
-    <label><input id="keepLocalModels" type="checkbox"> Keep 3D models (.glb)</label>
-    <p><small>Also saves missing models for existing maps. Allow about 763 MB extra for 104 zones.</small></p>
     <div class="row"><button id="generateLocalMaps" type="button">Generate color maps…</button><button id="changeMapConverter" type="button">Change extractor</button><button id="cancelLocalMaps" type="button" hidden>Cancel</button></div>
     <p><small id="localMapSetupStatus" role="status"></small></p>
   </fieldset>
@@ -676,7 +899,7 @@
     <legend>Mobile companion</legend>
     <div id="directUnavailable"><small>Available in the portable desktop app.</small></div>
     <div id="directDesktop" hidden>
-      <p><small>Share exports, summaries and imported color maps with approved devices on your Wi-Fi. Routes and shopping lists can be edited from your phone. Use only on a trusted network: this connection is not encrypted.</small></p>
+      <p><small>Share exports, summaries, quest journals and imported color maps with approved devices on your Wi-Fi. Edit the active character’s journal, routes and shopping lists from your phone. Use only on a trusted network: this connection is not encrypted.</small></p>
       <div class="row"><select id="directNetwork" aria-label="Local network address"></select><button id="directStart" type="button">Start Direct Connect</button><button id="directStop" type="button" hidden>Stop</button></div>
       <p><small id="directStatus" role="status"></small></p>
       <div id="directPairing" hidden><img id="directQr" alt="Scan to pair your phone" width="180" height="180"><p><code id="directUrl"></code></p></div>
@@ -804,6 +1027,8 @@ const actionIcons={
   openSettings:'M9 4h6l1 3 3 1 1 3-2 3v3l-3 2-3-1-3 1-3-2v-3l-2-3 1-3 3-1z M12 9a3 3 0 1 0 0 6 3 3 0 1 0 0-6z',
   openSessions:'M4 4v16h16 M8 16v-4m5 4V8m5 8V5',
   openInventory:'M4 7h16v13H4z M4 7l3-3h10l3 3 M4 12h16 M10 12v3h4v-3',
+  openJournal:'M7 3h13v18H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z M4 18a3 3 0 0 1 3-3h13 M10 3v8l3-2 3 2V3',
+  openFinder:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0z M15 15l6 6 M10 6.5v4 M10 13h.01',
   openHelp:'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18z M9.5 9a2.5 2.5 0 1 1 4 2c-1 .6-1.5 1.2-1.5 2.5m0 3h.01',
   openCommands:'M4 6h16v12H4z M7 9l3 3-3 3m6 0h4',
   openCamp:'M3 19l9-14 9 14z M9 19l3-6 3 6',
@@ -815,7 +1040,6 @@ const actionIcons={
   spellVendors:'M4 5h8v14H4z M7 9h2m-2 4h2 M17 9a4 4 0 1 0 0 8 4 4 0 1 0 0-8z',
   openSpellbook:'M4 4h14v16H4z M8 4v16 M11 8h4m-4 4h4m-4 4h4',
   openLibrary:'M12 6c-3-2-6-2-8-1v14c2-1 5-1 8 1 3-2 6-2 8-1V5c-2-1-5-1-8 1z M12 6v14',
-  toggleSidebar:'M3 4h18v16H3z M9 4v16 M5.5 8H7m-1.5 4H7',
   backMap:'M10 6l-6 6 6 6M4 12h16',
   fit:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',
   pinMode:'M12 21s6-7 6-11a6 6 0 1 0-12 0c0 4 6 11 6 11z M12 8a2 2 0 1 0 0 4 2 2 0 1 0 0-4z',
@@ -837,8 +1061,9 @@ try {desktopSidebarCollapsed=localStorage.getItem(sidebarKey)==='true';} catch {
 function setSidebarCollapsed(collapsed, remember=true) {
   $('mapSidebar').hidden=collapsed;$('mapLayout').classList.toggle('sidebarCollapsed',collapsed);
   const label=collapsed?'Show sidebar':'Hide sidebar';
-  $('toggleSidebar').lastElementChild.textContent=label;$('compactSidebar').title=label;$('compactSidebar').setAttribute('aria-label',label);
-  for (const id of ['toggleSidebar','compactSidebar']) $(id).setAttribute('aria-expanded',String(!collapsed));
+  for (const id of ['compactSidebar','sidebarEdge']) {
+    const button=$(id);button.title=label;button.setAttribute('aria-label',label);button.setAttribute('aria-expanded',String(!collapsed));
+  }
   if (!remember) return;
   if (compactLayout.matches) compactSidebarCollapsed=collapsed;
   else {
@@ -855,7 +1080,11 @@ function selectSidebarTab(id,{reveal=false,focus=false}={}) {
     if (active && focus) tab.focus();
   }
   $('mapSidebar').scrollTop=0;
-  if (id==='tabGuide' && map && !mobData && !mobRequest) return refreshMobOverlay();
+  if (id==='tabGuide' && map) {
+    if (!questRequest) void refreshQuestOverlay();
+    if (!mobData && !mobRequest) return refreshMobOverlay();
+    if (mobData && !dropQuestRequest) void loadDropQuests(mobData);
+  }
 }
 for (const tab of sidebarTabs) tab.onclick=()=>selectSidebarTab(tab.id);
 $('sidebarTabs').onkeydown=event=>{
@@ -864,7 +1093,7 @@ $('sidebarTabs').onkeydown=event=>{
   if (next===undefined) return;
   event.preventDefault();selectSidebarTab(sidebarTabs[next].id,{focus:true});
 };
-$('toggleSidebar').onclick=$('compactSidebar').onclick=()=>setSidebarCollapsed(!$('mapSidebar').hidden);
+$('compactSidebar').onclick=$('sidebarEdge').onclick=()=>setSidebarCollapsed(!$('mapSidebar').hidden);
 const applySidebarLayout=()=>{
   const collapsed=compactLayout.matches?compactSidebarCollapsed:desktopSidebarCollapsed;
   if (collapsed && $('mapSidebar').contains(document.activeElement)) (compactLayout.matches?$('compactSidebar'):$('toolsToggle')).focus();
@@ -938,7 +1167,7 @@ async function gameFolders(root) {
 
 const wornSlots=new Set('charm leftear rightear ear head face neck shoulder shoulders arms back leftwrist rightwrist wrist ranged range hands primary secondary leftring rightring leftfinger rightfinger finger fingers chest legs feet waist ammo powersource'.split(' '));
 const inventoryLabels={worn:'Equipped',bags:'Bags',bank:'Bank',shared:'Shared bank',other:'Other storage'};
-let inventoryRows=[],inventorySource='',inventoryHandles=new Map(),inventoryScan=0,inventoryRead=0,inventorySelection=null,openBackpackSlot=null,inventoryStamp='';
+let inventoryRows=[],inventorySource='',inventoryFileName='',inventoryHandles=new Map(),inventoryScan=0,inventoryRead=0,inventorySelection=null,openBackpackSlot=null,inventoryStamp='';
 const inventoryIconKey='freeport-local-item-icons-v2', wikiIconIdsKey='eq-log-tools-wiki-icon-ids-v1';
 const iconIds=new Map();
 const wikiIconIds=new Map();
@@ -13334,6 +13563,9 @@ function equipmentSlots(rows) {
 }
 
 function renderInventory() {
+  renderAvailableQuests();
+  const reserved=protectedQuestItems();$('questKeepLegend').hidden=true;
+  const needed=row=>row && !row.empty && reserved?.get(lootWishKey(row.name));
   const query=$('inventoryQuery').value.trim().toLowerCase(), view=$('inventoryView').value;
   const equipment=equipmentSlots(inventoryRows);
   const slotLabel=r=>equipment.get(r)?.label || r.slot;
@@ -13352,6 +13584,10 @@ function renderInventory() {
     if (r.location==='worn') return 'M12 3l8 3v6c0 4-4 7-8 9-4-2-8-5-8-9V6z M8 12h8m-4-4v8';
     return 'M4 7l8-4 8 4v10l-8 4-8-4z M4 7l8 4 8-4m-8 4v10';
   };
+  const badge=(button,label)=>{
+    const mark=add(button,'span','!','questBadge');mark.setAttribute('aria-hidden','true');
+    button.title+=` · ${label}`;button.setAttribute('aria-label',button.title);
+  };
   const tile=(parent,r,compactSlot)=>{
     const button=add(parent,'button','','inventoryTile');button.type='button';button.disabled=r.empty;
     const slot=slotLabel(r);
@@ -13360,6 +13596,11 @@ function renderInventory() {
     if (!r.empty) button.setAttribute('aria-pressed',String(r===inventorySelection));
     paintInventoryIcon(button,r,art(iconFor(r)));add(button,'small',compactSlot ?? slot);if (!r.empty) add(button,'strong',r.name);
     if (r.count>1) add(button,'b',`×${r.count}`);
+    const keep=needed(r);
+    if (keep) {
+      button.classList.add('questKeep');$('questKeepLegend').hidden=false;
+      badge(button,`Keep ${keep.count} for ${keep.quests.join(', ')}`);
+    } else if (isQuestItem(r)) badge(button,'Quest item');
     button.onclick=()=>{
       inventorySelection=r;
       results.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed','false');button.setAttribute('aria-pressed','true');
@@ -13396,6 +13637,10 @@ function renderInventory() {
       const name=item?.name || `Bag ${number}`;
       button.title=`Slot ${number}: ${name}`;button.setAttribute('aria-label',button.title);button.setAttribute('aria-expanded',String(openBackpackSlot===number));
       paintInventoryIcon(button,item,art('M9 6V4h6v2M7 7h10l2 4v9H5v-9z M8 12h8v5H8z'));add(button,'small',number);
+      if (contents.some(needed) || needed(item)) {
+        button.classList.add('questKeep');$('questKeepLegend').hidden=false;badge(button,'Keep for tracked quests');
+      } else if (contents.some(isQuestItem)) badge(button,'Contains quest items');
+      else if (isQuestItem(item)) badge(button,'Quest item');
       groups.set(number,{name,items:query && !itemMatches?contents.filter(matches):contents});
       button.onclick=()=>{
         openBackpackSlot=openBackpackSlot===number?null:number;
@@ -13506,7 +13751,21 @@ function readItemDetails(html, fallbackName) {
     if (match) {merchant=match[1].trim();break;}
   }
   if (merchant && !/\d/.test(merchant)) merchant='';
-  return {title,icon,lines,merchant};
+  const quests=new Map();
+  const heading=[...content.querySelectorAll('h2,h3')].find(h=>/^related quests$/i.test(mobText(h)));
+  for (let el=(heading?.closest('.mw-heading') || heading)?.nextElementSibling;el && !el.matches('.mw-heading,h2,h3');el=el.nextElementSibling) {
+    for (const link of el.querySelectorAll('a')) {
+      const page=wikiPageTitle(link);
+      if (page && !link.closest('.hb')) quests.set(page,{page,label:mobText(link) || page});
+    }
+  }
+  return {title,icon,lines,merchant,quests:[...quests.values()]};
+}
+
+function questLink({page,label}) {
+  const link=document.createElement('a');link.textContent=label;
+  link.href=`${wiki}/index.php?${new URLSearchParams({title:page})}`;
+  link.target='_blank';link.rel='noopener noreferrer';return link;
 }
 
 async function getItemDetails(item,signal) {
@@ -13645,8 +13904,9 @@ function isTwoHanded(detail) {
 }
 
 function renderItemComparison(root,item,detail) {
-  if (item.location==='worn' || !inventoryRows.includes(item)) return;
-  const choices=compatibleEquipment(detail,inventoryRows);
+  const rows=item.compareRows || inventoryRows;
+  if (item.location==='worn' || (!item.compareRows && !rows.includes(item))) return;
+  const choices=compatibleEquipment(detail,rows);
   if (!choices.length) return;
   const add=(parent,tag,text='')=>{const el=document.createElement(tag);el.textContent=text;parent.append(el);return el;};
   const panel=add(root,'details');panel.id='itemComparison';panel.className='itemComparison';
@@ -13657,7 +13917,7 @@ function renderItemComparison(root,item,detail) {
   const result=add(panel,'div');
   add(panel,'small','Wiki stats with start-of-tier estimates where supported. Exaltations are compared as effects, not added to numeric stats. Mid-tier progress and other augments aren’t included. Listed requirements don’t verify that your character can equip the item.');
   const candidate=comparableStats(detail,item), selectedTraits=comparisonTraits(detail), twoHanded=isTwoHanded(detail);
-  const secondary=[...equipmentSlots(inventoryRows)].find(([,slot])=>slot.key==='secondary')?.[0];
+  const secondary=[...equipmentSlots(rows)].find(([,slot])=>slot.key==='secondary')?.[0];
   const compare=async()=>{
     if (!panel.isConnected) return;
     itemCompareRequest?.abort();itemCompareRequest=null;
@@ -13787,6 +14047,8 @@ function renderItemDetails(item,detail,page,loaded,slotLabel) {
   const body=$('itemDialogBody');
   body.replaceChildren();
   const add=(parent,tag,text='',className='')=>{const element=document.createElement(tag);if (text) element.textContent=text;if (className) element.className=className;parent.append(element);return element;};
+  const keep=(inventoryRows.includes(item)?protectedQuestItems():logWatch?.tracker?.shopping)?.get(lootWishKey(item.name));
+  if (keep) add(body,'p',`Keep ${keep.count} for ${keep.quests.join(', ')}. Check before selling.`, 'questKeepText');
   const windowElement=add(body,'div','','itemWindow');
   const tier=gearEstimateTier(item,detail);
   add(windowElement,'div',inventoryItemTier(item)?inventoryItemName(item.name):detail.title || item.name,'itemWindowTitle');
@@ -13842,6 +14104,10 @@ function renderItemDetails(item,detail,page,loaded,slotLabel) {
       const requirements=exaltationRequirements(socket);if (requirements) add(section,'small',requirements);
     }
   }
+  if (detail.quests?.length) {
+    const section=add(body,'section','','detailCard');add(section,'h3','Used in Quests');
+    for (const quest of detail.quests) add(section,'div').append(questAction(quest));
+  }
   if (loaded) renderItemComparison(body,item,detail);
   const actions=add(body,'div','','itemActions');
   const label=page?`View ${detail.title || item.name} on EQL Wiki`:`Search EQL Wiki for ${item.name}`;
@@ -13863,6 +14129,10 @@ async function openItemDetails(item,slotLabel='') {
     const detail=await getItemDetails(item,request.signal);
     if (itemDetailRequest!==request || !dialog.open) return;
     renderItemDetails(item,detail,detail.page,true,slotLabel);
+    if (detail.page && (detail.quests?.length || detail.lines.some(line=>/\bQUEST ITEM\b/i.test(line)))) {
+      questItemCache.set(questItemKey(item),{quests:detail.quests || [],flag:true});
+      if (inventoryRows.length) renderInventory();
+    }
     status.textContent=detail.page?'':'No EQL Wiki page found for this item.';
   } catch {
     if (itemDetailRequest!==request || !dialog.open) return;
@@ -13888,7 +14158,7 @@ async function loadInventoryFile(getFile) {
     if (file.size>16*1024*1024) throw new Error('This export is too large to open.');
     const rows=parseInventoryExport(await file.arrayBuffer());
     if (read!==inventoryRead) return;
-    inventoryStamp=stamp;inventorySelection=null;invalidateItemComparison();
+    inventoryStamp=stamp;inventoryFileName=file.name;inventorySelection=null;invalidateItemComparison();
     inventoryRows=rows;inventorySource=`${file.name} · ${new Date(file.lastModified).toLocaleString()}`;renderInventory();
     void resolveInventoryIcons(true);
     return true;
@@ -13899,7 +14169,7 @@ async function loadInventoryFile(getFile) {
 
 function clearInventory() {
   invalidateItemComparison();
-  ++inventoryRead;inventoryStamp='';inventoryRows=[];inventorySource='';inventorySelection=null;openBackpackSlot=null;renderInventory();
+  ++inventoryRead;inventoryStamp='';inventoryFileName='';inventoryRows=[];inventorySource='';inventorySelection=null;openBackpackSlot=null;renderInventory();
 }
 
 async function inventoryExportFiles(root) {
@@ -14194,6 +14464,16 @@ $('selectGameFolder').onclick=async()=>{
   }
 };
 $('openHelp').onclick=()=>$('helpDialog').showModal();
+function showGameSetup() {
+  const dialog=$('gameSetupDialog');
+  $('gameSetupSettings').hidden=!canUseLogs();
+  dialog.showModal();dialog.scrollTop=0;
+}
+$('helpGameSetup').onclick=showGameSetup;
+$('gameSetupSettings').onclick=()=>{
+  $('gameSetupDialog').close();$('helpDialog').close();
+  updateSetupStatus();openSettingsDialog($('settingsTabGame'));
+};
 const toolsMenu=$('toolsMenu');
 const mapPopups=[$('mapStyle'),$('mapOverlays'),$('hudSettings')];
 $('toolActions').addEventListener('click',event=>{
@@ -14340,6 +14620,7 @@ $('clearWikiCache').onclick=async()=>{
   if (wikiClearing || !confirm('Clear downloaded EQL Wiki data? Game files, settings, and saved sessions will not be changed.')) return;
   $('clearWikiCache').disabled=true;
   ++wikiCacheEpoch;
+  cancelInventoryQuestScan();questItemCache.clear();renderInventory();
   for (const {controller} of wikiInFlight.values()) controller.abort();
   wikiInFlight.clear();wikiIconIds.clear();iconLookupCooldown.clear();
   commandRows=[];commandSource='Quick help · Connect to load the full wiki reference.';
@@ -14467,6 +14748,7 @@ function parseMaps(texts, labelsOnly=false) {
     if (pair) palette.set(pair[2],pair[1]);
   }
   const legend=new Map();
+  let hasContours=false;
   let minX = Infinity, minY = Infinity, minZ = Infinity, maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
   function include(x,y,z) {
     minX = Math.min(minX,x); maxX = Math.max(maxX,x);
@@ -14486,10 +14768,19 @@ function parseMaps(texts, labelsOnly=false) {
       const ink = `rgb(${[r,g,b].map(c=>Math.round(95+Math.min(255,Math.max(0,c))*.58)).join(',')})`;
       const feature=palette.size && palette.get(`${r},${g},${b}`);
       if (feature) legend.set(feature,ink);
-      lines.push({x,y,z,x2,y2,z2,ink}); include(x,y,z); include(x2,y2,z2);
+      // Generated maps use this RGB for terrain contours (desktop/simplify-lines.mjs).
+      const contour=r===30 && g===65 && b===45;
+      if (contour) hasContours=true;
+      lines.push({x,y,z,x2,y2,z2,ink,contour}); include(x,y,z); include(x2,y2,z2);
     } else {
       const label = fields.slice(7).join(', ').replaceAll('_',' ').trim();
-      if (label) points.push({x,y,z,label});
+      if (label) {
+        // Generated exits use short zone IDs, sometimes followed by a travel note.
+        const exit=/^(to\s+)([a-z][a-z0-9]*)(\s+\([^()]*\))?$/i.exec(label);
+        const name=exit && knownZoneName(exit[2].toLowerCase());
+        if (name) points.push({x,y,z,label:`${exit[1]}${name}${exit[3] || ''}`,sourceLabel:label});
+        else points.push({x,y,z,label});
+      }
     }
   }
   if (!lines.length && !points.length) return null;
@@ -14508,7 +14799,7 @@ function parseMaps(texts, labelsOnly=false) {
       for (let i=1;i<bounds.length;i++) floors.push({low:bounds[i-1],high:bounds[i]});
     }
   }
-  return {lines,points,minX,minY,minZ,maxX,maxY,maxZ,floors,legend};
+  return {lines,points,minX,minY,minZ,maxX,maxY,maxZ,floors,legend,hasContours};
 }
 
 function selectedLineFloor() {
@@ -14532,8 +14823,10 @@ function heightCenter() {
 
 function heightBand() {
   const picker=$('lineFloor'), controls=$('lineFloorControls');
-  controls.hidden=!map?.floors?.length || Boolean($('colorMapChoice').querySelector('input:checked')?.value);
-  $('lineLegend').hidden=!map?.legend?.size || Boolean($('colorMapChoice').querySelector('input:checked')?.value);
+  const colorSelected=Boolean($('colorMapChoice').querySelector('input:checked')?.value);
+  controls.hidden=!map?.floors?.length || colorSelected;
+  $('lineLegend').hidden=!map?.legend?.size || colorSelected;
+  $('lineContourControls').hidden=!map?.hasContours || colorSelected;
   const floor=selectedLineFloor();
   const automated=!controls.hidden && picker.value==='auto';
   const note=automated?(floor?`Floor ${map.floors.indexOf(floor)+1} · Z ${floor.low} to ${floor.high}`:'All floors · waiting for /loc'):'';
@@ -14632,6 +14925,9 @@ for (const [i,label] of slotLabels.entries()) {
 }
 
 function showProfile(identity) {
+  if ($('finderDialog').open && finder?.owner!==identity?.key) $('finderDialog').close();
+  syncQuestTracker();
+  if ($('journalDialog').open) renderJournal();
   const saved=identity && profiles[identity.key];
   const primaryLevel=saved?.slots?.[0]?.level;
   $('characterHudName').textContent=identity?.name || '';
@@ -14853,6 +15149,7 @@ async function readLog(watch) {
     if (logWatch!==watch) return;
     if (watch.inventoryLocationChanged) {
       watch.inventoryLocationChanged=false;
+      if (watch.tracker?.rows.length && Date.now()-(watch.tracker.checkedAt || 0)>3000) void refreshQuestInventory(watch.tracker);
       if ($('inventoryDialog').open) refreshInventoryExports();
       if ($('spellbookDialog').open && $('shoppingPanel').hidden) refreshSpellbookExports({follow:true,quiet:true});
     }
@@ -15062,7 +15359,8 @@ function updatePetLifecycle(watch,text) {
     if (configured?.[0]?.name && !activePetClasses(watch).includes(className)) return false;
     (watch.detectedPetClasses ||= new Set()).add(className);
     const slot=charm?'Charm':className;
-    (watch.petPrompts ||= new Map()).set(slot,{slot,className,spell,key});return true;
+    (watch.petPrompts ||= new Map()).set(slot,{slot,className,spell,key});
+    pushNotice('Pet',`Name ${slot==='Charm'?'charmed':slot} pet · ${spell}`);return true;
   }
   const failed=/^Your (.+?) spell (?:fizzles|is interrupted|did not take hold)[!.]/i.exec(text);
   if (failed) for (const [slot,request] of watch.petPrompts || []) {
@@ -15348,6 +15646,7 @@ function updateCampTimerDisplay(now=Date.now()) {
     const deadline=campDeadline(timer), remaining=deadline===null?null:Math.ceil((deadline-now)/1000);
     if (deadline!==null && deadline<=now && campAlerted.get(timer.id)!==deadline) {
       campAlerted.set(timer.id,deadline);newlyDue=true;
+      pushNotice('Camp timer',`Estimated respawn due: ${timer.name}`,timer.owner?`${timer.ownerName} · ${timer.label}`:'');
     }
     const row=campTimerRows.get(timer.id);
     if (dialog.open && row) {
@@ -15454,7 +15753,12 @@ function trackSessionLine(watch,line,batch,historical=false) {
   if (!parsed) return;
   const time=Date.parse(parsed[1]);if (!Number.isFinite(time)) return;
   const text=parsed[2];
-  if (!historical && watch===logWatch) processLogAlerts(watch,text,time);
+  if (!historical && watch===logWatch) {
+    if (logEntered.test(text) && Math.abs(Date.now()-time)<60000) void notifyQuestZone(watch);
+    processQuestDialogue(watch,text,time);
+    if ($('questDetect').checked) detectQuestActivity(watch,text,time);
+    processLogAlerts(watch,text,time);
+  }
   if (!historical && updatePetLifecycle(watch,text) && watch===logWatch) {
     renderPetPrompt();if ($('petDialog').open) renderTrackedPets();
   }
@@ -15497,7 +15801,13 @@ function trackSessionLine(watch,line,batch,historical=false) {
     }
     tallySessionEvent(s,entry);
     if (!historical && entry.kind==='kills') trackCampKill(watch,entry,time);
-    if (!historical && entry.kind==='loot') alertWishlistDrop(watch,entry,time);
+    if (!historical && entry.kind==='loot') {
+      alertWishlistDrop(watch,entry,time);
+      if (watch===logWatch && !events.some(e=>e.kind==='sales') && !/ to create .+\.(?:--)?$/i.test(text)) {
+        recordQuestLoot(watch.tracker,entry,time);
+        if ($('questDetect').checked && Math.abs(Date.now()-time)<30000) void suggestLootQuest(watch,entry.name);
+      }
+    }
     if (!historical && entry.damageSource) {
       const second=Math.floor(time/1000), now=Math.floor(Date.now()/1000);
       const window=entry.damageSource==='pet'?watch.hudPetDamage:watch.hudDamage;
@@ -15577,7 +15887,39 @@ function playLogAlertTone(kind,force=false) {
   }
 }
 
+let unreadNotices=0;
+function updateNoticeBell() {
+  const count=$('noticeCount');count.hidden=!unreadNotices;count.textContent=String(unreadNotices);
+  $('noticeBell').setAttribute('aria-label',`Notifications, ${unreadNotices} unread`);
+  $('clearNotices').disabled=!$('noticeList').childElementCount;
+  $('noticeEmpty').hidden=!$('clearNotices').disabled;
+}
+$('noticeDrawer').addEventListener('toggle',event=>{
+  if (event.newState==='open') {unreadNotices=0;$('noticeList').scrollTop=0;updateNoticeBell();}
+});
+$('clearNotices').onclick=()=>{$('noticeList').replaceChildren();unreadNotices=0;updateNoticeBell();};
+function pushNotice(category,message,owner=logWatch?.identity?.name,turn=null) {
+  const list=$('noticeList'), row=document.createElement('li');
+  const title=document.createElement('strong'), meta=document.createElement('small'), body=document.createElement('p');
+  title.textContent=category;meta.textContent=['',owner,new Date().toLocaleTimeString()].filter((v,i)=>!i || v).join(' · ');
+  body.textContent=message;row.append(title,meta,body);
+  if (turn) {
+    const choices=document.createElement('div');choices.className='row';
+    for (const phrase of turn.choices) {
+      const button=document.createElement('button');button.textContent=phrase;button.title='Copy reply';
+      button.onclick=async()=>{await copyQuestReply(turn,phrase);body.textContent=`${message} · ${turn.status}`;};
+      choices.append(button);
+    }
+    row.append(choices);
+  }
+  list.prepend(row);if (list.childElementCount>100) list.lastElementChild.remove();
+  if (!$('noticeDrawer').matches(':popover-open')) unreadNotices=Math.min(100,unreadNotices+1);
+  updateNoticeBell();
+  return row;
+}
+
 function flashLogAlert(message,kind='normal') {
+  pushNotice('Log alert',message);
   $('logAlertHudMessage').textContent=message;logAlertFlashUntil=Date.now()+9000;
   if (kind!=='silent') playLogAlertTone(kind);
   renderLogAlertHud();
@@ -15589,6 +15931,7 @@ function renderLogAlertHud(now=Date.now()) {
   for (const [id,timer] of logAlertTimers) if (timer.due<=now) {due.push(timer.label);logAlertTimers.delete(id);}
   if (due.length) {
     message.textContent=due.length===1?`Countdown finished: ${due[0]}`:`Countdowns finished: ${due.join(', ')}`;
+    pushNotice('Countdown',message.textContent);
     logAlertFlashUntil=now+9000;playLogAlertTone('normal');
   }
   message.hidden=logAlertFlashUntil<=now;
@@ -15950,6 +16293,7 @@ function persistWishlist() {
 function alertWishlistDrop(watch,entry,time) {
   if (watch!==logWatch || !$('wishlistAlerts').checked || Math.abs(Date.now()-time)>60000 || !wishlist.has(lootWishKey(entry.name))) return;
   const banner=$('lootWishAlert');banner.textContent=`Wishlist drop: ${entry.name} ×${entry.quantity}${watch.zoneLabel?` · ${watch.zoneLabel}`:''}`;banner.hidden=false;
+  pushNotice('Loot',banner.textContent);
   clearTimeout(wishlistAlertTimer);wishlistAlertTimer=setTimeout(()=>{banner.hidden=true;},10000);
 }
 
@@ -16942,7 +17286,7 @@ function zoneLink(label, sourceZone=zone, packFor=mapPackFor) {
 }
 
 function pointExit(point,source,packFor=mapPackFor) {
-  if (!point.destination) return zoneLink(point.label,source,packFor);
+  if (!point.destination) return zoneLink(point.sourceLabel || point.label,source,packFor);
   const pack=packFor(point.destination);
   return pack===null?null:{zone:point.destination,pack,name:zoneName(point.destination)};
 }
@@ -17053,6 +17397,20 @@ function advanceRouteGuidance(watch) {
   route.owner=watch.identity.key;
   const {plan}=route;
   route.notice='';
+  if (plan.stops) {
+    // A quest circuit may pass its destination before the last pickup.
+    const expected=plan.steps[route.index];
+    if (watch.zone===expected.target.zone) route.index++;
+    else if (watch.zone!==expected.from) {
+      if (watch.zone || watch.zoneLabel) route.offRoute={key:watch.zone,label:watch.zone?routeZoneName(watch.zone):watch.zoneLabel};
+      return;
+    }
+    route.offRoute=null;route.arrived=route.index===plan.steps.length;
+    if (plan.stops.has(route.index) && route.lastStop!==route.index) {
+      route.lastStop=route.index;pushNotice('Quest stop',`${zoneName(watch.zone)} · ${plan.stops.get(route.index)}`);
+    }
+    return;
+  }
   if (watch.zone===plan.end) {route.arrived=true;route.offRoute=null;return;}
   const next=plan.steps.findIndex((edge,i)=>i>=route.index && edge.from===watch.zone);
   if (next>=0) {route.index=next;route.offRoute=null;}
@@ -17077,7 +17435,9 @@ function renderRouteGuidance() {
     !matchingWatch?'Watch the character log to advance.':distance!==null?`${distance} units from last /loc (straight line)`:'Use /loc in this zone for distance.',
   ].join(' · ');
   if ($('routeHudTitle').textContent!==title) $('routeHudTitle').textContent=title;
-  if ($('routeHudDetail').textContent!==detail) $('routeHudDetail').textContent=detail;
+  const stop=offRoute?null:plan.stops?.get(index);
+  const guidance=stop?`Here: ${stop} · ${detail}`:detail;
+  if ($('routeHudDetail').textContent!==guidance) $('routeHudDetail').textContent=guidance;
   $('routeCenterNext').hidden=!edge;
   $('routeReroute').hidden=!offRoute?.key || !matchingWatch || logWatch.zone!==offRoute.key;
   $('routeStop').textContent=arrived?'Dismiss':'Stop guidance';
@@ -17096,6 +17456,14 @@ $('routeStop').onclick=()=>{liveRoute=null;if (focus?.routeExit) focus=null;draw
 $('routeReroute').onclick=()=>{
   const route=liveRoute, start=route?.offRoute?.key;
   if (!start || logWatch?.zone!==start || logWatch.identity?.key!==route.owner || route.plan.source!==catalog) return;
+  if (route.plan.stops) {
+    const reconnect=shortestZoneRoute(start,route.plan.steps[route.index].from,route.plan.exits);
+    if (!reconnect) {route.notice='No route back to your quest stops.';renderRouteGuidance();return;}
+    const steps=[...reconnect,...route.plan.steps.slice(route.index)];
+    const stops=new Map([...route.plan.stops].filter(([i])=>i>=route.index).map(([i,label])=>[i-route.index+reconnect.length,label]));
+    route.plan={...route.plan,start,steps,stops};route.index=0;route.lastStop=null;route.offRoute=null;route.notice='';draw();
+    return showRouteExit(steps[0],route.plan.source,true);
+  }
   const steps=shortestZoneRoute(start,route.plan.end,route.plan.exits);
   if (!steps?.length) {route.notice='No alternate route in the loaded maps.';renderRouteGuidance();return;}
   routePlan={...route.plan,start,steps};route.plan=routePlan;route.index=0;route.offRoute=null;route.notice='';
@@ -17327,7 +17695,7 @@ function renderMobList() {
   const all=(loot?mobData?.loot:mode==='mobs'?mobData?.npcs:mobData?.allNpcs)||[];
   mobMatches=all.filter(row=>[row.label,loot?row.sourceText:[row.role,...row.listed.map(i=>i.label),...row.drops.map(i=>i.label)].join(' ')].join(' ').toLowerCase().includes(term));
   mobMatches.sort((a,b)=>a.label.localeCompare(b.label));
-  options($('mobList'),mobMatches.map((row,i)=>[String(i),!loot && row.level && /\d/.test(row.level)?`${row.label} · Lv ${row.level}`:row.label]));$('mobList').selectedIndex=-1;
+  options($('mobList'),mobMatches.map((row,i)=>[String(i),loot && isQuestItem(row)?`[Quest] ${row.label}`:!loot && row.level && /\d/.test(row.level)?`${row.label} · Lv ${row.level}`:row.label]));$('mobList').selectedIndex=-1;
   const targets=!mobsEnabled?[]:loot?mobMatches.flatMap(item=>item.sources.flatMap(source=>source.npc?[source.npc]:[])):mobMatches;
   mobMarkers=[...new Set(targets)].flatMap(npc=>[...new Map(npc.points.map(p=>[p.loc,p])).values()].map(p=>({...p,label:npc.label,mob:npc})));
   $('mobStatus').textContent=all.length?`${mobMatches.length} of ${all.length} wiki results · Not live spawns.`:loot?'No zone drops listed.':mode==='mobs'?'No named or notable NPCs identified in this zone’s wiki tables.':'No mobs or NPCs listed in this zone’s wiki tables.';
@@ -17343,6 +17711,7 @@ function showMobDetails(row, loot=false) {
     if (page) parent.append(wikiLogoLink(`View ${label} on EQL Wiki`,{title:page}));
   };
   if (loot) {
+    add('button','Item details').onclick=()=>openItemDetails({...row,name:row.label});
     add('p',[row.slot,row.stats].filter(Boolean).join(' · '));add('h3','Documented drop sources');
     if (!row.sources.length) add('p',row.sourceText || 'No mob listed.');
     for (const source of row.sources) {
@@ -17362,19 +17731,965 @@ function showMobDetails(row, loot=false) {
     timer.onclick=()=>{dialog.close();openCampTimerDialog(row.label,mobZone);};
     add('h3','Known drops');
     const list=add('ul',''), items=new Map([...row.drops,...row.listed].map(item=>[mobKey(item.label),item]));
-    for (const item of items.values()) wikiRow(item.label,item.page,add('div','',add('li','',list)));
+    for (const item of items.values()) {
+      const line=add('li','',list);
+      add('button',isQuestItem(item)?`[Quest] ${item.label}`:item.label,line).onclick=()=>openItemDetails({...item,name:item.label});
+      if (item.page) line.append(wikiLogoLink(`View ${item.label} on EQL Wiki`,{title:item.page}));
+    }
     if (!items.size) add('p','No specific drops listed in the zone directory.');
   }
   if (row.page) add('p','').append(wikiLogoLink(`View ${row.label} on EQL Wiki`,{title:row.page}));
   if (!dialog.open) dialog.showModal();
 }
 
+const journalStates=['Tracked','In progress','Ready to turn in','Completed'];
+// Walkthroughs are prose. Only suggest linked items with a quantity and a
+// hand-in cue, and keep different NPCs/steps separate for the player to select.
+function readQuestSteps(html,categories=[]) {
+  const content=wikiContent(html);
+  for (const hover of content.querySelectorAll('.hb,.mw-editsection')) hover.remove();
+  const field=label=>[...content.querySelectorAll('th')].find(th=>mobText(th).replace(/:$/,'').toLowerCase()===label)?.nextElementSibling;
+  const zone=mobText(field('start zone')), giver=field('quest giver');
+  const names=[...(giver?.querySelectorAll('a') || [])].map(mobText).filter(Boolean);
+  const numbers={a:1,an:1,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10};
+  const steps=[],points=new Map(),walk=[],replies=[];let npc=names.length===1?names[0]:'',inside=false;
+  for (const el of content.querySelectorAll('h2,h3,p,li,dd')) {
+    if (el.matches('h2,h3')) {
+      if (/^(walkthrough|quest walkthrough|steps|instructions)$/i.test(mobText(el))) inside=true;
+      else if (inside && el.matches('h2')) break;
+      else if (inside) walk.push({text:mobText(el),heading:true});
+      continue;
+    }
+    if (!inside || el.closest('table,.thumb,figure') || el.querySelector('p,li,dd')) continue;
+    const text=mobText(el);
+    if (!text) continue;
+    const say=/^You say,? ['"“](.+)['"”]$/i.exec(text)?.[1];
+    const speaker=/^(.+?) says,? ['"“]/i.exec(text)?.[1];
+    const previous=walk.at(-1);
+    if (say && previous?.speaker && /^[\p{L}\d][\p{L}\d '’.,!?-]{0,119}$/u.test(say)) {
+      replies.push({npc:previous.speaker,prompt:previous.text,phrase:say,index:walk.length});
+    }
+    walk.push({text,say,speaker});
+    const mentioned=names.filter(name=>text.includes(name));
+    if (mentioned.length===1) npc=mentioned[0];
+    const loc=/located at\s*\(?\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)(?:\s*,\s*(-?\d+(?:\.\d+)?))?/i.exec(text);
+    if (loc && mentioned.length===1) points.set(npc,{x:-Number(loc[2]),y:-Number(loc[1]),z:loc[3]?Number(loc[3]):null,loc:loc.slice(1).filter(Boolean).join(', ')});
+    if (!/\b(?:hand(?:ing)?|give|bring|turn in|wants?|requires?|collect|return)\b/i.test(text)) continue;
+    const items=[];
+    for (const link of el.querySelectorAll('a')) {
+      const name=wikiPageTitle(link);if (!name || names.includes(name) || name===zone) continue;
+      const range=link.ownerDocument.createRange();range.setStart(el,0);range.setEndBefore(link);
+      const prefix=range.toString().replace(/\s+/g,' ').trim();
+      const qty=/\b(a|an|one|two|three|four|five|six|seven|eight|nine|ten|\d{1,4})\s*x?$/i.exec(prefix)?.[1]?.toLowerCase();
+      if (!qty || !/\b(?:hand(?:ing)?|give|bring|turn in|wants?|requires?|collect|return)\b/i.test(prefix) || /\b(?:receive|reward|gives you|rewards you)\b/i.test(prefix)) continue;
+      const count=numbers[qty] || Number(qty);if (count && !items.some(i=>i.name===name)) items.push({name,count});
+    }
+    if (!items.length) continue;
+    const groups=/\bor\b/i.test(text)?items.map(item=>[item]):[items];
+    for (const group of groups) {
+      const step={zone,npc,items:group,point:points.get(npc)};
+      if (!steps.some(s=>s.npc===npc && JSON.stringify(s.items)===JSON.stringify(group))) steps.push(step);
+    }
+  }
+  const repeatable=categories.some(c=>/\brepeatable\b/i.test(String(c.category || c.title || c).replaceAll('_',' '))) || /Category:Repeatable[ _]/i.test(html) || /^yes\b/i.test(mobText(field('repeatable')));
+  const links=labels=>{
+    const pages=new Map();
+    for (const label of labels) for (const a of field(label)?.querySelectorAll('a') || []) {
+      const page=wikiPageTitle(a);if (page) pages.set(page,{page,label:mobText(a) || page});
+    }
+    return [...pages.values()];
+  };
+  const rewardNode=content.querySelector('#Reward,#Rewards');
+  const reward=(rewardNode?.closest('.mw-heading') || rewardNode)?.nextElementSibling;
+  return {steps,zone,npc:names.length===1?names[0]:'',repeatable,walk,replies,
+    reward:reward && !reward.matches('h2,h3,.mw-heading')?mobText(reward).slice(0,500):'',
+    previous:links(['previous quest','previous quests','prerequisite quest','prerequisite quests']),
+    next:links(['next quest','next quests','follow-up quest','follow-up quests'])};
+}
+
+const journalPrefix='eq-quest-journal-v1:';
+function journalKey(character=logWatch?.identity?.key) {return journalPrefix+character;}
+function readJournal(character=logWatch?.identity?.key) {
+  if (!character) return [];
+  try {
+    const rows=JSON.parse(localStorage.getItem(journalKey(character)) || '[]');
+    return Array.isArray(rows)?rows:[];
+  } catch {return [];}
+}
+function saveJournal(rows,refresh=true) {
+  try {localStorage.setItem(journalKey(),JSON.stringify(rows));}
+  catch {alert('Could not save the quest journal. Check available local storage.');return false;}
+  if (refresh) syncQuestTracker();return true;
+}
+function addJournalQuest(q) {
+  if (!logWatch?.identity) return false;
+  const rows=readJournal(), key=(q.page || q.label).toLowerCase();
+  if (rows.some(row=>row.key===key)) return true;
+  rows.unshift({key,page:q.page,label:q.label,state:journalStates[0],notes:'',zone:q.zoneLabel,
+    starter:q.starters?.map(s=>s.name).join(', '),starters:q.starters,reward:q.reward});
+  return saveJournal(rows);
+}
+function questAction(q) {
+  const box=document.createElement('span'), button=document.createElement('button');
+  box.className='questAction';button.type='button';button.textContent='Track';
+  button.title='Add to the selected log character’s Quest Journal';
+  button.onclick=()=>{
+    if (!logWatch?.identity) {openJournal();return;}
+    if (addJournalQuest(q)) {
+      button.textContent=`In journal · ${logWatch.identity.name}`;button.onclick=openJournal;
+      if ($('journalDialog').open) renderJournal();
+    }
+  };
+  box.append(questLink(q),button);return box;
+}
+function openJournal() {
+  renderJournal();if (!$('journalDialog').open) $('journalDialog').showModal();
+}
+$('openJournal').onclick=openJournal;
+$('journalAdd').onsubmit=event=>{
+  event.preventDefault();const label=$('journalName').value.trim();
+  if (label && addJournalQuest({label,page:label})) {$('journalName').value='';renderJournal();}
+};
+function renderJournal() {
+  const owner=logWatch?.identity, entries=$('journalEntries');entries.replaceChildren();
+  $('journalOwner').textContent=owner?[owner.name,owner.server].filter(Boolean).join(' · '):'Select a character log to start your journal.';
+  $('journalAdd').hidden=!owner;renderQuestReplies();renderQuestReviews();renderTurnIns();renderQuestPlanner();
+  if (!owner) return;
+  const rows=readJournal();
+  if (!rows.length) entries.textContent='No tracked quests yet.';
+  for (const q of rows) {
+    const card=questElement(entries,'section','','inventoryPane'), header=document.createElement('div');header.className='row';
+    const state=document.createElement('select');options(state,journalStates.map(s=>[s,s]));state.value=q.state;
+    state.setAttribute('aria-label',`Progress for ${q.label}`);
+    state.onchange=()=>{
+      if (state.value==='Completed') recordTurnIn(q.key,null,false);
+      else updateQuest(q.key,{state:state.value});
+    };
+    const remove=document.createElement('button');remove.textContent='Remove';
+    remove.onclick=()=>{if (confirm(`Remove ${q.label}, its notes and turn-in history?`) && saveJournal(rows.filter(row=>row!==q))) renderJournal();};
+    header.append(questLink(q),state,remove);card.append(header);
+    const info=[q.zone,q.starter,q.reward && `Reward: ${q.reward}`].filter(Boolean).join(' · ');
+    if (info) {const detail=document.createElement('small');detail.textContent=info;card.append(detail);}
+    const actions=questElement(card,'div','','row');
+    questElement(actions,'small',`${q.history?.length || 0} turn-ins`);
+    if (q.state==='Completed') questButton(actions,'Track again',()=>updateQuest(q.key,{state:'Tracked'}));
+    else {
+      questButton(actions,'Log turn-in',()=>recordTurnIn(q.key));
+      const repeat=questElement(actions,'label','','overlayToggle'), check=questElement(repeat,'input');
+      check.type='checkbox';check.checked=questRepeats(q);check.dataset.repeat=q.key;
+      repeat.append('Keep tracking after turn-in');
+      check.onchange=()=>updateQuest(q.key,{repeat:check.checked});
+    }
+    if (q.state==='Completed' && q.next?.length) renderChainLinks(card,'Next quests',q.next);
+    if (q.state!=='Completed') addQuestControls(card,q);
+    addQuestGuide(card,q,rows);
+    const notes=document.createElement('textarea');notes.value=q.notes;notes.placeholder='Notes and next steps…';
+    notes.setAttribute('aria-label',`Notes for ${q.label}`);notes.maxLength=4000;
+    notes.oninput=()=>{q.notes=notes.value;saveJournal(rows,false);};card.append(notes);
+  }
+  if (logWatch.tracker?.rows.length) paintQuestTracker(logWatch.tracker);
+}
+
+function updateQuest(key,patch) {
+  const rows=readJournal(), q=rows.find(row=>row.key===key);if (!q) return;
+  Object.assign(q,patch);if (saveJournal(rows)) renderJournal();
+}
+
+async function fetchQuestGuide(q) {
+  const data=await wikiRequest({action:'parse',page:q.page || q.label,prop:'text|categories',redirects:'1'},AbortSignal.timeout(15000));
+  if (!data.parse?.text) throw Error('Missing guide');
+  return readQuestSteps(data.parse.text,data.parse.categories);
+}
+function addQuestGuide(card,q,rows) {
+  const t=logWatch.tracker;
+  for (const chain of [false,true]) {
+    const panel=questElement(card,'details','',chain?'questChain':'questWalk');
+    const title=questElement(panel,'summary',chain?'Quest chain':'Walkthrough');
+    panel.ontoggle=async()=>{
+      if (!panel.open || panel.children.length>1) return;
+      const body=questElement(panel,'div','Loading guide…');
+      try {
+        let guide=t?.guides.get(q.key);
+        if (!guide || guide.error) guide=await fetchQuestGuide(q);
+        if (!body.isConnected || t!==logWatch?.tracker) return;
+        body.replaceChildren();
+        if (chain) {renderQuestChain(body,q,guide,rows);return;}
+        if (!guide.walk.length) {body.append('No walkthrough listed. ',questLink(q));return;}
+        const list=questElement(body,'ol');
+        const checks=[];
+        const save=()=>{
+          q.checked=checks.filter(c=>c.checked).map(c=>Number(c.value));
+          const tracked=t?.rows.find(row=>row.key===q.key);
+          if (tracked) tracked.checked=q.checked;
+          title.textContent=`Walkthrough · ${q.checked.length}/${checks.length}`;
+          saveJournal(rows,false);
+        };
+        guide.walk.forEach((step,i)=>{
+          const li=questElement(list,'li');
+          if (step.heading) {questElement(li,'strong',step.text);return;}
+          const label=questElement(li,'label'), check=questElement(label,'input');check.type='checkbox';check.value=i;
+          check.checked=q.checked?.includes(i) || false;checks.push(check);check.onchange=save;
+          label.append(` ${step.text}`);
+          if (step.say) questButton(li,'Copy reply',async event=>{
+            const button=event.currentTarget,turn={};await copyQuestReply(turn,step.say);button.textContent=turn.status.startsWith('Copied:')?'Copied':'Copy failed';
+          });
+        });
+        title.textContent=`Walkthrough · ${checks.filter(c=>c.checked).length}/${checks.length}`;
+        questButton(body,'Reset steps',()=>{checks.forEach(c=>c.checked=false);save();});
+      } catch {body.textContent='Guide unavailable. ';body.append(questLink(q));}
+    };
+  }
+}
+function renderQuestChain(host,q,guide,rows) {
+  const byKey=new Map(rows.map(r=>[questKey(r),r]));
+  function stage(parent,node,info,visited,direction='') {
+    const id=questKey(node), entry=byKey.get(id), here=questElement(parent,'article');
+    if (direction) questElement(here,'small',direction==='previous'?'↑ Prerequisite':'↓ Next quest');
+    here.append(entry?questLink(node):questAction(node));
+    if (entry) here.append(` · ${entry.state}`);
+    const reward=entry?.reward || info?.reward;
+    if (reward) questElement(here,'small',`Reward: ${reward}`);
+    if (visited.has(id)) return;
+    const path=new Set([...visited,id]);
+    const branch=questElement(here,'div');
+    if (!info) {
+      const button=questButton(branch,'Show rewards & links',async()=>{
+        button.disabled=true;
+        try {const data=await fetchQuestGuide(node);if (here.isConnected) {const next=document.createElement('div');here.replaceWith(next);stage(next,node,data,visited,direction);}}
+        catch {button.textContent='Retry';button.disabled=false;}
+      });return;
+    }
+    const dirs=direction?[direction]:['previous','next'];let count=0;
+    for (const dir of dirs) for (const child of info[dir] || []) {
+      if (path.has(questKey(child))) continue;
+      count++;const loaded=logWatch?.tracker?.guides.get(questKey(child));
+      stage(branch,child,loaded?.error?null:loaded,path,dir);
+    }
+    if (!count) questElement(branch,'small',direction?'No further links documented.':'No chain links documented.');
+  }
+  stage(host,q,guide,new Set());
+}
+
+function questRepeats(q) {return q.repeat ?? Boolean(logWatch?.tracker?.guides.get(q.key)?.repeatable);}
+function renderChainLinks(parent,title,links) {
+  const row=questElement(parent,'div',`${title}: `,'row');
+  const recorded=new Map(readJournal().map(q=>[questKey(q),q]));
+  for (const link of links) {
+    const match=recorded.get(questKey(link));
+    if (!match) row.append(questAction(link));
+    else row.append(questLink(link),match.history?.length || match.state==='Completed'?'✓':match.state);
+  }
+}
+function recordTurnIn(key,review=null,repeat=null) {
+  const watch=logWatch, t=watch?.tracker, rows=readJournal(), q=rows.find(r=>r.key===key);
+  if (!q || !t || q.state==='Completed' || (review && !watch.reviews?.includes(review))) return;
+  const guide=t.guides.get(key), step=questObjective(t,q), at=review?.time ?? Date.now();
+  const keep=repeat ?? questRepeats(q);
+  const history=q.history ||= [];
+  const spent=(step?.items || []).map(({name,count})=>({name,count}));
+  history.unshift({at,npc:review?.npc || step?.npc || guide?.npc || q.starter,zone:review?.zone || step?.zone || q.zone || guide?.zone,
+    evidence:review?.evidence || [],spent});
+  q.state=keep?'Tracked':'Completed';
+  if (guide?.next?.length) q.next=guide.next;
+  if (!saveJournal(rows)) return;
+  if (review) dismissQuestReview(watch,review);
+  renderJournal();
+  const notice=pushNotice('Quest recorded',`${q.label} · Turn-in #${history.length}${keep?' · Still tracking':''}`);
+  if (q.next?.length) {
+    const links=questElement(notice,'div','Next: ','row');
+    for (const next of q.next) links.append(questLink(next));
+    if ($('questDetect').checked) suggestQuests(watch,q.next,`After ${q.label}`);
+  }
+  return true;
+}
+function renderTurnIns() {
+  const list=$('turnInList');list.replaceChildren();
+  const all=readJournal().flatMap(q=>(q.history || []).map((entry,index)=>({q,entry,number:q.history.length-index})));
+  $('turnInTitle').textContent=`Turn-in history (${all.length})`;
+  if (!all.length) list.textContent='No recorded turn-ins yet.';
+  for (const {q,entry,number} of all.sort((a,b)=>b.entry.at-a.entry.at)) {
+    const card=questElement(list,'article');card.append(questLink(q),` · #${number}`);
+    questElement(card,'div',[new Date(entry.at).toLocaleString(),entry.npc,entry.zone].filter(Boolean).join(' · '));
+    questElement(card,'small',entry.evidence.length?entry.evidence.join(' · '):'Recorded manually');
+  }
+}
+
+// Reviews are transient and tied to the watched log. Only confirmed entries
+// enter the journal. Do not persist NPC dialogue or unrelated chat.
+for (const id of ['questDetect','questLootLookup']) {
+  const input=$(id),key=`eq-${id}`;
+  try {const saved=localStorage.getItem(key);if (saved!==null) input.checked=saved==='true';} catch {}
+  input.onchange=()=>{
+    try {localStorage.setItem(key,String(input.checked));} catch {}
+    $('questLootLookup').disabled=!$('questDetect').checked;
+    if (logWatch && !$('questDetect').checked) logWatch.rewardWindow=null;
+  };
+}
+$('questLootLookup').disabled=!$('questDetect').checked;
+function dismissQuestReview(watch,review) {
+  watch.reviews=watch.reviews.filter(r=>r!==review);
+  if (watch===logWatch) renderQuestReviews();
+}
+function queueQuestReview(watch,review) {
+  if (watch!==logWatch || !$('questDetect').checked) return;
+  const reviews=watch.reviews ||= [];
+  reviews.unshift(review);reviews.splice(40);
+  const notice=pushNotice(review.npc?'Possible turn-in':'Quest suggestion',`${review.reason} · ${review.quests.map(q=>q.label).join(', ')}`);
+  questButton(notice,'Review',event=>{
+    if (logWatch!==watch || !watch.reviews.includes(review)) {
+      event.currentTarget.textContent=logWatch!==watch?'Different character':'Review closed';return;
+    }
+    $('noticeDrawer').hidePopover();openJournal();$('questReviews').open=true;
+    $('questReviewList').children[watch.reviews.indexOf(review)]?.scrollIntoView({block:'nearest'});
+  });
+  if ($('journalDialog').open) renderQuestReviews();
+}
+function renderQuestReviews() {
+  const list=$('questReviewList'), watch=logWatch, reviews=watch?.reviews || [];list.replaceChildren();
+  $('questReviews').hidden=!reviews.length;$('questReviewTitle').textContent=`Review suggestions (${reviews.length})`;
+  const journal=readJournal();
+  for (const review of reviews) {
+    const card=questElement(list,'article');
+    questElement(card,'strong',review.reason);
+    if (review.npc) questElement(card,'div',`${new Date(review.time).toLocaleTimeString()} · ${review.evidence.join(' · ')}`);
+    for (const q of review.quests) {
+      const row=questElement(card,'div','','row');row.append(questLink(q));
+      const current=journal.find(r=>questKey(r)===questKey(q));
+      if (review.npc) {
+        if (current && current.state!=='Completed') questButton(row,questRepeats(current)?'Confirm & keep tracking':'Confirm completion',()=>recordTurnIn(current.key,review));
+        else row.append('No longer tracked');
+      } else if (current) row.append(current.state);
+      else questButton(row,'Track',()=>{
+        if (watch!==logWatch || !addJournalQuest(q)) return;
+        review.quests=review.quests.filter(other=>other!==q);
+        if (!review.quests.length) dismissQuestReview(watch,review);
+        renderJournal();
+      });
+    }
+    questButton(card,'Dismiss',()=>dismissQuestReview(watch,review));
+  }
+}
+function suggestQuests(watch,quests,reason) {
+  if (watch!==logWatch || !quests?.length) return;
+  const seen=new Set([...readJournal(),...(watch.reviews || []).flatMap(r=>r.quests)].map(questKey));
+  const matches=quests.filter(q=>!seen.has(questKey(q)));
+  if (matches.length) queueQuestReview(watch,{quests:matches,reason});
+}
+async function suggestLootQuest(watch,name) {
+  const title=questItemKey({name});if (!title) return;
+  if (!questItemCache.has(title) && $('questLootLookup').checked) {
+    try {await checkQuestItems([title],AbortSignal.timeout(10000));} catch {return;}
+  }
+  suggestQuests(watch,questItemCache.get(title)?.quests,`Looted ${name}`);
+}
+async function suggestStarterQuests(watch,npc) {
+  const key=watch.zone;if (!key) return;
+  try {
+    const {starts}=await questDirectoryFor(key,AbortSignal.timeout(12000));
+    if (watch.zone===key) suggestQuests(watch,starts.filter(q=>q.starters.some(s=>mobKey(s.name)===mobKey(npc))),`Spoke to ${npc}`);
+  } catch { /* A missing zone listing does not interrupt live log processing. */ }
+}
+
+// NPC text and a short burst of rewards form one candidate, even when several
+// faction lines and duplicate XP messages accompany the same hand-in.
+function detectQuestActivity(watch,text,time) {
+  if (logEntered.test(text) || logLoading.test(text) || logLogout.test(text) || logWelcome.test(text) ||
+      /^(?:You have slain |.+? has been slain by |You have been slain by |(?:--)?You (?:have )?looted |You say,? )/i.test(text)) {
+    watch.rewardWindow=null;return;
+  }
+  if (Math.abs(Date.now()-time)>30000) return;
+  const speech=/^(.+?) says,? ['"](.+)['"]$/i.exec(text);
+  if (speech && watch.questTurn && watch.questTurn.time<=time && time-watch.questTurn.time<15000 &&
+      mobKey(watch.questTurn.name)===mobKey(speech[1]) && !watch.questTurn.checkedStarter) {
+    watch.questTurn.checkedStarter=true;void suggestStarterQuests(watch,speech[1]);
+  }
+  const t=watch.tracker;
+  if (!t?.rows?.length) return;
+  const receipt=/^You received? (.+?) from (.+?)\.$/i.exec(text);
+  const completed=/^You (?:have )?completed (?:the )?(?:quest|task):?\s+['"]?(.+?)['"]?[.!]?$/i.exec(text);
+  let window=watch.rewardWindow;
+  if (window && (time<window.time || time-window.time>8000)) window=watch.rewardWindow=null;
+  if (speech || receipt || completed) {
+    const npc=speech?.[1] || receipt?.[2] || '';
+    const quests=t.rows.filter(q=>{
+      if (completed) return mobKey(q.label)===mobKey(completed[1]);
+      const step=questObjective(t,q), guide=t.guides.get(q.key);
+      const dest=step?.zone || q.zone || guide?.zone;
+      if (dest && watch.zone && lookupEnteredZone(dest)!==watch.zone && mobKey(dest)!==mobKey(watch.zoneLabel || zoneName(watch.zone))) return false;
+      const target=step?.npc || guide?.npc;
+      return (target?[target]:(q.starters?.map(s=>s.name) || [q.starter])).some(name=>name && mobKey(name)===mobKey(npc));
+    });
+    if (!quests.length) {watch.rewardWindow=null;return;}
+    const same=window && (completed?window.quests.some(q=>q.key===quests[0].key):mobKey(window.npc)===mobKey(npc));
+    if (!same || speech) {
+      window=watch.rewardWindow={time,npc:npc || 'Quest log',zone:watch.zoneLabel || (watch.zone && zoneName(watch.zone)),quests,evidence:[],signals:new Set()};
+    }
+    if (completed) window.quests=quests;
+    if (speech) return;
+  }
+  if (!window) return;
+  const kind=completed?'completion':receipt?'receipt':/^You gain experience\b/i.test(text)?'xp':
+    /^(?:Your faction standing with |You (?:gain|lose) faction with )/i.test(text)?'faction':
+    /^You received? (?!.*\bfrom\b).+\.$/i.test(text)?'reward':'';
+  if (!kind) return;
+  window.signals.add(kind);
+  if (window.evidence.length<12 && !window.evidence.includes(text)) window.evidence.push(text.slice(0,240));
+  if (!window.queued && (completed || receipt || window.signals.size>=2)) {
+    window.queued=true;window.reason=completed?'Completion message':`Possible turn-in · ${window.npc}`;
+    queueQuestReview(watch,window);
+  } else if (window.queued && $('journalDialog').open) renderQuestReviews();
+}
+function addQuestControls(card,q) {
+  card.dataset.key=q.key;
+  questElement(card,'div','','questProgress').dataset.key=q.key;
+  const editor=questElement(card,'details');questElement(editor,'summary','Edit turn-in & items');
+  editor.ontoggle=()=>{
+    if (!editor.open || editor.querySelector('form')) return;
+    const t=logWatch.tracker, step=questObjective(t,q), guide=t.guides.get(q.key);
+    const form=questElement(editor,'form','','questEdit');
+    const input=(row,label,value)=>{
+      const el=questElement(row,'input');el.placeholder=label;el.setAttribute('aria-label',label);
+      el.maxLength=150;el.value=value || '';return el;
+    };
+    const place=questElement(form,'div','','row');
+    const npc=input(place,'Turn-in NPC',step?.npc ?? guide?.npc ?? q.starter);
+    const dest=input(place,'Turn-in zone',step?.zone ?? guide?.zone ?? q.zone);
+    const list=questElement(form,'div');
+    function addItem(item={}) {
+      const line=questElement(list,'div','','row');input(line,'Exact item name',item.name).required=true;
+      const count=input(line,'Required quantity',item.count || 1);count.type='number';count.min=1;count.max=99999;count.required=true;
+      questButton(line,'Remove',()=>line.remove());
+    }
+    if (step) step.items.forEach(addItem);else addItem();
+    const actions=questElement(form,'div','','row');questButton(actions,'Add item',()=>addItem());
+    questElement(actions,'button','Save objectives');
+    if (q.custom) questButton(actions,'Use wiki',()=>updateQuest(q.key,{custom:null}));
+    const error=questElement(form,'small');
+    form.onsubmit=e=>{
+      e.preventDefault();const items=[...list.children].map(line=>({name:line.children[0].value.trim(),count:line.children[1].valueAsNumber}));
+      if (!items.length || items.some(i=>!i.name) || new Set(items.map(i=>lootWishKey(i.name))).size!==items.length) {
+        error.textContent='Enter each required item once with its total quantity.';return;
+      }
+      updateQuest(q.key,{custom:{npc:npc.value.trim(),zone:dest.value.trim(),items}});
+    };
+  };
+}
+
+async function navigateQuest(q,destination,npc,point) {
+  const target=lookupEnteredZone(destination),start=logWatch?.zone || zone, pack=target && mapPackFor(target);
+  if (!target || pack===null) {alert(`No loaded map for ${destination}. Check the turn-in zone or load its map.`);return;}
+  $('journalDialog').close();
+  if (start && start!==target) {
+    setRouteZones();$('routeStart').value=start;$('routeEnd').value=target;resetRouteResult();$('routeDialog').showModal();
+    if ($('routeStart').value && $('routeEnd').value) $('routeForm').requestSubmit();
+    return;
+  }
+  if (!map || zone!==target) {$('pack').value=pack;await selectPack(target);}
+  if (!map || zone!==target) return;
+  if (!point && q.zone===destination) point=q.starters?.find(s=>s.name===npc)?.point;
+  if (!point && npc) {
+    try {
+      const title=(campZoneTitle(target) || zoneName(target)).replaceAll('’',"'");
+      const data=await wikiRequest({action:'parse',page:title,prop:'text',redirects:'1'},AbortSignal.timeout(12000));
+      const locs=readMobZone(data.parse?.text || '',zoneName(target),sharedQuestZone(target)).allNpcs
+        .filter(n=>mobKey(n.label)===mobKey(npc)).flatMap(n=>n.points);
+      if (locs.length===1) point=locs[0];
+    } catch {}
+  }
+  if (zone!==target) return;
+  if (point) focusLandmark({...point,label:npc || q.label});
+  else {fit();draw();pushNotice('Quest',`${destination} · No fixed location for ${npc || q.label}.`);}
+}
+
+// Keep the active character's export separate from the character selected in Inventory.
+function protectedQuestItems() {
+  const who=logWatch?.identity;
+  if (who?.server && inventoryFileName.toLowerCase()===`${who.name}_${who.server}-inventory.txt`.toLowerCase()) return logWatch.tracker?.shopping;
+}
+function refreshQuestProtection() {
+  const t=logWatch?.tracker;
+  if (t) {
+    t.shopping=new Map();
+    for (const q of t.rows) for (const item of questCounts(t,questObjective(t,q))) {
+      const key=lootWishKey(item.name);
+      const shared=t.shopping.get(key) || {...item,count:0,quests:[]};
+      shared.count+=item.count;shared.quests.push(q.label);t.shopping.set(key,shared);
+    }
+  }
+  if ($('inventoryDialog').open) renderInventory();
+  if ($('journalDialog').open) renderQuestPlanner();
+}
+async function lookupQuestDrops(name) {
+  const result=await wikiItemPage(name,AbortSignal.timeout(12000));
+  const doc=wikiContent(result?.parse?.text || ''), zones=new Map();
+  const heading=doc.querySelector('#Drops_From');
+  for (let el=(heading?.closest('.mw-heading') || heading)?.nextElementSibling;el && !el.matches('h2,.mw-heading2');el=el.nextElementSibling) {
+    if (!el.matches('p,h3,.mw-heading3,dl')) continue;
+    const label=mobText(el.querySelector('a')),key=label && lookupEnteredZone(label);
+    if (key && mapPackFor(key)!==null) zones.set(key,label);
+  }
+  return [...zones];
+}
+function resetQuestPlan(t) {
+  t.planToken=null;$('questItinerary').replaceChildren();$('planQuestRoute').disabled=!$('questPlanStart').value;
+}
+function renderQuestPlanner() {
+  const t=logWatch?.tracker;
+  $('questPlanner').hidden=!t?.rows.length;
+  if (!t?.rows.length) return;
+  t.pickups ||= new Map();t.sources ||= new Map();t.skipped ||= new Set();
+  const start=$('questPlanStart'), list=$('questPlanList'), stops=$('questStops');
+  list.replaceChildren();stops.replaceChildren();
+  const keys=new Set([...catalog.values()].flatMap(group=>[...group.keys()]));
+  options(start,[['','Choose start zone'],...[...keys].map(k=>[k,zoneName(k)]).sort((a,b)=>a[1].localeCompare(b[1]))]);
+  start.value=t.start || logWatch.zone || zone;start.onchange=()=>{t.start=start.value;resetQuestPlan(t);};
+  resetQuestPlan(t);
+  if (!keys.size) questElement(stops,'small','Load maps to plan a route.');
+  const shopping=t.shopping || new Map();
+  if (!shopping.size) questElement(list,'small','No item requirements yet. Choose or edit a turn-in below.');
+  for (const [key,item] of shopping) {
+    const row=questElement(list,'article'), remaining=Math.max(0,item.count-item.held), bank=Math.min(remaining,item.bank), need=remaining-bank;
+    questButton(row,item.name,()=>openItemDetails({name:item.name}));
+    questElement(row,'strong',` · ${item.held}/${item.count} carried${bank?` · Withdraw ${bank}`:''}${need?` · Find ${need}`:''}`,remaining?'':'questReady');
+    questElement(row,'small',item.quests.join(' · '));
+    if (!need) {t.pickups.delete(key);continue;}
+    const sources=t.sources.get(key);
+    if (!sources) {
+      const button=questButton(row,'Find drop zones',async()=>{
+        button.disabled=true;button.textContent='Checking wiki…';
+        try {
+          const zones=await lookupQuestDrops(item.name);
+          if (logWatch?.tracker!==t) return;
+          t.sources.set(key,zones);renderQuestPlanner();
+        } catch {button.disabled=false;button.textContent='Retry drop lookup';}
+      });
+    } else if (sources.length) {
+      const select=questElement(row,'select');select.setAttribute('aria-label',`Pickup zone for ${item.name}`);
+      options(select,[['','Skip pickup stop'],...sources]);select.value=t.pickups.get(key) || '';
+      select.onchange=()=>{t.pickups.set(key,select.value);resetQuestPlan(t);};
+    } else questElement(row,'small','No documented drop zones matched your loaded maps.');
+  }
+  for (const q of t.rows) {
+    const step=questObjective(t,q), guide=t.guides.get(q.key), dest=step?.zone || q.zone || guide?.zone;
+    const target=dest && lookupEnteredZone(dest), row=questElement(stops,'article');
+    const label=questElement(row,'label'), check=questElement(label,'input');check.type='checkbox';
+    check.disabled=!keys.has(target);check.checked=!check.disabled && !t.skipped.has(q.key);
+    check.onchange=()=>{if (check.checked) t.skipped.delete(q.key);else t.skipped.add(q.key);resetQuestPlan(t);};
+    label.append(` ${q.label} · ${dest || 'No destination'}${dest && check.disabled?' (map unavailable)':''}`);
+    if (!check.disabled) {check.dataset.target=target;check.dataset.label=[q.label,step?.npc || q.starter || guide?.npc].filter(Boolean).join(' — ');}
+  }
+}
+$('questPlanner').ontoggle=()=>{if ($('questPlanner').open) renderQuestPlanner();};
+
+// Search zone/remaining-stop states together so paths may revisit hubs and the
+// final turn-in zone can also be the start. Bound the search for large lists.
+function questCircuit(start,pickups,turnIns,exits) {
+  const tasks=[...pickups,...turnIns];
+  if (tasks.length>10) {
+    const path=[];
+    for (const group of [pickups,turnIns]) {
+      const left=new Set(group.keys());
+      while (left.size) {
+        let nearest=null;
+        for (const key of left) {
+          const steps=shortestZoneRoute(start,key,exits);
+          if (steps && (!nearest || steps.length<nearest.steps.length)) nearest={key,steps};
+        }
+        if (!nearest) return null;
+        start=nearest.key;left.delete(start);path.push(...nearest.steps);
+      }
+    }
+    return path;
+  }
+  const all=(1<<tasks.length)-1, first=(1<<pickups.size)-1;
+  const visit=(key,mask)=>{
+    for (let i=0;i<tasks.length;i++) if (tasks[i][0]===key && (i<pickups.size || (mask&first)===first)) mask|=1<<i;
+    return mask;
+  };
+  const queue=[{key:start,mask:visit(start,0)}],seen=new Set();
+  for (let i=0;i<queue.length;i++) {
+    const node=queue[i];
+    if (node.mask===all) {
+      const path=[];for (let n=node;n.edge;n=n.parent) path.push(n.edge);return path.reverse();
+    }
+    for (const edge of exits.get(node.key) || []) {
+      const key=edge.target.zone,mask=visit(key,node.mask),id=`${key}:${mask}`;
+      if (seen.has(id)) continue;seen.add(id);queue.push({key,mask,edge,parent:node});
+    }
+  }
+  return null;
+}
+$('planQuestRoute').onclick=async()=>{
+  const t=logWatch?.tracker,start=$('questPlanStart').value,source=catalog,host=$('questItinerary');
+  if (!t || !start) return;
+  const pickups=new Map(),turnIns=new Map(),token=t.planToken={};
+  function append(group,key,label) {if (!group.has(key)) group.set(key,[]);group.get(key).push(label);}
+  for (const [id,item] of t.shopping) {
+    const key=t.pickups.get(id), need=item.count-item.held-item.bank;
+    if (key && need>0) append(pickups,key,`Find ${item.name} ×${need}`);
+  }
+  for (const box of $('questStops').querySelectorAll('input:checked')) append(turnIns,box.dataset.target,box.dataset.label);
+  if (!pickups.size && !turnIns.size) {host.textContent='Select a stop first.';return;}
+  host.textContent='Checking linked exits…';$('planQuestRoute').disabled=true;
+  try {
+    const {exits,warning}=await buildRouteGraph(source,$('pack').value,$('routeAvoidTravel').checked);
+    if (t!==logWatch?.tracker || token!==t.planToken || source!==catalog) return;
+    const path=questCircuit(start,pickups,turnIns,exits);
+    if (!path) {host.textContent='No linked route covers these stops. Remove a stop or check your map packs.';return;}
+    host.textContent=`${path.length} zone changes · ${pickups.size+turnIns.size>10?'Nearest stop first':'Fewest linked exits'}.${warning}`;
+    const list=questElement(host,'ol'), stops=new Map();
+    [start,...path.map(e=>e.target.zone)].forEach((key,index)=>{
+      const tasks=pickups.get(key) || [];pickups.delete(key);
+      if (!pickups.size && turnIns.has(key)) {tasks.push(...turnIns.get(key));turnIns.delete(key);}
+      if (tasks.length) stops.set(index,tasks.join(' · '));
+      const line=questElement(list,'li',zoneName(key));
+      if (tasks.length) questElement(line,'div',stops.get(index),'questReady');
+    });
+    if (path.length) questButton(host,'Start quest guidance',()=>{
+      if (source!==catalog || t!==logWatch?.tracker) return;
+      const plan={start,end:path.at(-1).target.zone,steps:path,source,exits,warning,stops};
+      liveRoute={plan,index:0,owner:logWatch.identity.key,offRoute:null,arrived:false,notice:''};
+      $('journalDialog').close();advanceRouteGuidance(logWatch);draw();
+      const edge=activeRouteEdge();if (edge) void showRouteExit(edge,source,true);
+    });
+  } catch {if (token===t.planToken) host.textContent='Unable to read map exits.';}
+  finally {if (t===logWatch?.tracker && token===t.planToken) $('planQuestRoute').disabled=false;}
+};
+
+function syncQuestTracker() {
+  const journal=readJournal(), rows=journal.filter(q=>q.state!=='Completed');
+  $('questHud').hidden=!rows.length;$('questSync').disabled=!rows.length;
+  $('questSyncStatus').textContent='';$('questHudList').replaceChildren();
+  if (!logWatch) {refreshQuestMarkers();refreshQuestProtection();return;}
+  const tracker=logWatch.tracker ||= {guides:new Map(),stock:new Map(),changes:[],states:new Map(),stamp:0};
+  tracker.rows=rows;
+  tracker.turnIns=journal.flatMap(q=>q.history || []).sort((a,b)=>a.at-b.at);
+  for (const key of tracker.states.keys()) if (!rows.some(q=>q.key===key)) tracker.states.delete(key);
+  if (!rows.length) {refreshQuestMarkers();refreshQuestProtection();return;}
+  paintQuestTracker(tracker);
+  void refreshQuestInventory(tracker);
+  void loadQuestGuides(tracker);
+}
+async function loadQuestGuides(t) {
+  if (t.loading) return;
+  t.loading=true;
+  try {
+    while (logWatch?.tracker===t) {
+      const q=t.rows.find(row=>!t.guides.has(row.key));if (!q) break;
+      try {
+        t.guides.set(q.key,await fetchQuestGuide(q));
+      } catch {t.guides.set(q.key,{steps:[],error:true});}
+      if (logWatch?.tracker===t) paintQuestTracker(t);
+    }
+  } finally {t.loading=false;}
+}
+function questObjective(t,q) {
+  if (q.custom) return q.custom;
+  const guide=t.guides.get(q.key), steps=guide?.steps || [];
+  return steps.find(step=>JSON.stringify([step.npc,step.items])===q.choice) || (steps.length===1?steps[0]:null);
+}
+function questCounts(t,step) {
+  return (step?.items || []).map(item=>{
+    const key=lootWishKey(item.name), stock=t.stock.get(key);
+    let held=stock?.held || 0;
+    const changes=t.changes.filter(e=>e.key===key);
+    for (const turn of t.turnIns || []) {
+      if (turn.at<=t.stamp) continue;
+      const spent=turn.spent?.find(i=>lootWishKey(i.name)===key);
+      if (spent) changes.push({time:turn.at,quantity:-spent.count});
+    }
+    for (const e of changes.sort((a,b)=>a.time-b.time)) held=Math.max(0,held+e.quantity);
+    return {...item,held,bank:stock?.bank || 0};
+  });
+}
+async function refreshQuestInventory(t) {
+  if (!t?.rows.length || t.busy || logWatch?.tracker!==t) return;
+  const {name,server}=logWatch.identity, root=gameRoot;
+  const expected=`${name}_${server}-inventory.txt`.toLowerCase();t.busy=true;t.checkedAt=Date.now();
+  let changed=false;
+  try {
+    if (!root || !server || await root.queryPermission({mode:'read'})!=='granted') throw Error();
+    if (t.root!==root || !t.file) {
+      t.root=root;t.file=(await inventoryExportFiles(root)).find(f=>f.name.toLowerCase()===expected);
+    }
+    const file=await t.file.getFile();if (file.size>16*1024*1024) throw Error();
+    if (file.lastModified!==t.stamp || file.size!==t.size) {
+      const stock=new Map();
+      for (const r of parseInventoryExport(await file.arrayBuffer())) {
+        if (r.empty || r.location==='other') continue;
+        const key=lootWishKey(r.name), counts=stock.get(key) || {held:0,bank:0};
+        counts[['bank','shared'].includes(r.location)?'bank':'held']+=r.count;stock.set(key,counts);
+      }
+      t.stock=stock;t.stamp=file.lastModified;t.size=file.size;changed=true;
+      t.changes=t.changes.filter(e=>e.time>t.stamp);
+    }
+    t.status=`Export: ${new Date(t.stamp).toLocaleString()} + live loot`;
+  } catch {t.file=null;t.status=t.stamp?'Refresh failed · using previous counts':'Live loot only · no matching export available';}
+  finally {
+    t.busy=false;
+    if (logWatch?.tracker===t && t.rows.length) {
+      $('questSyncStatus').textContent=t.status;
+      if (changed) paintQuestTracker(t);
+    }
+  }
+}
+$('questSync').onclick=()=>refreshQuestInventory(logWatch?.tracker);
+function recordQuestLoot(t,entry,time) {
+  if (!t || time<=t.stamp) return;
+  const key=lootWishKey(entry.name);
+  // Keep loot seen while the walkthrough or export is still loading.
+  t.changes.push({key,quantity:entry.quantity,time});
+  if (!t.rows.length && t.changes.length>500) t.changes.splice(0,t.changes.length-500);
+  if (t.rows.some(q=>questObjective(t,q)?.items.some(i=>lootWishKey(i.name)===key))) paintQuestTracker(t,key);
+}
+function questElement(parent,tag,text='',cls='') {
+  const el=document.createElement(tag);el.textContent=text;el.className=cls;parent.append(el);return el;
+}
+function questButton(parent,label,click) {
+  const button=questElement(parent,'button',label);button.type='button';button.onclick=click;return button;
+}
+function paintQuestTracker(t,looted='') {
+  const hud=$('questHudList');hud.replaceChildren();let ready=0;
+  $('questSyncStatus').textContent=t.status || 'Checking inventory…';
+  for (const q of t.rows) {
+    const step=questObjective(t,q), items=questCounts(t,step), guide=t.guides.get(q.key);
+    const enough=items.length && items.every(i=>i.held+i.bank>=i.count);
+    const status=enough?(items.every(i=>i.held>=i.count)?'Ready to turn in':'Collect from bank'):!items.length && q.state==='Ready to turn in'?q.state:'';
+    const prev=t.states.get(q.key);
+    if (status==='Ready to turn in') ready++;
+    if (status && status!==prev) pushNotice('Quest',`${q.label} · ${status}`);
+    else if (!status && looted) {
+      const item=items.find(i=>lootWishKey(i.name)===looted);
+      if (item) pushNotice('Quest progress',`${q.label} · ${item.name} ${item.held}/${item.count}`);
+    }
+    t.states.set(q.key,status);
+    const row=questElement(hud,'article','','inventoryPane');questElement(row,'strong',q.label);
+    const panel=questElement(row,'div','','questProgress');
+    const journal=[...$('journalEntries').querySelectorAll('.questProgress')].find(el=>el.dataset.key===q.key);
+    if (journal) {
+      const repeat=journal.closest('section').querySelector('input[data-repeat]');
+      if (repeat) repeat.checked=questRepeats(q);
+    }
+    for (const host of [panel,journal].filter(Boolean)) {
+      host.replaceChildren();
+      if (host===journal && guide?.previous?.length) renderChainLinks(host,'Prerequisites',guide.previous);
+      for (const i of items) {
+        const line=questElement(host,'div'),bar=questElement(line,'progress');bar.max=i.count;bar.value=i.held;
+        bar.setAttribute('aria-label',i.name);line.append(`${i.name} ${i.held}/${i.count}${i.bank?` · ${i.bank} bank`:''}`);
+      }
+      if (status) questElement(host,'div',status,'questReady');
+      if (!step) questElement(host,'small',!guide?'Looking up objectives…':guide.error?'Lookup failed.':guide.steps.length?'Choose a turn-in in the journal.':'No clear item requirement. Add one in the journal.');
+      if (host===journal && !q.custom && guide?.steps.length>1) {
+        const pick=questElement(host,'select');pick.setAttribute('aria-label','Choose turn-in');
+        options(pick,[['','Choose turn-in…'],...guide.steps.map(s=>[JSON.stringify([s.npc,s.items]),`${s.npc} · ${s.items.map(i=>`${i.count}× ${i.name}`).join(', ')}`])]);
+        pick.value=q.choice || '';
+        pick.onchange=()=>updateQuest(q.key,{choice:pick.value});
+      }
+      if (guide?.error && host===journal) questButton(host,'Retry',()=>{t.guides.delete(q.key);void loadQuestGuides(t);});
+      const npc=step?.npc || q.starter || guide?.npc, destination=step?.zone || q.zone || guide?.zone;
+      if (npc || destination) questElement(host,'div',[npc,destination].filter(Boolean).join(' · '));
+      if (destination) questButton(host,'Navigate',()=>navigateQuest(q,destination,npc,step?.point));
+    }
+    questButton(panel,'Journal',()=>{openJournal();[...$('journalEntries').children].find(el=>el.dataset.key===q.key)?.scrollIntoView({block:'nearest'});});
+  }
+  $('questHudTitle').textContent=`Quests · ${t.rows.length}${ready?` · ${ready} ready`:''}`;
+  refreshQuestProtection();
+  refreshQuestMarkers();
+}
+
+const autoReply=$('autoQuestReply');
+$('autoReplyLabel').hidden=!window.eqDesktop?.copyQuestReply;
+try {autoReply.checked=!!window.eqDesktop?.copyQuestReply && localStorage.getItem('eq-auto-quest-reply')==='true';} catch {}
+autoReply.onchange=()=>{try {localStorage.setItem('eq-auto-quest-reply',String(autoReply.checked));} catch {}};
+async function copyQuestReply(turn,phrase) {
+  try {
+    if (window.eqDesktop?.copyQuestReply) await window.eqDesktop.copyQuestReply(phrase);
+    else await navigator.clipboard.writeText(phrase);
+    turn.status=`Copied: ${phrase}`;
+  } catch {turn.status='Could not copy. Try again.';}
+  if (logWatch?.questTurn===turn) renderQuestReplies();
+}
+function renderQuestReplies() {
+  const turn=logWatch?.questTurn, choices=$('replyChoices');choices.replaceChildren();
+  $('replyStatus').textContent=turn?`${turn.name} · ${turn.status}`:'';
+  if (turn?.suggestion) {
+    const {label,phrase,index}=turn.suggestion;
+    questButton(choices,`${label} · Step ${index+1}: ${phrase}`,()=>copyQuestReply(turn,phrase));
+  }
+  for (const phrase of turn?.choices || []) {
+    const button=document.createElement('button');button.textContent=phrase;button.title='Copy reply';
+    button.onclick=()=>copyQuestReply(turn,phrase);choices.append(button);
+  }
+}
+function suggestedQuestReply(watch,npc,line,choices) {
+  const t=watch.tracker;if (!t) return null;
+  const candidates=[];
+  for (const q of t.rows) {
+    const guide=t.guides.get(q.key);
+    for (const reply of guide?.replies || []) {
+      if (mobKey(reply.npc)!==mobKey(npc)) continue;
+      const keyword=choices.some(word=>mobKey(reply.prompt).includes(mobKey(word)) && mobKey(reply.phrase).includes(mobKey(word)));
+      if (!keyword && mobKey(line)!==mobKey(reply.prompt)) continue;
+      const checked=q.checked || [];
+      const score=Number(mobKey(line)===mobKey(reply.prompt))*4+Number(!checked.includes(reply.index))*2+Number(checked.includes(reply.index-1));
+      candidates.push({...reply,label:q.label,score});
+    }
+  }
+  candidates.sort((a,b)=>b.score-a.score);
+  const best=candidates[0];
+  return best && !candidates.some(c=>c.score===best.score && c.phrase!==best.phrase)?best:null;
+}
+function processQuestDialogue(watch,text,time) {
+  if (logEntered.test(text) || logLogout.test(text) || logLoading.test(text) || logWelcome.test(text)) {
+    watch.questTurn=null;renderQuestReplies();return;
+  }
+  if (Math.abs(Date.now()-time)>15000) return;
+  const say=/^You say,? ['"](.+)['"]$/i.exec(text)?.[1];
+  const hail=say && /^Hail,?\s+(.+?)\s*[!.]?$/i.exec(say);
+  if (hail) {
+    watch.questTurn={name:hail[1],time,choices:[],status:'Waiting for a reply…'};renderQuestReplies();return;
+  }
+  const turn=watch.questTurn;
+  if (!turn || time<turn.time || time-turn.time>120000) return;
+  if (say && (turn.choices.some(p=>say.toLowerCase().includes(p.toLowerCase())) || mobKey(say)===mobKey(turn.suggestion?.phrase || ''))) {
+    watch.questTurn={name:turn.name,time,choices:[],status:'Waiting for a reply…'};renderQuestReplies();return;
+  }
+  if (time-turn.time>15000 || turn.choices.length) return;
+  const match=/^(.+?) says,? ['"](.+)['"]$/i.exec(text);
+  if (!match || match[1].toLowerCase()!==turn.name.toLowerCase()) return;
+  const phrases=[...match[2].matchAll(/\[([^\[\]]+)\]/g)].map(m=>m[1].trim());
+  const choices=[...new Set(phrases.filter(p=>/^[\p{L}\d][\p{L}\d '’.,!?-]{0,119}$/u.test(p)))];
+  turn.suggestion=suggestedQuestReply(watch,turn.name,text,choices);
+  if (!choices.length && !turn.suggestion) return;
+  turn.choices=choices;turn.status='Choose a reply to copy.';renderQuestReplies();
+  const notice=pushNotice('NPC reply',turn.name,watch.identity?.name,turn);
+  if (turn.suggestion) {
+    const {label,phrase,index}=turn.suggestion;
+    questButton(notice,`${label} · Step ${index+1}: ${phrase}`,async e=>{
+      const button=e.currentTarget;await copyQuestReply(turn,phrase);button.textContent=turn.status;
+    });
+  }
+  if (autoReply.checked && phrases.length===1) void copyQuestReply(turn,choices[0]);
+}
+
+let dropQuestRequest=null, dropQuests=[];
+function renderDropQuests() {
+  const term=$('dropQuestFilter').value.trim().toLowerCase(), list=$('dropQuests');
+  list.replaceChildren();
+  for (const quest of dropQuests) {
+    const items=[...quest.items].sort().join(', ');
+    if (!`${quest.label} ${items}`.toLowerCase().includes(term)) continue;
+    const row=document.createElement('p');row.append(questAction(quest),document.createElement('br'),items);list.append(row);
+  }
+  if (!list.childElementCount && dropQuests.length) list.textContent='No matching quests.';
+}
+
+// Read the Itempage template field in batches rather than downloading a rendered page per drop.
+function itemQuestLinks(source) {
+  const field=/^\s*\|\s*relatedquests\s*=([\s\S]*?)(?=^\s*\|\s*\w+\s*=|\}\}|(?![\s\S]))/im.exec(source)?.[1] || '';
+  return Array.from(field.matchAll(/\[\[([^\]|#:\n]+)(?:#[^\]|]*)?(?:\|([^\]]*))?\]\]/g),m=>{
+    const page=m[1].trim().replaceAll('_',' ');return {page,label:m[2]?.trim() || page};
+  });
+}
+
+const questItemCache=new WikiParsedCache();
+const questItemKey=item=>item.page || itemPageCandidates(item.name || item.label || '')[0] || '';
+const isQuestItem=item=>!!item && !item.empty && !!questItemCache.get(questItemKey(item))?.flag;
+async function checkQuestItems(titles,signal,progress) {
+  const pending=titles.filter(title=>!questItemCache.has(title));
+  for (let i=0;i<pending.length;i+=40) {
+    signal.throwIfAborted();
+    const batch=pending.slice(i,i+40);
+    const result=await wikiRequest({action:'query',prop:'revisions',rvprop:'content',rvslots:'main',redirects:'1',titles:batch.join('|')},signal);
+    signal.throwIfAborted();
+    const {pages,normalized=[],redirects=[]}=result.query;
+    const aliases=new Map([...normalized,...redirects].map(r=>[r.from,r.to]));
+    for (const title of batch) {
+      let page=title;
+      for (let j=0;j<aliases.size && aliases.has(page);j++) page=aliases.get(page);
+      const source=pages.find(p=>p.title===page)?.revisions?.[0]?.slots?.main?.content;
+      if (!source) continue;
+      const quests=itemQuestLinks(source),flag=quests.length>0 || /\bQUEST ITEM\b|\[\[Category:Quest Items\b/i.test(source);
+      questItemCache.set(title,{quests,flag},result);
+    }
+    progress?.(titles.length-pending.length+i+batch.length);
+  }
+}
+
+let inventoryQuestRequest=null,questSnapshot=null;
+function cancelInventoryQuestScan() {
+  inventoryQuestRequest?.abort();inventoryQuestRequest=null;
+  $('scanQuests').disabled=false;$('scanQuestStatus').textContent='';
+}
+$('inventoryDialog').addEventListener('close',()=>{if (inventoryQuestRequest) cancelInventoryQuestScan();});
+function renderAvailableQuests() {
+  if (questSnapshot!==inventoryRows) {cancelInventoryQuestScan();questSnapshot=inventoryRows;}
+  $('availableQuests').hidden=!inventorySource;
+  const list=$('availableQuestList'), matches=new Map();list.replaceChildren();
+  for (const row of inventoryRows) {
+    if (row.empty) continue;
+    const title=questItemKey(row);
+    const quests=questItemCache.get(title)?.quests || [];
+    for (const [page,quest] of new Map(quests.map(q=>[q.page,q]))) {
+      if (!matches.has(page)) matches.set(page,{...quest,items:new Map()});
+      const items=matches.get(page).items, label=`${title} (${inventoryLabels[row.location]})`;
+      items.set(label,(items.get(label)||0)+row.count);
+    }
+  }
+  $('availableQuestCount').textContent=matches.size?`(${matches.size})`:'';
+  for (const quest of [...matches.values()].sort((a,b)=>a.label.localeCompare(b.label))) {
+    const p=document.createElement('p');p.append(questAction(quest),document.createElement('br'));
+    p.append([...quest.items].map(([label,count])=>`${label} ×${count}`).join(' · '));list.append(p);
+  }
+}
+$('scanQuests').onclick=async()=>{
+  const titles=[...new Set(inventoryRows.filter(row=>!row.empty).map(questItemKey).filter(Boolean))].sort();
+  const request=new AbortController();inventoryQuestRequest=request;
+  const status=$('scanQuestStatus');$('scanQuests').disabled=true;
+  const progress=n=>{status.textContent=`Checking items… ${n} / ${titles.length}`;};progress(0);
+  try {
+    await checkQuestItems(titles,request.signal,progress);
+    if (request.signal.aborted) return;
+    const missing=titles.filter(title=>!questItemCache.has(title)).length;
+    status.textContent=`Checked ${titles.length-missing} of ${titles.length} unique items${missing?` · ${missing} unavailable`:''}.`;
+  } catch {
+    if (request.signal.aborted) return;
+    status.textContent='Scan interrupted. Scan again to retry.';
+  } finally {
+    if (inventoryQuestRequest===request) {
+      inventoryQuestRequest=null;$('scanQuests').disabled=false;renderInventory();
+      if (!$('availableQuestList').childElementCount) status.textContent+=' No linked quests found.';
+    }
+  }
+};
+
+async function loadDropQuests(data) {
+  const request=new AbortController();dropQuestRequest=request;
+  const titles=[...new Set([...data.loot,...data.allNpcs.flatMap(n=>n.listed)].map(i=>i.page).filter(Boolean))].sort();
+  const byQuest=new Map(), status=$('dropQuestStatus');
+  status.textContent='Checking drops for quests…';
+  try {await checkQuestItems(titles,request.signal);} catch {if (request.signal.aborted) return;}
+  if (dropQuestRequest!==request) return;
+  const incomplete=titles.some(title=>!questItemCache.has(title));
+  for (const title of titles) for (const quest of questItemCache.get(title)?.quests || []) {
+    if (!byQuest.has(quest.page)) byQuest.set(quest.page,{...quest,items:new Set()});
+    byQuest.get(quest.page).items.add(title);
+  }
+  if ($('inventoryDialog').open) renderInventory();
+  if ($('mobMode').value==='loot') renderMobList();
+  dropQuests=[...byQuest.values()].sort((a,b)=>a.label.localeCompare(b.label));
+  status.textContent=incomplete?'Some drops could not be checked.':dropQuests.length?'':'No quest links documented for listed drops.';
+  renderDropQuests();
+  if (incomplete) dropQuestRequest=null;
+}
+
 async function refreshMobOverlay() {
+  dropQuestRequest?.abort();dropQuestRequest=null;dropQuests=[];renderDropQuests();$('dropQuestStatus').textContent='';
   mobRequest?.abort();mobRequest=null;mobData=null;mobMatches=[];mobMarkers=[];
   $('mobPanel').hidden=!map;$('retryMobDirectory').hidden=true;$('mobStatus').textContent='';
   options($('mobList'),[]);$('mobQuery').disabled=$('mobMode').disabled=true;draw();
   if (!map || (!mobsEnabled && $('sideGuide').hidden)) return;
-  const active=zone, title=campZoneTitle(active);
+  const active=zone, title=campZoneTitle(active) || zoneName(active);
   if (!title) {$('mobStatus').textContent='No NPC or loot directory configured for this zone.';return;}
   const request=new AbortController();mobRequest=request;const timer=setTimeout(()=>request.abort(),12000);
   $('mobStatus').textContent='Loading zone NPCs and drops from the EQL Wiki…';
@@ -17383,11 +18698,12 @@ async function refreshMobOverlay() {
     if (!data) {
       const result=await wikiRequest({action:'parse',prop:'text',page:title.replaceAll('’',"'"),redirects:'1'},request.signal);
       if (mobRequest!==request) return;
-      data=readMobZone(result.parse?.text || '',zoneName(active),title==='Freeport');mobCache.set(active,data,result);
+      data=readMobZone(result.parse?.text || '',zoneName(active),sharedQuestZone(active));mobCache.set(active,data,result);
     }
     mobData=data;$('mobQuery').disabled=$('mobMode').disabled=false;renderMobList();
+    if (!$('sideGuide').hidden) void loadDropQuests(data);
   } catch {
-    if (mobRequest===request) {$('mobStatus').textContent='Could not load NPCs and loot from the EQL Wiki.';$('retryMobDirectory').hidden=false;}
+    if (mobRequest===request) {$('dropQuestStatus').textContent='Drop list unavailable.';$('mobStatus').textContent='Could not load NPCs and loot from the EQL Wiki.';$('retryMobDirectory').hidden=false;}
   } finally {clearTimeout(timer);if (mobRequest===request) mobRequest=null;}
 }
 
@@ -17400,6 +18716,7 @@ $('retryMobDirectory').onclick=refreshMobOverlay;
 $('mobQuery').oninput=$('mobMode').onchange=renderMobList;
 $('mobList').onchange=()=>{const row=mobMatches[$('mobList').selectedIndex];if (row) showMobDetails(row,$('mobMode').value==='loot');};
 
+function sharedQuestZone(key) {return ['freportw','freportn','freporte','kaladima','kaladimb','qeynos','qeynos2'].includes(key);}
 function parseQuestStarts(html, zoneLabel, sharedPage=false) {
   const tables=[...wikiContent(html).querySelectorAll('table')];
   const text=el=>el?.textContent.replace(/\s+/g,' ').trim() || '';
@@ -17425,8 +18742,8 @@ function parseQuestStarts(html, zoneLabel, sharedPage=false) {
     if (name<0 || giver<0 || !scope(table,'start')) continue;
     for (const row of [...table.rows].slice(1)) {
       const cell=row.cells[name], label=text(cell), startCell=row.cells[giver], startsWith=text(startCell);
-      if (!label || !startsWith || /^\?+$/.test(startsWith)) continue;
-      const links=[...startCell.querySelectorAll('a')].filter(a=>text(a));
+      if (!label) continue;
+      const links=[...(startCell?.querySelectorAll('a') || [])].filter(a=>text(a));
       const starters=(links.length?links.map(text):[startsWith.replace(/\s*\(loc:.*$/i,'')]).map(starter=>{
         const explicit=links.length<=1?coords(startsWith):[];
         const candidates=explicit.length?explicit:(npcLocations.get(key(starter)) || []);
@@ -17434,31 +18751,382 @@ function parseQuestStarts(html, zoneLabel, sharedPage=false) {
         return {name:starter,point:positions.length===1?positions[0]:null};
       });
       const reward=row.cells[headers.indexOf('reward')]?.cloneNode(true);
-      for (const tooltip of reward?.querySelectorAll('.hb') || []) tooltip.remove();
-      quests.push({label,page:wikiPageTitle(cell?.querySelector('a')),starters,level:text(row.cells[headers.indexOf('minimum level')]),classes:text(row.cells[headers.indexOf('classes')]),reward:text(reward),zoneLabel});
+      const rewards=readFinderRewards(reward);
+      quests.push({label,page:wikiPageTitle(cell?.querySelector('a')),starters,level:text(row.cells[headers.indexOf('minimum level')]),classes:text(row.cells[headers.indexOf('classes')]),...rewards,zoneLabel});
     }
   }
   return quests;
 }
 
+// Reward tables embed item tooltips. Read the stats once, without requesting
+// each reward page or putting external markup into the results.
+function readFinderRewards(cell) {
+  const rewards=[];
+  for (const box of cell?.querySelectorAll('.hbdiv') || []) {
+    const link=box.querySelector('a'),page=wikiPageTitle(link);
+    if (!page || !box.querySelector('.itemdata') || rewards.some(i=>i.page===page)) continue;
+    const detail=readItemDetails(box.outerHTML,page), name=mobText(link) || page;
+    rewards.push({name,page,detail,slots:[...gearSlots(detail)],stats:comparableStats(detail,{name})});
+  }
+  for (const tip of cell?.querySelectorAll('.hb') || []) tip.remove();
+  for (const box of cell?.querySelectorAll('.hbdiv,br') || []) box.after(' ');
+  return {rewards,reward:mobText(cell)};
+}
+function parseFinderIndex(html) {
+  const result=[];let heading='';
+  for (const el of wikiContent(html).querySelectorAll('h2,table')) {
+    if (el.matches('h2')) {heading=mobText(el).replace(/ quests$/i,'');continue;}
+    const [head,...rows]=el.rows, headers=Array.from(head?.cells || [],c=>mobText(c).toLowerCase());
+    if (!headers.includes('quest') || !headers.includes('reward')) continue;
+    for (const row of rows) {
+      const cell=name=>row.cells[headers.indexOf(name)], link=cell('quest')?.querySelector('a');
+      const page=wikiPageTitle(link);if (!page) continue;
+      result.push({label:mobText(link) || page,page,zoneLabel:mobText(cell('starts in')),level:mobText(cell('level')),
+        classes:classes.includes(heading)?heading:'',...readFinderRewards(cell('reward'))});
+    }
+  }
+  return result;
+}
+const finderIndexes=new WikiParsedCache(), finderCodes=['BRD','BST','BER','CLR','DRU','ENC','MAG','MNK','NEC','PAL','RNG','ROG','SHD','SHM','WAR','WIZ'];
+const finderSources=['Popular Quests by Level','Item Reward Quest List'];
+let finder=null;
+function finderClasses() {
+  const value=$('finderClass').value;
+  return value==='profile'?finder.slots.map(s=>s.name):value?[value]:[];
+}
+function finderWearable(item,selected) {
+  const restrict=item.detail.lines.find(l=>/^Class:/i.test(l));
+  if (!restrict || !selected.length) return true;
+  const codes=restrict.toUpperCase().replace(/\bSHK\b/g,'SHD').split(/[^A-Z]+/);
+  if (codes.includes('ALL') && !codes.includes('EXCEPT')) return true;
+  if (!codes.some(c=>finderCodes.includes(c))) return true;
+  return selected.some(name=>codes.includes(finderCodes[classes.indexOf(name)])!==codes.includes('EXCEPT'));
+}
+function combineFinderQuests(groups) {
+  const merged=new Map();
+  for (const group of groups) for (const q of group) {
+    const key=questKey(q), prior=merged.get(key);
+    if (!prior) {merged.set(key,{...q});continue;}
+    if (q.starters) Object.assign(prior,{zoneLabel:q.zoneLabel,starters:q.starters,classes:q.classes,level:q.level || prior.level});
+    else if (q.classes && !prior.starters) prior.classes=[...new Set([...(prior.classes || '').split(', '),q.classes].filter(Boolean))].join(', ');
+    if (q.reward && !prior.reward.includes(q.reward)) prior.reward=[prior.reward,q.reward].filter(Boolean).join(' · ');
+    prior.rewards=[...new Map([...prior.rewards,...q.rewards].map(item=>[item.page,item])).values()];
+  }
+  return [...merged.values()];
+}
+async function loadFinderData() {
+  const f=finder, key=$('finderZone').value || f.here;
+  f.request?.abort();const request=f.request=new AbortController();
+  $('finderRetry').hidden=true;$('finderStatus').textContent='Loading EQL Wiki quest lists…';$('finderResults').replaceChildren();
+  const jobs=finderSources.map(async page=>{
+    let list=finderIndexes.get(page);
+    if (!list) {
+      const data=await wikiRequest({action:'parse',page,prop:'text',redirects:'1'},request.signal);
+      list=parseFinderIndex(data.parse?.text || '');if (!list.length) throw Error('No quest index');
+      finderIndexes.set(page,list,data);
+    }
+    return list;
+  });
+  if (key) jobs.push(questDirectoryFor(key,request.signal).then(d=>d.starts));
+  const results=await Promise.allSettled(jobs);
+  if (finder!==f || request.signal.aborted) return;
+  f.request=null;f.partial=results.some(r=>r.status==='rejected');$('finderRetry').hidden=!f.partial;
+  f.quests=combineFinderQuests(results.map(r=>r.value || []));renderFinder();
+}
+function openFinder(key='') {
+  const identity=logWatch?.identity, slots=(profiles[identity?.key]?.slots || []).filter(Boolean);
+  const here=logWatch?.zone || zone;
+  finder={owner:identity?.key,slots,here,quests:[],owned:new Map(),worn:[]};
+  const keys=new Set([...Object.keys(zoneDisplayNames),...Object.keys(names),...Object.keys(mobZonePages),...Array.from(catalog.values()).flatMap(group=>[...group.keys()]),here,key]);
+  options($('finderZone'),[['','All indexed zones'],...[...keys].filter(Boolean).map(k=>[k,zoneName(k)]).sort((a,b)=>a[1].localeCompare(b[1]))]);
+  options($('finderClass'),[['','All classes'],...(slots.length?[['profile','My classes']]:[]),...classes.map(c=>[c,c])]);
+  const slotNames=[...new Set([...wornSlots].map(itemSlotGroup))].sort();
+  options($('finderSlot'),[['','Any slot'],...slotNames.map(s=>[s,s[0].toUpperCase()+s.slice(1)])]);
+  $('finderClass').value=slots.length?'profile':'';$('finderLevel').value=slots[0]?.level || '';
+  $('finderSearch').value=$('finderReward').value='';$('finderView').value='suggest';$('finderZone').value=key;
+  $('finderScan').disabled=!identity?.server || !gameRoot;
+  $('finderOwner').textContent=identity?[identity.name,identity.server,...slots.map(s=>`${s.name} ${s.level}`)].filter(Boolean).join(' · '):'Select a character log for personal comparisons.';
+  $('finderScanStatus').textContent=$('finderScan').disabled?'Select a game folder and character log to compare gear.':'Compare sends item names from this character’s export to EQL Wiki.';
+  $('finderDialog').showModal();void loadFinderData();
+}
+$('openFinder').onclick=$('journalFinder').onclick=()=>openFinder();
+$('zoneFinder').onclick=()=>openFinder(zone);
+$('finderDialog').addEventListener('close',()=>{
+  if ($('finderDialog').open) return;
+  finder?.request?.abort();finder?.scan?.abort();finder=null;
+  if ($('journalDialog').open) renderJournal();
+});
+$('finderReset').onclick=()=>{
+  for (const id of ['finderSearch','finderZone','finderClass','finderLevel','finderReward','finderSlot']) $(id).value='';
+  $('finderView').value='all';void loadFinderData();
+};
+$('finderZone').onchange=$('finderRetry').onclick=loadFinderData;
+for (const id of ['finderSearch','finderClass','finderLevel','finderReward','finderSlot','finderView']) $(id).oninput=()=>renderFinder();
+
+$('finderScan').onclick=async()=>{
+  const f=finder, owner=logWatch?.identity, status=$('finderScanStatus');
+  if (!owner?.server || owner.key!==f?.owner || f.scan) return;
+  const request=f.scan=new AbortController(), {signal}=request;
+  $('finderScan').disabled=true;status.textContent='Reading the selected character’s export…';
+  try {
+    const expected=`${owner.name}_${owner.server}-inventory.txt`.toLowerCase();
+    const handle=(await inventoryExportFiles(gameRoot)).find(h=>h.name.toLowerCase()===expected);
+    if (!handle) {status.textContent='No matching export. Run /outputfile inventory and try again.';return;}
+    const file=await handle.getFile();if (file.size>16*1024*1024) throw Error();
+    const rows=parseInventoryExport(await file.arrayBuffer());signal.throwIfAborted();
+    const titles=[...new Set(rows.filter(r=>!r.empty).map(questItemKey).filter(Boolean))].sort();
+    const owned=new Map(),worn=[];let incomplete=false;
+    status.textContent='Checking quest item matches…';
+    try {await checkQuestItems(titles,signal);} catch {signal.throwIfAborted();incomplete=true;}
+    for (const row of rows) {
+      if (row.empty) continue;
+      const info=questItemCache.get(questItemKey(row));if (!info) incomplete=true;
+      for (const q of info?.quests || []) {
+        const key=questKey(q), match=owned.get(key) || {q,items:new Map()};
+        const label=`${row.name} (${inventoryLabels[row.location]})`;
+        match.items.set(label,(match.items.get(label) || 0)+row.count);owned.set(key,match);
+      }
+    }
+    const equipped=equipmentSlots(rows), seen=new Map();
+    for (const [row,slot] of equipped) {
+      signal.throwIfAborted();status.textContent=`Comparing worn equipment… ${worn.length+1}/${equipped.size}`;
+      let stats=new Map();
+      if (!row.empty) {
+        if (!seen.has(row.name)) {
+          try {seen.set(row.name,await getItemDetails({name:row.name},signal));}
+          catch {signal.throwIfAborted();incomplete=true;continue;}
+        }
+        stats=comparableStats(seen.get(row.name),row);
+        if (!stats.size) {incomplete=true;continue;}
+      }
+      worn.push({row,slot,stats});
+    }
+    signal.throwIfAborted();Object.assign(f,{owned,worn,rows});
+    status.textContent=`${owned.size} linked quests · ${worn.length} slots checked. ${incomplete?'Some wiki details unavailable. ':''}Stat gains are estimates. Check effects and restrictions before equipping.`;
+    renderFinder();
+  } catch {if (!signal.aborted) status.textContent='Could not compare this inventory. Check the export and game folder access.';}
+  finally {if (f===finder) {f.scan=null;$('finderScan').disabled=false;}}
+};
+
+function finderGain(item,slotFilter) {
+  // Avoid claiming an upgrade from one hand when the other would be displaced.
+  if (!item.slots.length || isTwoHanded(item.detail)) return '';
+  for (const {row,slot,stats} of finder.worn) {
+    const group=itemSlotGroup(slot.key);
+    if ((slotFilter && group!==slotFilter) || !item.slots.includes(group) || (!row.empty && lootWishKey(row.name)===lootWishKey(item.name))) continue;
+    if (row.empty) return `Empty ${slot.label} slot`;
+    if (!item.stats.size) continue;
+    const changes=[];
+    for (const stat of [...comparisonBonuses,'DMG']) {
+      if (stat==='DMG' && (!item.stats.has(stat) || !stats.has(stat))) continue;
+      const diff=(item.stats.get(stat) || 0)-(stats.get(stat) || 0);
+      if (diff) changes.push({stat,diff});
+    }
+    if (!changes.some(c=>c.diff>0)) continue;
+    return `vs ${row.name}: `+changes.map(({stat,diff})=>`${diff>0?'+':''}${Number(diff.toFixed(2))} ${stat}`).join(', ');
+  }
+  return '';
+}
+const rewardPatterns={spell:/\b(?:spell|song|tome|scroll)s?\b/i,faction:/\bfaction\b/i,xp:/\b(?:experience|exp|xp)\b/i,coin:/\b(?:gold|silver|copper|platinum|coin[s]?|money|cash|currency)\b|\d\s*[gpsc]p\b/i};
+function renderFinder() {
+  const f=finder;if (!f || f.request) return;
+  const list=$('finderResults'),view=$('finderView').value,level=Number($('finderLevel').value),selected=finderClasses();
+  const term=$('finderSearch').value.trim().toLowerCase(),area=$('finderZone').value,type=$('finderReward').value,slot=$('finderSlot').value;
+  const journal=new Map(readJournal().map(q=>[questKey(q),q])), results=[];
+  const quests=new Map(f.quests.map(q=>[questKey(q),q]));
+  for (const [key,{q}] of f.owned) if (!quests.has(key)) quests.set(key,{...q,reward:'',rewards:[],zoneLabel:''});
+  for (const [key,q] of quests) {
+    const current=journal.get(key),owned=f.owned.get(key),min=parseInt(q.level,10) || 0;
+    if ((view==='new' && current) || (view==='suggest' && current?.state==='Completed') || (view==='owned' && !owned) || (level && min>level)) continue;
+    const zoneKey=q.zoneLabel && lookupEnteredZone(q.zoneLabel),inZone=k=>k && (zoneKey===k || mobKey(q.zoneLabel)===mobKey(zoneName(k)));
+    if (area && !inZone(area)) continue;
+    const match=selected.length && q.classes && selected.some(c=>q.classes.toLowerCase().includes(c.toLowerCase()));
+    if (selected.length && q.classes && !match && !/all|any|unknown|\?/i.test(q.classes) && classes.some(c=>q.classes.includes(c))) continue;
+    const rewards=q.rewards.filter(r=>(!slot || r.slots.includes(slot)) && (type!=='gear' || r.slots.length) && finderWearable(r,selected));
+    if ((slot || type==='gear' || q.rewards.length && selected.length) && !rewards.length) continue;
+    if (rewardPatterns[type] && !rewardPatterns[type].test(q.reward)) continue;
+    if (term && ![q.label,q.zoneLabel,q.reward,...(q.starters || []).map(s=>s.name),...rewards.flatMap(i=>i.detail.lines),...(owned?.items.keys() || [])].join(' ').toLowerCase().includes(term)) continue;
+    const gear=rewards.map(item=>({item,gain:finderGain(item,slot)})).sort((a,b)=>Number(!!b.gain)-Number(!!a.gain));
+    const upgrade=gear.some(i=>i.gain);if (view==='upgrade' && !upgrade) continue;
+    const reasons=[];let score=0;
+    if (upgrade) {score+=10;reasons.push('Potential upgrade');}
+    if (owned) {score+=8;reasons.push('Quest items owned');}
+    if (inZone(f.here)) {score+=5;reasons.push('Starts here');}
+    if (match) {score+=2;reasons.push('Class match');}
+    if (level && min && level-min<=5) {score+=3;reasons.push('Near your level');}
+    results.push({q,gear,owned,current,score,reasons});
+  }
+  results.sort((a,b)=>b.score-a.score || a.q.label.localeCompare(b.q.label));
+  $('finderStatus').textContent=`${results.length} matches · EQL Wiki indexes and selected zone${f.partial?' · Some lists unavailable':''}`;
+  list.replaceChildren();list.scrollTop=0;
+  if (!results.length) {
+    list.textContent=['upgrade','owned'].includes(view) && !f.rows?'Use Compare inventory to find matches for your character.':'No matches. Try another zone or reset filters.';return;
+  }
+  let index=0;
+  function more() {
+    for (const {q,gear,owned,current,reasons} of results.slice(index,index+20)) {
+      const card=questElement(list,'article','','inventoryPane');
+      if (current) card.append(questLink(q),` · ${current.state}`);else if (q.page && logWatch?.identity) card.append(questAction(q));else if (q.page) card.append(questLink(q));else questElement(card,'strong',q.label);
+      questElement(card,'small',[q.zoneLabel,q.level && `Level ${q.level}`,q.classes,q.starters?.map(s=>s.name).join(', ')].filter(Boolean).join(' · '));
+      if (reasons.length) questElement(card,'div',reasons.join(' · '),'questReady');
+      if (owned) questElement(card,'small','Owned: '+[...owned.items].map(([item,count])=>`${item} ×${count}`).join(', '));
+      if (!gear.length || rewardPatterns[type] || Object.values(rewardPatterns).some(re=>re.test(q.reward))) questElement(card,'div',q.reward || 'See quest guide for rewards.');
+      for (const {item,gain} of gear) {
+        const row=questElement(card,'div','','row');
+        questButton(row,item.name,()=>openItemDetails({name:item.name,page:item.page,compareRows:f.rows}));
+        row.append([item.slots.join('/'),gain || [...item.stats].filter(([s])=>s!=='Weight').slice(0,4).map(([s,n])=>`${s} ${n}`).join(', ')].filter(Boolean).join(' · '));
+      }
+    }
+    index+=20;if (index<results.length) questButton(list,'More results',e=>{e.currentTarget.remove();more();});
+  }
+  more();
+}
+
+// Build the list and map from the same snapshot. No wiki queries or journal
+// reads are needed in the canvas draw loop.
+const questPriority=['questReady','questDrop','questActive','quest','questBlocked','questDone'];
+const questKey=q=>(q.page || q.label).replaceAll('_',' ').trim().toLowerCase();
+let questDirectory=null, questPins=[];
+function questRestriction(q,slots) {
+  if (!slots?.[0]) return '';
+  const minimum=Number(q.level);
+  if (minimum>slots[0].level) return `Requires level ${minimum}`;
+  const allowed=(q.classes || '').split(/[,;/]|\band\b/i).map(s=>mobKey(s));
+  if (allowed.length && allowed.every(name=>classes.some(c=>mobKey(c)===name)) && !slots.some(s=>s && allowed.includes(mobKey(s.name)))) return 'Class not listed for this character';
+  return '';
+}
+async function questDirectoryFor(key,signal) {
+  let starts=questCache.get(key), mobs=mobCache.get(key);
+  if (!starts || !mobs) {
+    const title=(campZoneTitle(key) || zoneName(key)).replaceAll('’',"'");
+    const data=await wikiRequest({action:'parse',prop:'text',page:title,redirects:'1'},signal);
+    if (!data.parse?.text) throw Error('No zone directory');
+    const args=[data.parse.text,zoneName(key),sharedQuestZone(key)];
+    if (!starts) {starts=parseQuestStarts(...args);questCache.set(key,starts,data);}
+    if (!mobs) {mobs=readMobZone(...args);mobCache.set(key,mobs,data);}
+  }
+  return {key,starts,mobs};
+}
+function projectZoneQuests({key,starts,mobs}) {
+  const journal=new Map(readJournal().map(q=>[questKey(q),q])), tracker=logWatch?.tracker;
+  const slots=profiles[logWatch?.identity?.key]?.slots;
+  const local=label=>label && (lookupEnteredZone(label)===key || mobKey(zoneName(key))===mobKey(label));
+  const results=[], directory=new Map(starts.map(q=>[questKey(q),q]));
+  const locations=(name,point)=>{
+    if (point) return [{name,point}];
+    const points=mobs.allNpcs.filter(n=>mobKey(n.label)===mobKey(name)).flatMap(n=>n.points);
+    return points.length?points.map(point=>({name,point})):[{name,point:null}];
+  };
+  for (const [id,q] of directory) {
+    if (journal.has(id)) continue;
+    const reason=questRestriction(q,slots);
+    results.push({...q,reason,kind:reason?'questBlocked':'quest',starters:q.starters.flatMap(s=>locations(s.name,s.point))});
+  }
+  for (const [id,q] of journal) {
+    const listed=directory.get(id), done=q.state==='Completed';
+    const guide=tracker?.guides.get(q.key), step=tracker && questObjective(tracker,q);
+    const items=tracker?questCounts(tracker,step):[];
+    const ready=tracker?.states.get(q.key)==='Ready to turn in' || (!items.length && q.state==='Ready to turn in');
+    const base={...q,...listed,items,zoneLabel:zoneName(key),tracked:!done};
+    const destination=step?.zone || q.zone || guide?.zone;
+    const npc=step?.npc || guide?.npc;
+    if (listed || local(destination)) {
+      let starters=listed?.starters || q.starters || [];
+      if (npc && local(destination)) {
+        const known=starters.find(s=>mobKey(s.name)===mobKey(npc));
+        starters=locations(npc,step?.point || known?.point);
+      } else starters=starters.flatMap(s=>locations(s.name,s.point));
+      const kind=done?'questDone':ready && (!destination || local(destination))?'questReady':'questActive';
+      results.push({...base,kind,starters});
+    }
+    if (done || ready) continue;
+    for (const item of items) {
+      if (item.held+item.bank>=item.count) continue;
+      const matches=i=>[i.label,i.page].some(name=>name && lootWishKey(name)===lootWishKey(item.name));
+      const sources=new Map();
+      for (const n of mobs.allNpcs) if (n.listed.some(matches) || n.drops.some(matches)) sources.set(n.label,n);
+      for (const loot of mobs.loot.filter(matches)) for (const source of loot.sources) {
+        if (!sources.has(source.label)) sources.set(source.label,source.npc || source);
+      }
+      if (!sources.size && !mobs.loot.some(matches)) continue;
+      const starters=[...sources].flatMap(([name,n])=>n.points?.length?n.points.map(point=>({name,point})):locations(name));
+      results.push({...base,kind:'questDrop',drop:item.name,starters});
+    }
+  }
+  return results.sort((a,b)=>questPriority.indexOf(a.kind)-questPriority.indexOf(b.kind) || a.label.localeCompare(b.label));
+}
+function refreshQuestMarkers() {
+  if (!questDirectory || questDirectory.key!==zone) return;
+  questEntries=projectZoneQuests(questDirectory);renderQuestList();draw();
+}
+try {$('questZoneAlerts').checked=localStorage.getItem('eq-quest-zone-alerts')!=='false';} catch {}
+$('questZoneAlerts').onchange=()=>{try {localStorage.setItem('eq-quest-zone-alerts',String($('questZoneAlerts').checked));} catch {}};
+async function notifyQuestZone(watch) {
+  const key=watch.zone;
+  if (!key || !$('questZoneAlerts').checked) return;
+  if (watch.lastQuestZone===key && Date.now()-watch.lastQuestEntry<10000) return;
+  watch.lastQuestZone=key;watch.lastQuestEntry=Date.now();
+  const visit={};watch.questVisit=visit;
+  let directory;
+  try {directory=await questDirectoryFor(key,AbortSignal.timeout(12000));} catch {return;}
+  if (watch!==logWatch || watch.zone!==key || visit!==watch.questVisit || !$('questZoneAlerts').checked) return;
+  const rows=projectZoneQuests(directory), parts=[];
+  const counts=[['quest','available'],['questActive','in progress'],['questDrop','required drops'],['questReady','ready to turn in']];
+  for (const [kind,label] of counts) {
+    const count=new Set(rows.filter(q=>q.kind===kind).map(q=>q.drop || questKey(q))).size;
+    if (count) parts.push(`${count} ${label}`);
+  }
+  if (!parts.length) return;
+  const notice=pushNotice('Zone quests',`${zoneName(key)} · ${parts.join(' · ')}`);
+  const slots=profiles[watch.identity.key]?.slots?.filter(Boolean) || [];
+  if (slots.length) {
+    const recommended=rows.filter(q=>q.kind==='quest' && q.page && Number(q.level)>0 && Number(q.level)<=slots[0].level)
+      .filter(q=>!q.rewards.length || q.rewards.some(item=>finderWearable(item,slots.map(s=>s.name))))
+      .sort((a,b)=>Number(b.level)-Number(a.level))[0];
+    if (recommended) {
+      const line=questElement(notice,'p','Suggested: ');line.append(questLink(recommended),` · Level ${recommended.level}`);
+    }
+  }
+  questButton(notice,'Find rewards',()=>{$('noticeDrawer').hidePopover();openFinder(key);});
+  questButton(notice,'View quests',async()=>{
+    $('noticeDrawer').hidePopover();
+    const pack=mapPackFor(key);
+    if (pack===null) {showQuestDetails(projectZoneQuests(directory),zoneName(key));return;}
+    if (!map || zone!==key) {$('pack').value=pack;await selectPack(key);}
+    if (!map || zone!==key) return;
+    $('questFilter').value='';selectSidebarTab('tabGuide',{reveal:true});
+    if (questDirectory?.key===key) {renderQuestList();renderDropQuests();draw();}
+    $('questPanel').open=true;
+    $('questPanel').scrollIntoView({block:'start'});
+  });
+}
 function matchingQuests() {
   const term=$('questFilter').value.trim().toLowerCase();
-  return questEntries.filter(q=>`${q.label} ${q.starters.map(s=>s.name).join(' ')}`.toLowerCase().includes(term));
+  return questEntries.filter(q=>`${q.label} ${q.drop || ''} ${q.starters.map(s=>s.name).join(' ')}`.toLowerCase().includes(term));
 }
 
 function renderQuestList() {
-  const quests=matchingQuests();
-  options($('questList'),quests.map((q,i)=>[String(i),`${q.label} — ${q.starters.map(s=>s.name).join(', ')}`]));
-  $('questList').selectedIndex=-1;
-  $('questStatus').textContent=questEntries.length?`${quests.length} quests shown · Gold markers for starters with known locations`:'No quest starters listed for this zone.';
+  const quests=matchingQuests(),list=$('questList');
+  list.replaceChildren();
+  for (const q of quests) {
+    const button=questButton(list,q.label,()=>showQuestDetails([q]));
+    const source=q.drop || [...new Set(q.starters.map(s=>s.name))].join(', ');
+    questElement(button,'small',[mapIconArt[q.kind][0],source].filter(Boolean).join(' · '));
+  }
+  questPins=buildQuestMarkers(quests);
+  $('questStatus').textContent=questEntries.length?`${quests.length} entries${questsEnabled?` · ${questPins.length} map markers`:''}`:'No quest starters or tracked objectives listed here.';
 }
 
-function questMarkers() {
-  if (!questsEnabled) return [];
-  const markers=new Map();
-  for (const quest of matchingQuests()) for (const starter of quest.starters) if (starter.point) {
-    const key=`${starter.name}:${starter.point.loc}`, marker=markers.get(key) || {...starter.point,label:starter.name,questStarter:true,quests:[]};
-    marker.quests.push(quest);markers.set(key,marker);
+function buildQuestMarkers(quests) {
+  const markers=new Map(), mode=$('questMode').value;
+  for (const quest of quests) {
+    if (mode==='tracked'?!quest.tracked:mode!=='all' && mode!==quest.kind) continue;
+    for (const {name,point} of quest.starters) if (point) {
+      const key=`${point.x}:${point.y}:${point.z ?? ''}`;
+      const marker=markers.get(key) || {...point,label:name,questStarter:true,kind:quest.kind,quests:[]};
+      if (!marker.quests.includes(quest)) marker.quests.push(quest);
+      markers.set(key,marker);
+    }
   }
   return [...markers.values()];
 }
@@ -17470,13 +19138,16 @@ function showQuestDetails(quests, starterName='') {
   for (const q of quests) {
     const section=add(details,'section','');
     if (starterName) add(section,'h3',q.label);
+    add(section,'strong',`${mapIconArt[q.kind][0]}${q.reason?` · ${q.reason}`:''}`);
+    if (q.drop) add(section,'p',`Drops here: ${q.drop}`);
+    for (const item of q.items || []) add(section,'div',`${item.name} ${item.held}/${item.count}${item.bank?` · ${item.bank} bank`:''}`);
     add(section,'p',[q.zoneLabel,`Min. level: ${q.level || 'Not listed'}`,`Classes: ${q.classes || 'Not listed'}`].join(' · '));
     add(section,'p',`Reward: ${q.reward || 'Not listed'}`);
     for (const s of q.starters) {
       add(section,'p',`${s.name} · ${s.point?`Loc: ${s.point.loc}`:'No clear location listed'}`);
       if (!s.point) continue;
       const show=add(section,'button','Show on map');show.onclick=()=>{
-        if (zone===activeZone) {dialog.close();focusLandmark(s.point);}
+        if (zone===activeZone) {dialog.close();focusLandmark({...s.point,label:s.name});}
       };
       const pin=add(section,'button','Save pin');pin.onclick=()=>{
         if (zone!==activeZone) return;
@@ -17487,39 +19158,42 @@ function showQuestDetails(quests, starterName='') {
         pin.textContent='Pin saved';pin.disabled=true;
       };
     }
-    if (q.page) add(section,'p','').append(wikiLogoLink(`Quest guide for ${q.label} on EQL Wiki`,{title:q.page}));
+    if (q.page) add(section,'p','').append(q.key?questLink(q):questAction(q),' ',wikiLogoLink(`Quest guide for ${q.label} on EQL Wiki`,{title:q.page}));
+    if (q.key) questButton(section,'Journal',()=>{dialog.close();openJournal();});
+    if (q.starters.length) questButton(section,'Navigate',()=>{
+      const target=q.starters.find(s=>s.name===starterName) || q.starters[0];
+      dialog.close();void navigateQuest(q,q.zoneLabel,target.name,target.point);
+    });
   }
   if (!dialog.open) dialog.showModal();
 }
 
 async function refreshQuestOverlay() {
-  questRequest?.abort();questRequest=null;questEntries=[];
+  questRequest?.abort();questRequest=null;questEntries=[];questPins=[];questDirectory=null;
   const button=$('questOverlay'), status=$('questStatus');
-  button.checked=questsEnabled;$('questPanel').hidden=!map || !questsEnabled;
-  options($('questList'),[]);$('questFilter').disabled=true;draw();
-  if (!map || !questsEnabled) return;
-  const active=zone, title=questZonePages[active];
-  if (!title) {status.textContent='No quest directory configured for this zone.';return;}
+  button.checked=questsEnabled;$('questPanel').hidden=$('dropQuestPanel').hidden=!map;
+  $('questList').replaceChildren();draw();
+  if (!map || (!questsEnabled && $('sideGuide').hidden)) return;
+  const active=zone;
   const request=new AbortController();questRequest=request;
   const timer=setTimeout(()=>request.abort(),12000);
   status.textContent='Loading quests from the EQL Wiki…';
   try {
-    let entries=questCache.get(active);
-    if (!entries) {
-      const data=await wikiRequest({action:'parse',prop:'text',page:title,redirects:'1'},request.signal);
-      if (questRequest!==request) return;
-      entries=parseQuestStarts(data.parse?.text || '',title==='Freeport'?zoneName(active):title,title==='Freeport');
-      questCache.set(active,entries,data);
-    }
-    questEntries=entries;$('questFilter').disabled=!entries.length;renderQuestList();draw();
+    const directory=await questDirectoryFor(active,request.signal);
+    if (questRequest!==request) return;
+    questDirectory=directory;refreshQuestMarkers();
   } catch {
-    if (questRequest===request) status.textContent='Could not load quests. Toggle Quest starters to retry.';
+    if (questRequest===request) {questRequest=null;status.textContent='Could not load quests. Reopen Zone Guide to retry.';}
   } finally {clearTimeout(timer);}
 }
 
 $('questOverlay').onchange=()=>{questsEnabled=$('questOverlay').checked;saveOverlaySettings();$('questFilter').value='';return refreshQuestOverlay();};
+$('questMode').onchange=()=>{
+  if (!questsEnabled) {$('questOverlay').checked=true;return $('questOverlay').onchange();}
+  saveOverlaySettings();renderQuestList();draw();
+};
 $('questFilter').oninput=()=>{renderQuestList();draw();};
-$('questList').onchange=()=>{const quest=matchingQuests()[$('questList').selectedIndex];if (quest) showQuestDetails([quest]);};
+$('dropQuestFilter').oninput=renderDropQuests;
 
 function zoneLandmarks(points) {
   const curated=(freeportLandmarks[zone] || []).map(([landmark,label,north,west])=>({landmark,label,x:-west,y:-north,z:null}));
@@ -17567,7 +19241,7 @@ function updateLayerSelectAll() {
 function saveOverlaySettings() {
   updateLayerSelectAll();
   const visibility=Object.fromEntries([...landmarkLayerIds,...extraLayerIds].map(id=>[id,$(id).checked]));
-  try {localStorage.setItem(overlaySettingsKey,JSON.stringify({vendors:overlayEnabled,landmarks:landmarksEnabled,quests:questsEnabled,mobs:mobsEnabled,...visibility}));} catch {}
+  try {localStorage.setItem(overlaySettingsKey,JSON.stringify({vendors:overlayEnabled,landmarks:landmarksEnabled,quests:questsEnabled,questMode:$('questMode').value,mobs:mobsEnabled,...visibility}));} catch {}
 }
 for (const id of landmarkLayerIds) $(id).onchange=()=>{
   landmarksEnabled=landmarkLayerIds.some(key=>$(key).checked);
@@ -17598,6 +19272,7 @@ try {
   landmarksEnabled=landmarkLayerIds.some(id=>$(id).checked);
   for (const id of extraLayerIds) $(id).checked=saved[id]!==false;
   $('questOverlay').checked=questsEnabled=saved.quests===true;
+  if (['all','tracked',...questPriority].includes(saved.questMode)) $('questMode').value=saved.questMode;
   $('mobOverlay').checked=mobsEnabled=saved.mobs===true;
 } catch {}
 updateLayerSelectAll();
@@ -18027,7 +19702,12 @@ const mapIconArt={
   trainer:['Trainer','#d8b2ff','M12 7c-3-2-6-2-8-1v12c2-1 5-1 8 1 3-2 6-2 8-1V6c-2-1-5-1-8 1z M12 7v12'],
   craft:['Crafting','#d8b2ff','M3 8h18l-5 5h-3v4h4v3H7v-3h3v-4H7z'],
   travel:['Docks / travel','#d8b2ff','M12 4v11 M12 5l6 7h-6 M4 15h16l-3 5H7z'],
-  quest:['Quest starter','#ffcf66','M12 5v9 M12 18h.01'],
+  quest:['Available','#ffcf66','M12 5v9 M12 18h.01'],
+  questActive:['In progress','#71baff','M8 9a4 4 0 1 1 6 3q-2 1-2 3 M12 18h.01'],
+  questReady:['Ready to turn in','#76ef9e','M8 9a4 4 0 1 1 6 3q-2 1-2 3 M12 18h.01'],
+  questDrop:['Required drop','#d396ff','M12 4l7 8-7 8-7-8z'],
+  questDone:['Completed','#b5bec5','M5 12l5 5 9-10'],
+  questBlocked:['Requirements not met','#ff7272','M12 5v9 M12 18h.01'],
   mob:['Named mob / loot','#ff9595','M5 11a7 7 0 0 1 14 0c0 3-1 4-4 5v3H9v-3c-3-1-4-2-4-5z M9 11h.01 M15 11h.01 M12 16v3'],
   exit:['Zone exit','#89e5fb','M4 7h9v10H4z M10 12h10m-3-4 4 4-4 4'],
   route:['Next route exit','#ffcf66','M12 3l8 9-8 9-8-9z M8 12h8m-3-3 3 3-3 3'],
@@ -18046,6 +19726,7 @@ for (const [key,[,color,path]] of Object.entries(mapIconArt)) {
   const glyph=document.createElementNS(svgNs,'path');
   for (const [k,v] of Object.entries({d:path,fill:'none',stroke:color,'stroke-width':2,'stroke-linecap':'round','stroke-linejoin':'round'})) glyph.setAttribute(k,v);
   svg.append(disk,glyph);item?.prepend(svg);
+  if (questPriority.includes(key)) questElement($('questLegend'),'span',mapIconArt[key][0]).prepend(svg.cloneNode(true));
 }
 
 function paintMapIcon(key,x,y,highlight=false) {
@@ -18192,6 +19873,7 @@ async function readColorMapPair(png,json,label) {
 }
 
 function draw() {
+  updateMap3d();
   exitHits=[];vendorHits=[];landmarkHits=[];questHits=[];mobHits=[];
   ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,width,height);
   $('mapTools').hidden=$('mapViewControls').hidden=!map;
@@ -18206,7 +19888,9 @@ function draw() {
     ctx.drawImage(bitmap,screenX(minX),screenY(minY),(maxX-minX)*scale,(maxY-minY)*scale);
   } else {
     const paths = new Map();
+    const showContours=$('lineContours').checked;
     for (const l of map.lines) {
+      if (!showContours && l.contour) continue;
       const clip = clipHeight(l,low,high);
       if (!clip) continue;
       const [a,b] = clip;
@@ -18226,7 +19910,7 @@ function draw() {
   const seenVendors=new Set();
   const landmarks=visibleLandmarks(), landmarkSources=new Set((map.landmarks||[]).map(p=>p.sourcePoint));
   const edge=activeRouteEdge(), routePoint=$('routeOverlay').checked && edge?.from===zone && edge.pack===$('pack').value?{...edge.point,label:`Next: ${routeTargetName(edge.target)}`,exit:edge.target,routeExit:true}:null;
-  const labels = new Set([...(routePoint?[routePoint]:[]), ...(focus && !landmarkSources.has(focus) ? [focus] : []), ...(vendorPoint?[vendorPoint]:[]), ...zonePins(), ...map.points.filter(p=>p.exit), ...questMarkers(), ...mobMarkers, ...landmarks, ...overlayPoints, ...map.points.filter(p=>!landmarkSources.has(p))]);
+  const labels = new Set([...(routePoint?[routePoint]:[]), ...(focus && !landmarkSources.has(focus) ? [focus] : []), ...(vendorPoint?[vendorPoint]:[]), ...zonePins(), ...map.points.filter(p=>p.exit), ...(questsEnabled?questPins:[]), ...mobMarkers, ...landmarks, ...overlayPoints, ...map.points.filter(p=>!landmarkSources.has(p))]);
   for (const p of labels) {
     if (routePoint && !p.routeExit && p.exit && p.x===routePoint.x && p.y===routePoint.y && p.z===routePoint.z && p.exit.zone===routePoint.exit.zone) continue;
     if (!p.routeExit && Number.isFinite(p.z) && (p.z < low || p.z > high)) continue;
@@ -18234,8 +19918,8 @@ function draw() {
       const key=`${p.label.toLowerCase()}:${p.x}:${p.y}:${p.z}`;
       if (seenVendors.has(key)) continue;seenVendors.add(key);
     }
-    if (query && !p.label.toLowerCase().includes(query) && p !== focus && !p.routeExit && !p.pin && !p.vendor && !p.landmark && !p.questStarter && !p.mob) continue;
-    const icon=p.routeExit?'route':p.pin?'pin':p.mob?'mob':p.questStarter?'quest':p.vendor?'vendor':p.landmark || (p.exit?'exit':null);
+    if (query && !matchesMapLabel(p,query) && p !== focus && !p.routeExit && !p.pin && !p.vendor && !p.landmark && !p.questStarter && !p.mob) continue;
+    const icon=p.routeExit?'route':p.pin?'pin':p.mob?'mob':p.questStarter?p.kind:p.vendor?'vendor':p.landmark || (p.exit?'exit':null);
     if ((icon==='vendor' && !overlayEnabled) || (icon==='quest' && !questsEnabled) || (icon==='mob' && !mobsEnabled) ||
         ((icon==='exit' || icon==='route' || icon==='pin' || p.landmark) && !$(`${icon}Overlay`).checked)) continue;
     const offset=icon?12:7, label=p.label;
@@ -18243,7 +19927,9 @@ function draw() {
     if (x < -w || x > width+10 || y < -12 || y > height+12) continue;
     const color=icon?mapIconArt[icon][1]:p===focus?'#89e5fb':'#dce6eb';
     ctx.fillStyle=color;
-    if (icon) paintMapIcon(icon,x,y,p.routeExit || p===focus || p===vendorPoint);
+    if (icon) {
+      if (!p.questStarter) paintMapIcon(icon,x,y,p.routeExit || p===focus || p===vendorPoint);
+    }
     else {ctx.beginPath();ctx.arc(x,y,p===focus?4:2.5,0,Math.PI*2);ctx.fill();}
     const textVisible=!occupied.some(box=>x < box.x+box.w && x+w > box.x && Math.abs(y-box.y) < 17);
     if (p.exit) exitHits.push({x,y,w,textVisible,target:p.exit});
@@ -18255,6 +19941,12 @@ function draw() {
     occupied.push({x,y,w});
     ctx.lineWidth=4;ctx.strokeStyle='#10161b';ctx.strokeText(label,x+offset,y+4);ctx.fillText(label,x+offset,y+4);
     if (p.exit || p.vendor) ctx.fillRect(x+offset,y+6,w-offset,1);
+  }
+  // Quest hits precede mob hits. Paint in reverse priority so an NPC's normal
+  // marker cannot hide its quest icon, while keeping route exits accessible.
+  for (let i=questHits.length-1;i>=0;i--) {
+    const {x,y,target}=questHits[i];
+    if (!exitHits.some(exit=>exit.x===x && exit.y===y)) paintMapIcon(target.kind,x,y);
   }
   const position=lastPosition;
   if ($('positionOverlay').checked && position?.zone===zone) {
@@ -18315,6 +20007,9 @@ function setPinMode(value) {
   pinning=value;$('pinMode').setAttribute('aria-pressed',String(value));canvas.classList.toggle('pinning',value);
   canvas.classList.remove('zoneLink');canvas.removeAttribute('title');
 }
+function matchesMapLabel(point,query) {
+  return point.label.toLowerCase().includes(query) || Boolean(point.sourceLabel?.toLowerCase().includes(query));
+}
 let mapSearchVersion=0, mapSearchIndex=null;
 function indexMapLabels(source) {
   if (mapSearchIndex?.source===source) return mapSearchIndex.promise;
@@ -18342,7 +20037,7 @@ async function renderResults() {
   if (!map) return;
   const query=$('query').value.trim().toLowerCase(), all=$('searchAllMaps').checked;
   const currentPack=$('pack').value, currentZone=zone, source=catalog;
-  const matches=({p})=>p.label.toLowerCase().includes(query);
+  const matches=({p})=>matchesMapLabel(p,query);
   let entries=[...zonePins(),...(query ? map.points : [])].map(p=>({p,pack:currentPack,key:currentZone})).filter(matches);
   if (all && query) {
     status.hidden=false;status.textContent='Searching local maps…';
@@ -18399,7 +20094,7 @@ function selectPack(preferredZone=zone) {
 async function loadZone() {
   const id=++loadId;
   zone=$('zone').value;map=null;focus=null;refreshColorMapChoices();setPinMode(false);if (!$('searchAllMaps').checked) $('query').value='';renderResults();draw();
-  $('questFilter').value='';refreshQuestOverlay();
+  $('questFilter').value=$('dropQuestFilter').value='';refreshQuestOverlay();
   $('mobQuery').value='';refreshMobOverlay();
   renderLandmarks();
   refreshVendorOverlay();
@@ -18658,7 +20353,16 @@ async function restoreStartupFolders() {
       }),
     ]);
   }
-  if (updateSetupStatus() && !map && !isHostedWeb && !document.querySelector('dialog[open]')) {
+  const setupSeen='eql-game-setup-seen';
+  let firstLaunch=false;
+  try {
+    firstLaunch=!localStorage.getItem(setupSeen) && !gameRoot && !logFolder && !mapFolder;
+    if (!firstLaunch) localStorage.setItem(setupSeen,'true');
+  } catch {}
+  if (firstLaunch && !document.querySelector('dialog[open]')) {
+    showGameSetup();
+    try {localStorage.setItem(setupSeen,'true');} catch {}
+  } else if (updateSetupStatus() && !map && !isHostedWeb && !document.querySelector('dialog[open]')) {
     openSettingsDialog(!map && !mapFolder && !gameRoot?$('settingsTabGame'):!map?$('settingsTabMaps'):$('settingsTabLogs'));
   }
 }
@@ -18680,6 +20384,61 @@ async function loadBundledLines(key,data) {
 }
 const installedDisplay=matchMedia('(display-mode: standalone), (display-mode: window-controls-overlay)');
 const canUseLogs=()=>!isHostedWeb || installedDisplay.matches || navigator.standalone===true;
+function setupUpdates() {
+  const desktop=window.eqDesktop;
+  const version=desktop?.version || document.querySelector('meta[name="app-version"]')?.content;
+  const build=document.querySelector('meta[name="app-build"]')?.content;
+  if (!version || (!desktop?.latestRelease && !(isHostedWeb && build))) return;
+  const status=$('updateStatus'), check=$('checkUpdates');
+  $('appUpdates').hidden=false;
+  $('settingsVersion').textContent=`v${version}`;
+  $('appVersion').textContent=`EQL Map Tools v${version}${build?` · ${build.slice(0,7)}`:''}`;
+  let offered='',busy=false,lastCheck=0;
+  function addAction(host,latest) {
+    if (desktop) {
+      const link=document.createElement('a');link.textContent='Download update';link.href=latest.url;
+      link.target='_blank';link.rel='noopener noreferrer';host.append(link);
+    } else {
+      const button=document.createElement('button');button.type='button';button.textContent='Update now';
+      button.onclick=()=>location.reload();host.append(button);
+    }
+  }
+  async function checkLatest(manual=false) {
+    if (busy || (!manual && Date.now()-lastCheck<3600000)) return;
+    busy=true;lastCheck=Date.now();check.disabled=true;
+    if (manual) status.textContent='Checking for updates…';
+    try {
+      let latest;
+      if (desktop) latest=await desktop.latestRelease();
+      else {
+        const response=await fetch('./version.json',{cache:'no-store',signal:AbortSignal.timeout(12000)});
+        if (!response.ok) throw Error();
+        latest=await response.json();
+        if (!/^[a-f0-9]{12}$/.test(latest.build)) throw Error();
+      }
+      if (!/^\d+\.\d+\.\d+$/.test(latest.version)) throw Error();
+      const current=version.split('.').map(Number);
+      const difference=latest.version.split('.').map((part,i)=>Number(part)-current[i]).find(n=>n!==0) || 0;
+      const sameVersionBuild=!desktop && !difference && latest.build!==build;
+      $('updateAction').replaceChildren();
+      if (difference<=0 && !sameVersionBuild) {status.textContent='You’re up to date.';return;}
+      const message=sameVersionBuild?`New build available: v${version} · ${latest.build.slice(0,7)}`:`Version ${latest.version} is available.`;
+      status.textContent=message;addAction($('updateAction'),latest);
+      const key=latest.build || latest.version;
+      if (key!==offered) {
+        offered=key;
+        const notice=pushNotice('Update available',message,'');addAction(notice,latest);
+      }
+    } catch {
+      if (manual) status.textContent='Could not check for updates. Check your connection and try again.';
+    } finally {busy=false;check.disabled=false;}
+  }
+  check.onclick=()=>checkLatest(true);
+  void checkLatest();
+  setInterval(()=>checkLatest(),3600000);
+  document.addEventListener('visibilitychange',()=>{if (!document.hidden) void checkLatest();});
+}
+setupUpdates();
 function showWebLogNotice() {
   $('toolsMenu').open=false;
   if (!$('webLogDialog').open) $('webLogDialog').showModal();
@@ -18822,8 +20581,68 @@ async function mobileReadExport(handle,info) {
   return {...info,modified:file.lastModified,rows};
 }
 const mobileFailure=error=>({error});
-async function mobileRequest(action,{id='',start,end,character,spell,bought}={}) {
+// Scope write tokens to the current watch. An old phone screen must not
+// overwrite desktop edits or submit the same turn-in twice.
+function mobileQuestRevision(q) {
+  const revisions=logWatch.questRevisions ||= new Map(), saved=revisions.get(q.key);
+  const content=JSON.stringify(q);
+  if (saved?.content===content) return saved.token;
+  const token=crypto.randomUUID();revisions.set(q.key,{content,token});return token;
+}
+function mobileJournal(id) {
+  const active=logWatch?.identity, people=new Map();
+  if (active) people.set(active.key,[active.name,active.server].filter(Boolean).join(' · '));
+  for (const key of Object.keys(localStorage)) if (key.startsWith(journalPrefix)) {
+    const character=key.slice(journalPrefix.length);
+    if (!people.has(character)) people.set(character,characterLogLabel(character));
+  }
+  const character=id || active?.key || people.keys().next().value;
+  if (character && !people.has(character)) return mobileFailure('Journal no longer available. Refresh to choose a character.');
+  const live=!!active && active.key===character,t=live?logWatch.tracker:null;
+  const entries=readJournal(character).map(q=>{
+    const guide=t?.guides.get(q.key),step=t?questObjective(t,q):q.custom;
+    const items=t && q.state!=='Completed'?questCounts(t,step):[];
+    const point=step?.point || q.starters?.find(s=>s.name===step?.npc)?.point;
+    return {id:q.key,label:q.label,page:q.page,state:q.state,notes:q.notes || '',reward:q.reward || guide?.reward,
+      zone:step?.zone || q.zone || guide?.zone,npc:step?.npc || q.starter || guide?.npc,loc:point?.loc,
+      items,progress:t?.states.get(q.key),walk:guide?.walk?.map(({text,heading})=>({text,heading})),checked:q.checked || [],
+      repeat:live && questRepeats(q),revision:live?mobileQuestRevision(q):undefined,
+      count:q.history?.length || 0,history:q.history?.slice(0,30).map(({at,npc,zone,evidence})=>({at,npc,zone,evidence}))};
+  });
+  return {people:[...people],character,live,entries,states:journalStates,shopping:[...(t?.shopping?.values() || [])],
+    inventory:t?.status,zone:live?logWatch.zoneLabel:''};
+}
+function mobileQuestUpdate({character,id,change,value,revision,index}) {
+  if (!logWatch?.identity || character!==logWatch.identity.key) return mobileFailure('Select this character log on the PC before editing.');
+  const rows=readJournal(),q=rows.find(row=>row.key===id);
+  let saved=false;
+  if (change==='add') {
+    if (typeof value!=='string' || !value.trim() || value.length>150 || /[\r\n]/.test(value)) return mobileFailure('Enter a valid quest name.');
+    const label=value.trim();
+    if (rows.some(row=>row.key===label.toLowerCase())) return mobileFailure('Already in this journal.');
+    saved=addJournalQuest({label,page:label});
+  } else {
+    if (!q || revision!==mobileQuestRevision(q)) return mobileFailure('This quest changed on the PC. Refresh before saving.');
+    if (change==='notes' && typeof value==='string' && value.length<=4000) q.notes=value;
+    else if (change==='step' && Number.isInteger(index) && typeof value==='boolean') {
+      const step=logWatch.tracker?.guides.get(id)?.walk?.[index];
+      if (!step || step.heading) return mobileFailure('Walkthrough step unavailable.');
+      const checked=new Set(q.checked || []);if (value) checked.add(index);else checked.delete(index);q.checked=[...checked];
+    } else if (change==='state' && journalStates.includes(value) && value!=='Completed') q.state=value;
+    else if (change==='turn-in' && q.state!=='Completed' && typeof value==='boolean') {
+      return recordTurnIn(id,null,value)?mobileJournal(character):mobileFailure('Could not record this turn-in.');
+    } else return mobileFailure('Invalid quest change.');
+    saved=saveJournal(rows);
+  }
+  if (!saved) return mobileFailure('Could not save the journal on the PC.');
+  if ($('journalDialog').open) renderJournal();
+  return mobileJournal(character);
+}
+async function mobileRequest(action,args={}) {
+  const {id='',start,end,character,spell,bought}=args;
   if (action==='home') return {ok:true};
+  if (action==='quests') return mobileJournal(id);
+  if (action==='quest-update') return mobileQuestUpdate(args);
   if (action==='maps') return [...colorMaps.values()].map(({id,zone,low,high})=>({id,zone,name:zoneName(zone),label:colorMapLabel(colorMaps.get(id)),low,high})).sort((a,b)=>a.name.localeCompare(b.name));
   if (action==='map') {
     const entry=colorMaps.get(id), png=entry?await colorMapImage(entry):null;
@@ -19035,11 +20854,10 @@ if (window.eqDesktop?.maps) {
   change.onclick=async()=>{await generator.resetConverter();status.textContent='Choose a different extractor the next time you generate maps.';};
   cancel.onclick=()=>{cancel.disabled=true;status.textContent='Stopping after the current step…';void generator.cancel();};
   start.onclick=async()=>{
-    const keepModels=$('keepLocalModels');
-    start.disabled=change.disabled=keepModels.disabled=true;cancel.hidden=false;cancel.disabled=false;
+    start.disabled=change.disabled=true;cancel.hidden=false;cancel.disabled=false;
     status.textContent=bundledExtractor?'Choose the EverQuest Legends folder…':'Choose the game folder and extractor…';
     try {
-      const result=await generator.generate(keepModels.checked);await refreshGenerated();
+      const result=await generator.generate();await refreshGenerated();
       if (result.generated && !colorMapMode) {
         colorMapMode=overviewColorMap;
         try {localStorage.setItem(colorMapModeKey,colorMapMode);} catch {}
@@ -19047,10 +20865,9 @@ if (window.eqDesktop?.maps) {
       }
       const failed=result.failed || [], skipped=result.unsupported || [];
       status.textContent=[result.canceled?'Generation stopped.':'',`${result.generated || 0} maps generated.`,result.existing?`${result.existing} already generated.`:'',
-        result.modelFolder?`New models saved: ${result.modelsSaved}. Folder: ${result.modelFolder}`:'',
         failed.length?`Failed (${failed.length}): ${failed.join(', ')}.`:'', skipped.length?`${skipped.length} zones skipped (no matching S3D archive).`:''].filter(Boolean).join(' ');
     } catch (error) {status.textContent=error.message || 'Could not generate color maps.';}
-    finally {start.disabled=change.disabled=keepModels.disabled=false;cancel.hidden=true;}
+    finally {start.disabled=change.disabled=false;cancel.hidden=true;}
   };
 }
 $('quickZoomIn').onclick=()=>zoom(1.25);
@@ -19063,6 +20880,12 @@ try {$('followPosition').checked=localStorage.getItem(followPositionKey)!=='fals
 $('followPosition').onchange=()=>{
   try {localStorage.setItem(followPositionKey,String($('followPosition').checked));} catch {}
   if (keepPositionInView()) draw();
+};
+const lineContoursKey='eql-line-contours';
+try {$('lineContours').checked=localStorage.getItem(lineContoursKey)!=='false';} catch {}
+$('lineContours').onchange=()=>{
+  try {localStorage.setItem(lineContoursKey,String($('lineContours').checked));} catch {}
+  draw();
 };
 $('lineFloor').onchange=()=>{
   $('filter').checked=$('lineFloor').value==='height';
@@ -19115,7 +20938,7 @@ canvas.addEventListener('pointermove',e=>{
   if (!drag) {
     const target=!pinning && mapLinkAt(e.offsetX,e.offsetY);
     canvas.classList.toggle('zoneLink',Boolean(target));
-    if (target) canvas.title=target.vendor?`View ${target.label}’s inventory`:target.questStarter?`View quests from ${target.label}`:target.mob?`View ${target.label} and its drops`:target.landmark?`Center on ${target.label}`:`Open ${target.name} map`;else canvas.removeAttribute('title');
+    if (target) canvas.title=target.vendor?`View ${target.label}’s inventory`:target.questStarter?target.quests.map(q=>`${mapIconArt[q.kind][0]} · ${q.label}${q.drop?` · ${q.drop}`:''}`).join('\n'):target.mob?`View ${target.label} and its drops`:target.landmark?`Center on ${target.label}`:`Open ${target.name} map`;else canvas.removeAttribute('title');
   }
   if (!drag || drag.id!==e.pointerId) return;
   const dx=e.offsetX-drag.x,dy=e.offsetY-drag.y;

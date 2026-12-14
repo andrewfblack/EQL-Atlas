@@ -1,6 +1,8 @@
 # GitHub Pages deployment
 
-The Pages version opens hosted color maps without asking for game files. A browser tab cannot open or import logs. For live logs, session tools, and historical log import, use the portable app or launch the installed web app in its own window. The PWA needs a browser with local picker support (desktop Chrome or Edge recommended); many mobile browsers cannot watch an EverQuest log.
+The Pages homepage is `web/index.html`. **Load App** opens `app.html` with hosted color maps and no game files required. Installed PWAs start directly at `app.html`.
+
+A browser tab cannot open or import logs. For live logs, session tools, and historical log import, use the portable app or launch the installed web app in its own window. The PWA needs a browser with local picker support (desktop Chrome or Edge recommended); many mobile browsers cannot watch an EverQuest log.
 
 Hosted map images and metadata are requested online with `no-store` and never copied to the app’s database or service-worker cache. Only the app shell can work offline. A displayed map still exists temporarily in browser memory, and anyone who can view public Pages assets can save a copy. The app does not control browser, CDN, or GitHub retention.
 

@@ -163,7 +163,130 @@ async function renderSessions(host,version) {
   pick.onchange=render;render();
 }
 
-const views={maps:['Color maps',renderMaps],routes:['Zone routes',renderRoutes],exports:['Gear & spells',renderExports],shopping:['Spell checklist',renderShopping],sessions:['Recent session summaries',renderSessions]};
+async function renderQuests(host,version) {
+  let data=await api('quests',undefined,selections.get('quests'));
+  if (version!==viewVersion) return;
+  if (!data.people.length) {node('p','Open a character log on the PC to start a journal.',host);return;}
+  const wrapper=node('div',undefined,host);wrapper.className='journal';
+  const pick=field(wrapper,'Character',data.people,data.character);
+  pick.options[0].disabled=true;
+  const info=node('small','',wrapper), controls=node('fieldset',undefined,wrapper);
+  const expanded=new Set(), drafts=new Map();
+  let filter='active',busy=false,serial=0;
+  const isCurrent=()=>version===viewVersion && wrapper.isConnected;
+  const editing=()=>drafts.size || controls.querySelector('textarea:focus,input[type=text]:focus') || controls.querySelector('input[type=text]')?.value;
+  function details(parent,title,key) {
+    const el=node('details',undefined,parent);node('summary',title,el);el.open=expanded.has(key);
+    el.ontoggle=()=>{if (el.isConnected) el.open?expanded.add(key):expanded.delete(key);};return el;
+  }
+  async function change(q,kind,value,index) {
+    if (busy || !isCurrent()) return;
+    if (drafts.size && kind!=='notes') {status('Save or discard your note changes first.');render();return;}
+    busy=true;++serial;pick.disabled=controls.disabled=true;
+    try {
+      const updated=await api('quest-update',{character:data.character,id:q?.id,revision:q?.revision,change:kind,value,index});
+      if (!isCurrent()) return;
+      if (kind==='notes') drafts.delete(q.id);
+      data=updated;status('Saved on the PC.');
+    } catch(error) {if (isCurrent()) status(errorMessage(error));}
+    finally {busy=false;pick.disabled=controls.disabled=false;if (isCurrent()) render();}
+  }
+  function renderEntry(q) {
+    const card=node('article',undefined,controls);
+    node('h3',q.label,card);
+    const state=node('strong',q.progress || q.state,card);
+    if (q.progress==='Ready to turn in') state.className='ready';
+    node('small',[q.zone,q.npc,q.loc,q.count?`${q.count} turn-ins`:''].filter(Boolean).join(' · '),card);
+    for (const item of q.items) {
+      const label=node('label',`${item.name} · ${item.held}/${item.count}${item.bank?` · ${item.bank} bank`:''}`,card);
+      const bar=node('progress',undefined,label);bar.max=item.count;bar.value=item.held;
+    }
+    const body=details(card,'Quest details & notes',`quest:${q.id}`);
+    if (q.page) {
+      const link=node('a','Open EQL Wiki guide',body);link.href=`https://eqlwiki.com/index.php?title=${encodeURIComponent(q.page)}`;
+      link.target='_blank';link.rel='noopener noreferrer';
+    }
+    if (q.reward) node('p',`Reward: ${q.reward}`,body);
+    if (data.live) {
+      const actions=node('div',undefined,body);actions.className='actions';
+      if (q.state==='Completed') button(actions,'Track again',()=>change(q,'state','Tracked'));
+      else {
+        const select=field(actions,'Progress',data.states.filter(s=>s!=='Completed').map(s=>[s,s]),q.state);
+        select.options[0].disabled=true;select.onchange=()=>change(q,'state',select.value);
+        const turnIn=keep=>{if (confirm(`Record a turn-in for ${q.label}${keep?' and keep tracking':''}?`)) return change(q,'turn-in',keep);};
+        button(actions,'Complete',()=>turnIn(false));button(actions,'Turn in & repeat',()=>turnIn(true));
+      }
+      const note=node('textarea',undefined,node('label','Notes',body));note.rows=3;note.maxLength=4000;
+      note.value=drafts.get(q.id) ?? q.notes;
+      note.oninput=()=>{if (note.value===q.notes) drafts.delete(q.id);else drafts.set(q.id,note.value);};
+      const edits=node('div',undefined,body);edits.className='actions';
+      button(edits,'Save notes',()=>change(q,'notes',note.value));
+      button(edits,'Discard edits',()=>{drafts.delete(q.id);note.value=q.notes;});
+    } else if (q.notes) node('p',q.notes,body).className='quest-notes';
+    if (q.walk?.length) {
+      const walk=details(card,`Walkthrough · ${q.checked.length}/${q.walk.filter(s=>!s.heading).length}`,`walk:${q.id}`);
+      q.walk.forEach((step,i)=>{
+        if (step.heading) {node('h3',step.text,walk);return;}
+        const label=node('label',undefined,walk),check=node('input',undefined,label);check.type='checkbox';check.checked=q.checked.includes(i);
+        node('span',step.text,label);check.onchange=()=>change(q,'step',check.checked,i);
+      });
+    }
+    if (q.history?.length) {
+      const history=details(card,'Recent turn-ins',`history:${q.id}`);
+      for (const entry of q.history) {
+        node('small',[date(entry.at),entry.npc,entry.zone].filter(Boolean).join(' · '),history);
+        if (entry.evidence?.length) node('p',entry.evidence.join(' · '),history);
+      }
+    }
+  }
+  function render() {
+    controls.replaceChildren();
+    info.textContent=data.live?['Live · refreshes every 8 seconds',data.zone,data.inventory].filter(Boolean).join(' · '):'Read-only · select this character’s log on the PC to edit.';
+    const tabs=node('div',undefined,controls);tabs.className='actions';
+    for (const [key,title] of [['active','Active'],['done','Completed'],['items','Shopping list']]) {
+      const tab=button(tabs,title,()=>{filter=key;render();});tab.setAttribute('aria-pressed',String(filter===key));
+    }
+    if (filter==='items') {
+      if (!data.shopping.length) node('p',data.live?'No tracked item requirements yet.':'Shopping totals require an active log on the PC.',controls);
+      for (const item of data.shopping) {
+        const card=node('article',undefined,controls);node('strong',item.name,card);
+        const missing=Math.max(0,item.count-item.held),withdraw=Math.min(missing,item.bank);
+        node('p',`${item.held}/${item.count} carried · Withdraw ${withdraw} · Find ${missing-withdraw}`,card);
+        node('small',item.quests.join(' · '),card);
+      }
+      return;
+    }
+    if (filter==='active' && data.live) {
+      const form=node('form',undefined,controls);form.className='actions';
+      const input=node('input',undefined,form);input.type='text';input.required=true;input.maxLength=150;input.placeholder='Quest name';input.setAttribute('aria-label','Quest name');
+      node('button','Track quest',form);form.onsubmit=e=>{e.preventDefault();void change(null,'add',input.value);};
+    }
+    const entries=data.entries.filter(q=>(q.state==='Completed')===(filter==='done'));
+    if (!entries.length) node('p',filter==='done'?'No completed quests.':'No active quests.',controls);
+    for (const q of entries) renderEntry(q);
+  }
+  pick.onchange=()=>{
+    if (editing() && !confirm('Discard unsaved changes and switch characters?')) {pick.value=data.character;return;}
+    selections.set('quests',pick.value);void openView('quests');
+  };
+  render();
+  async function poll() {
+    if (!isCurrent()) return;
+    if (!document.hidden && !busy && !editing()) {
+      const ticket=++serial;
+      try {
+        const next=await api('quests',undefined,selections.get('quests'));
+        if (isCurrent() && ticket===serial && !editing() && JSON.stringify(next)!==JSON.stringify(data)) {
+          data=next;pick.replaceChildren(...data.people.map(([id,label])=>new Option(label,id)));pick.value=data.character;render();
+        }
+      } catch(error) {if (isCurrent()) status(errorMessage(error));}
+    }
+    if (isCurrent()) setTimeout(poll,8000);
+  }
+  setTimeout(poll,8000);
+}
+
+const views={maps:['Color maps',renderMaps],routes:['Zone routes',renderRoutes],exports:['Gear & spells',renderExports],shopping:['Spell checklist',renderShopping],quests:['Quest Journal',renderQuests],sessions:['Recent session summaries',renderSessions]};
 async function openView(key, clear=true) {
   current=key;const version=++viewVersion, host=$('view'), [title,render]=views[key];
   if (clear) status('');

@@ -1,9 +1,11 @@
-const shell = new URL('index.html', self.registration.scope).href;
-const cacheName = `eql-map-tools-shell-1:${self.registration.scope}`;
+const shell = new URL('app.html', self.registration.scope).href;
+const cacheName = `eql-map-tools-shell-2:${self.registration.scope}`;
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache=>cache.add(new Request(shell,{cache:'reload'}))).then(()=>self.skipWaiting()));
 });
-self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
+self.addEventListener('activate', event => event.waitUntil(Promise.all([
+  caches.delete(`eql-map-tools-shell-1:${self.registration.scope}`), self.clients.claim(),
+])));
 self.addEventListener('fetch', event => {
   const {request}=event;
   const url=new URL(request.url);
@@ -14,8 +16,8 @@ self.addEventListener('fetch', event => {
   if (request.mode==='navigate' && (url.href===shell || url.href===self.registration.scope)) {
     event.respondWith((async()=>{
       try {
-        const response=await fetch(request);
-        if (response.ok) await caches.open(cacheName).then(cache=>cache.put(shell,response.clone())).catch(()=>{});
+        const response=await fetch(request,{cache:'no-cache'});
+        if (url.href===shell && response.ok) await caches.open(cacheName).then(cache=>cache.put(shell,response.clone())).catch(()=>{});
         return response;
       } catch {return await caches.match(shell) || Response.error();}
     })());

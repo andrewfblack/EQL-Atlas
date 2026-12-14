@@ -1,4 +1,4 @@
-const { app, BrowserWindow, dialog, ipcMain, net, protocol, session, shell } = require('electron');
+const { app, BrowserWindow, clipboard, dialog, ipcMain, net, protocol, session, shell } = require('electron');
 const { cpSync, existsSync, mkdirSync } = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
@@ -13,6 +13,7 @@ const portableRoot = appImage ? path.dirname(appImage) : app.isPackaged ? path.d
 // Keep the portable profile path stable across the rebrand.
 const data = path.join(portableRoot, 'EQLogTools-data');
 const appPage = path.join(app.getAppPath(), 'EQLogTools.html');
+const latestRelease = 'https://github.com/andrewfblack/EQL-Map-Tools/releases/latest';
 
 function installDirectConnect(win) {
   const requests = new Map();
@@ -22,7 +23,7 @@ function installDirectConnect(win) {
   const lan = createDirectConnect({
     approve: async ({ label, address, signal }) => {
       const result = await dialog.showMessageBox(win, { type: 'question', title: 'Pair mobile device?',
-        message: `Allow ${label} to connect?`, detail: `${address} can review your exports, session summaries and imported maps, and edit your route and spell plans.`,
+        message: `Allow ${label} to connect?`, detail: `${address} can review exports, session summaries, imported maps and quest journals, and edit your active journal, routes and spell plans.`,
         buttons: ['Deny', 'Allow'], defaultId: 0, cancelId: 0, signal });
       return result.response === 1;
     },
@@ -89,6 +90,7 @@ function createWindow() {
     webPreferences: {
       contextIsolation: true, sandbox: true, nodeIntegration: false,
       preload: path.join(__dirname, 'preload.cjs'),
+      additionalArguments: [`--eql-version=${app.getVersion()}`],
       backgroundThrottling: false,
     },
   });
@@ -96,7 +98,7 @@ function createWindow() {
   win.webContents.on('will-frame-navigate', event => event.preventDefault());
   win.webContents.on('will-navigate', event => event.preventDefault());
   win.webContents.setWindowOpenHandler(({ url }) => {
-    if (wikiUrl(url)) void shell.openExternal(url).catch(() => {});
+    if (wikiUrl(url) || url === latestRelease) void shell.openExternal(url).catch(() => {});
     return { action: 'deny' };
   });
   installDirectConnect(win);
@@ -131,6 +133,21 @@ else {
     win?.focus();
   });
   app.whenReady().then(() => {
+    ipcMain.handle('updates:latest', async event => {
+      if (event.senderFrame !== event.sender.mainFrame || event.senderFrame.url !== pathToFileURL(appPage).href) throw Error('Invalid update request');
+      const response = await fetch('https://api.github.com/repos/andrewfblack/EQL-Map-Tools/releases/latest', {
+        headers: {'User-Agent':'EQL-Map-Tools'}, signal:AbortSignal.timeout(12000),
+      });
+      if (!response.ok) throw Error('Release check failed');
+      const release = await response.json();
+      if (release.draft || release.prerelease || !/^v?\d+\.\d+\.\d+$/.test(release.tag_name)) throw Error('Invalid release');
+      return {version:release.tag_name.replace(/^v/,''),url:latestRelease};
+    });
+    ipcMain.handle('quest:copy', (event, phrase) => {
+      if (event.senderFrame !== event.sender.mainFrame || event.senderFrame.url !== pathToFileURL(appPage).href ||
+          typeof phrase !== 'string' || !/^[\p{L}\d][\p{L}\d '’.,!?-]{0,119}$/u.test(phrase)) throw Error('Invalid quest reply');
+      clipboard.writeText(phrase);
+    });
     installWikiImageReader();
     session.defaultSession.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*'] }, (request, done) => {
       done({ cancel: !wikiUrl(request.url) });

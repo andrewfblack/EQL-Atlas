@@ -20,6 +20,7 @@ jobs:
         with:
           node-version: '22'
       - uses: actions/configure-pages@v5
+      - run: npm ci --ignore-scripts
       - id: build
         env:
           REQUIRE_PAGES_MAPS: '1'

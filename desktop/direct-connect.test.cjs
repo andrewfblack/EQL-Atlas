@@ -31,8 +31,16 @@ test('Direct Connect requires approval and revokes access without restarting', a
   assert.equal((await fetch(`${origin}/api/sessions`, { headers: { cookie } })).status, 200);
   assert.equal((await post('route-save', { start: 'kurn', end: 'fieldofbone' }, { cookie })).status, 200);
   assert.deepEqual(actions.map(row => row.action), ['sessions', 'route-save']);
+  const character = 'eqlog_test_server.txt';
+  const edit = { character, id: 'belts', change: 'step', index: 1, value: true, revision: 'sample' };
+  assert.equal((await fetch(`${origin}/api/quests`)).status, 401);
+  assert.equal((await fetch(`${origin}/api/quests?id=${character}`, { headers: { cookie } })).status, 200);
+  assert.equal((await fetch(`${origin}/api/quest-update`, { headers: { cookie } })).status, 404);
+  assert.equal((await post('quest-update', edit, { cookie })).status, 200);
+  assert.deepEqual(actions.slice(-2), [{ action: 'quests', args: { id: character } }, { action: 'quest-update', args: edit }]);
 
   lan.revoke(lan.status().devices[0].id);
+  assert.equal((await post('quest-update', edit, { cookie })).status, 401);
   assert.equal((await fetch(`${origin}/api/sessions`, { headers: { cookie } })).status, 401);
   lan.stop();
   assert.equal(lan.status().origin, undefined);

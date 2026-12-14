@@ -30,8 +30,6 @@ If FUSE is unavailable, use `./EQLMapTools-linux-x64.AppImage --appimage-extract
 
 Go to **Settings → Game Folder → Generate color maps…** and choose your EverQuest Legends installation. The Windows and Linux **x64** packages include LanternExtractor; there is no separate download or .NET installation needed. The Linux x64 AppImage includes `libgdiplus` for texture rendering. The Linux ZIP may need the system `libgdiplus` package. The bundled helper uses LanternExtractor’s existing .NET 6 runtime; use it with your own trusted game installation. Development and ARM64 builds without the bundled helper prompt for a compatible, trusted extractor executable.
 
-Select **Keep 3D models (.glb)** (off by default) to save textured models in `EQLogTools-data/generated-maps/models/`. Running again fills in missing models without replacing existing maps or models. Unchecking the box leaves saved models in place. The 104 zones tested used about 763 MB extra (0.8–22.3 MB per model).
-
 With either setting, the generator creates missing 2048-pixel overview PNGs and coordinate JSON files under `EQLogTools-data/generated-maps` and adds them to **Map Style** automatically. It reports unsupported or failed zones. This first version handles matching classic `.s3d` zone archives, not `.eqg` or automatic floor splitting. Game files and extracted assets are not uploaded or bundled in the portable download.
 
 Your settings and any recorded session history stay in `EQLogTools-data` next to the executable or AppImage. The folder kept its old name so existing profiles still work. To update, close the app first and keep that folder next to the new executable or AppImage. To share the app, share the original ZIP or AppImage, **not** your personal `EQLogTools-data` folder.
@@ -41,3 +39,5 @@ Session recording is on by default. **Settings → Privacy & Data** lets you tur
 There is no hosted service, account, or automatic upload. Wiki features still use the EQL Wiki and need internet access. Clicking a wiki link opens it in your regular browser.
 
 For phone access, open **Settings → Direct Connect**, select your private network, and start the service. Scan its QR code from a phone on the same network and approve the pairing on the PC. The companion is served by this app over unencrypted local HTTP, so use trusted Wi-Fi only and do not forward the port. Stop the service when finished. The phone can review imported color maps, character exports, and saved session summaries, and edit routes and spell checklists while the PC is awake and the app is running.
+
+Open **Quest Journal** on the phone to follow the character log selected on the PC. You can update notes, walkthrough checkboxes and progress, add quests and record turn-ins. Other saved journals are read-only until you select their character log on the PC. Live counts use the same inventory export and loot updates as the desktop tracker.

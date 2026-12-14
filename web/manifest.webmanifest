@@ -3,7 +3,7 @@
   "name": "EQL Map Tools",
   "short_name": "EQL Maps",
   "description": "EverQuest Legends maps and local log tools",
-  "start_url": "./",
+  "start_url": "./app.html",
   "scope": "./",
   "display": "standalone",
   "theme_color": "#192228",

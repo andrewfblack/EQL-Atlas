@@ -12,3 +12,9 @@ input[type=checkbox]{min-height:auto;width:1.2rem;height:1.2rem;vertical-align:m
 #view,form#pair{padding:1rem;background:var(--panel);border:1px solid var(--edge);border-radius:.6rem;min-width:0}
 ul,ol{padding-inline-start:1.5rem} li{margin:.5rem 0;overflow-wrap:anywhere} .rows{list-style:none;padding:0} .rows li{border-bottom:1px solid var(--edge);padding:.5rem 0}
 small{color:#bacbd5;display:block}.map-frame{background:#10141b;overflow:auto;max-height:70vh;min-height:6rem}.map-frame img{display:block;width:100%;height:auto}.map-frame img[data-zoom='2']{width:200%}.map-frame img[data-zoom='3']{width:300%}
+.journal{overflow-wrap:anywhere}.journal summary{cursor:pointer;padding:.65rem 0;color:var(--accent);font-weight:600}
+.journal a{color:var(--accent)}.journal article{border-top:1px solid var(--edge);padding:.8rem 0}
+.journal progress{display:block;width:100%;accent-color:#8fd8a2}.journal .ready{color:#97eda6;font-weight:600}
+.journal textarea{display:block;width:100%;resize:vertical;font:inherit;background:#10161b;color:inherit;border:1px solid var(--edge);border-radius:.4rem;padding:.6rem}
+.journal small{margin:.3rem 0}.journal .actions{margin:.6rem 0}.journal input:checked+span{text-decoration:line-through;opacity:.7}
+.journal .quest-notes{white-space:pre-wrap}.journal fieldset{border:0;padding:0;margin:0;min-width:0}

@@ -1,6 +1,7 @@
 import { copyFile, mkdir, mkdtemp, readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {createHash} from 'node:crypto';
 import {readZoneExits} from './zone-exits.mjs';
 import {bundledHTML} from './line-pack.mjs';
 
@@ -48,12 +49,17 @@ for (const [id,image] of [['moonlit','assets/moonrise.svg'],['sunlit','assets/su
   themePackages[id]={'theme.json':await readFile(join(dir,'theme.json'),'utf8'),[image]:await readFile(join(dir,image),'utf8')};
 }
 const releases=/^[\w.-]+\/[\w.-]+$/.test(repo)?`<meta name="portable-releases" content="https://github.com/${repo}/releases">`:'';
-const app=(await bundledHTML(join(target,'maps','lines'))).replace(/<link rel="icon" href="data:[^"]+">/,`<link rel="icon" href="./favicon.ico">
+const template=(await bundledHTML(join(target,'maps','lines'))).replace(/<link rel="icon" href="data:[^"]+">/,`<link rel="icon" href="./favicon.ico">
 ${[16,32,48,64].map(size=>`<link rel="icon" type="image/png" sizes="${size}x${size}" href="./icons/favicon-${size}.png">`).join('\n')}
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">`).replace('<!-- pages-install-metadata -->',()=>`<link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#192228">
 <script type="application/json" id="builtInThemes">${JSON.stringify(themePackages).replaceAll('<','\\u003c')}</script>
 ${releases}`);
+const {version}=JSON.parse(await readFile(join(root,'package.json'),'utf8'));
+// Pages can ship fixes between numbered desktop releases.
+const build=createHash('sha256').update(template).update(await readFile(join(root,'web/sw.js'))).digest('hex').slice(0,12);
+const app=template.replace('<meta name="theme-color"',`<meta name="app-version" content="${version}">\n<meta name="app-build" content="${build}">\n<meta name="theme-color"`);
+if (app===template) throw Error('Missing Pages version metadata');
 await mkdir(join(target,'icons'));
 const exits=await readZoneExits();
 const available=new Set(records.map(({entry})=>entry.zone));
@@ -61,7 +67,9 @@ if (available.size) for (const zone of ['oasis','warslikswood','fearplane']) ava
 const links=[...exits.values()].flat().filter(({from,to})=>available.has(from) && available.has(to));
 await Promise.all([
   writeFile(join(target,'maps/exits.json'),JSON.stringify(links)),
-  writeFile(join(target,'index.html'),app),writeFile(join(target,'.nojekyll'),''),
+  copyFile(join(root,'web/index.html'),join(target,'index.html')),
+  writeFile(join(target,'app.html'),app),writeFile(join(target,'.nojekyll'),''),
+  writeFile(join(target,'version.json'),JSON.stringify({version,build})),
   writeFile(join(target,'maps/catalog.json'),JSON.stringify(records.map(r=>r.entry))),
   copyFile(join(root,'web/sw.js'),join(target,'sw.js')),
   copyFile(join(root,'web/manifest.webmanifest'),join(target,'manifest.webmanifest')),
