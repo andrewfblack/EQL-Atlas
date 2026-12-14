@@ -19873,7 +19873,6 @@ async function readColorMapPair(png,json,label) {
 }
 
 function draw() {
-  updateMap3d();
   exitHits=[];vendorHits=[];landmarkHits=[];questHits=[];mobHits=[];
   ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,width,height);
   $('mapTools').hidden=$('mapViewControls').hidden=!map;
