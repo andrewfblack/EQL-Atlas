@@ -133,6 +133,12 @@
   .inventoryTile .inventoryArt{width:28px;height:28px;object-fit:contain;image-rendering:pixelated}
   #campResults{padding:0 12px 8px} #campLevel{width:70px} #campResults select{max-width:100%}
   #routeDialog{width:min(620px,calc(100% - 16px));max-width:none;max-height:calc(100dvh - 16px);padding:0;overflow:auto;border:1px solid var(--edge);border-radius:10px;background:#192228;color:inherit} #routeDialog::backdrop{background:#000a}
+  #worldMapDialog{width:min(1440px,calc(100% - 16px));max-width:none;max-height:calc(100dvh - 16px);padding:0;overflow:auto;border:1px solid var(--edge);border-radius:10px;background:#192228;color:inherit}
+  #worldMapDialog::backdrop{background:#000a}
+  #worldMapWrap{overflow:auto;max-height:calc(100dvh - 155px);background:#17313e}
+  #worldMapSvg{display:block;width:100%;height:auto;margin-inline:auto;font-family:system-ui,sans-serif}
+  #worldMapSvg [role=button]{cursor:pointer;outline:none}
+  #worldMapSvg [role=button]:is(:hover,:focus-visible) circle{stroke:#fff;stroke-width:3}
   #routeZones{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px;margin-bottom:8px} #routeZones label{display:grid;gap:4px;min-width:0} #routeZones select{width:100%} #routeSteps{margin:0;padding:4px 12px 8px 36px} #routeSteps button{margin-top:8px}
   #routeHud{width:max-content;max-width:min(360px,100%);padding:7px 9px;border:1px solid #8b7442;border-radius:7px;background:#192228f5;overflow-wrap:anywhere} #routeHud strong,#routeHud small{display:block} #routeHud strong{color:var(--accent)} #routeHud .row{margin-top:5px} #routeHud button{font-size:12px;padding:4px 6px}
   #campTimerDialog{width:min(560px,calc(100% - 16px));max-width:none;max-height:calc(100dvh - 16px);padding:0;overflow:auto;border:1px solid var(--edge);border-radius:10px;background:#192228;color:inherit} #campTimerDialog::backdrop{background:#000a}
@@ -605,13 +611,31 @@
         <label>Destination <select id="routeEnd" required></select></label>
       </div>
       <label class="overlayToggle"><input id="routeAvoidTravel" type="checkbox"> Avoid boats, portals and translocators</label>
-      <div class="row"><button id="findRoute" type="submit">Find route</button><button id="routeUseMap" type="button">Start from displayed map</button></div>
+      <div class="row"><button id="findRoute" type="submit">Find route</button><button id="routeUseMap" type="button">Start from displayed map</button><button id="openWorldMap" type="button">World map</button></div>
     </form>
     <p><small>Routes use marked exits across all available zones. Some exits may require a boat, portal, or special access.</small></p>
     <p><small id="routeStatus" role="status"></small></p>
   </div>
   <div class="row" style="padding:8px 12px"><button id="startRouteGuidance" type="button" hidden>Start guidance</button></div>
   <ol id="routeSteps" aria-label="Route steps" hidden></ol>
+</dialog>
+<dialog id="worldMapDialog" aria-labelledby="worldMapTitle" closedby="any">
+  <div class="commandsHead">
+    <div class="libraryHeader"><h2 id="worldMapTitle">World map</h2><form method="dialog"><button>Close</button></form></div>
+    <div class="row">
+      <label class="overlayToggle"><input id="worldMapConnectedOnly" type="checkbox"> Connected to selected zone</label>
+      <label class="overlayToggle" id="worldMapTilesOption" hidden><input id="worldMapTiles" type="checkbox" checked> Zone images</label>
+      <button id="worldMapOut" type="button" aria-label="Zoom out">−</button>
+      <button id="worldMapIn" type="button" aria-label="Zoom in">+</button>
+      <button id="worldMapFit" type="button">Fit</button>
+      <!-- outdoor-atlas-link -->
+      <small id="worldMapStatus" role="status"></small>
+    </div>
+  </div>
+  <div id="worldMapWrap" tabindex="0" aria-label="Scrollable world atlas">
+    <svg id="worldMapSvg" viewBox="0 0 1400 920" aria-label="Norrath zone atlas" role="group"></svg>
+  </div>
+  <p style="padding:0 12px 10px"><small>Gold dot: current zone · Dashed line: boat, portal or translocator · Links show connections, not travel direction. Layout is schematic.</small></p>
 </dialog>
 <dialog id="campTimerDialog" aria-labelledby="campTimerTitle" closedby="any">
   <div class="commandsHead">
@@ -820,6 +844,14 @@
   <p>In <b>Quest Journal → Shopping list &amp; route planner</b>, check how many items to withdraw or collect across all tracked quests. Use <b>Find drop zones</b> to choose an optional pickup for each missing item. Select turn-in stops and a starting zone, then plan the route. Guidance follows marked map exits and announces each stop. The planner uses the travel restrictions from Zone routes.</p>
   <p>Expand a quest’s <b>Walkthrough</b> to check off instructions or copy a reply. The <b>Quest chain</b> shows documented prerequisites and follow-ups. Coral exclamation marks in Inventory &amp; Bank flag items needed by the selected character’s tracked quests. They are reminders; they cannot block in-game sales.</p>
   <p>Open <b>Character → Quest Finder</b> to search popular wiki quests, or pick a start zone to include its local listings. Class and level filters use your saved profile. Listed levels may be recommendations. Use <b>Compare inventory</b> after <code>/outputfile inventory</code> to match quest items and compare reward stats with worn gear. A potential upgrade fills an empty slot or improves a listed stat; check tradeoffs in the item comparison.</p>
+  <h3>Other tools</h3>
+  <ul>
+    <li><a href="https://eqlwiki.com/" target="_blank" rel="noopener noreferrer">EQL Wiki</a> — quests, items, zones, and game reference.</li>
+    <li><a href="https://eqltools.com/" target="_blank" rel="noopener noreferrer">EQL Tools</a> — EverQuest Legends web tools and utilities.</li>
+    <li><a href="https://eqlegendstools.com/" target="_blank" rel="noopener noreferrer">EQ Legends Tools</a> — EverQuest Legends tools and resources.</li>
+    <li><a href="https://libraryoferudin.com/" target="_blank" rel="noopener noreferrer">Library of Erudin</a> — spell and class research.</li>
+    <li><a href="https://trioforge.app/" target="_blank" rel="noopener noreferrer">TrioForge</a> — group and character planning.</li>
+  </ul>
 </dialog>
 <dialog id="webLogDialog" aria-labelledby="webLogTitle" closedby="any">
   <div class="libraryHeader"><h2 id="webLogTitle">Use the app for log tools</h2><form method="dialog"><button>Close</button></form></div>
@@ -17515,6 +17547,167 @@ async function buildRouteGraph(source,preferredPack,avoidTravel=false) {
   return {exits,warning:unreadable?' Some map layers could not be read.':''};
 }
 
+// Hand-placed zone groups on a schematic atlas. These are not game coordinates.
+const worldRegions=[
+  {name:'Antonica',label:[465,103],fill:'#6c7856', coast:'M28 179L74 129 123 141 158 84 232 62 295 92 352 70 423 98 480 65 567 86 611 68 687 111 766 93 815 149 884 125 901 202 853 248 905 299 874 365 798 416 761 490 690 479 638 551 576 550 527 509 451 534 400 482 313 457 282 398 214 382 184 324 108 328 81 274 31 251Z',rows:[
+    [120,145,123,'halas everfrost permafrost highpass highkeep lavastorm najena'],
+    [65,192,118,'qeynos2 blackburrow qeytoqrg northkarana misty rivervale nektulos neriaka'],
+    [97,240,112,'qeynos qcat qey2hh1 eastkarana beholder runnyeye soldunga neriakb'],
+    [130,290,106,'qrg westkarana southkarana kithicor commons ecommons soldungb neriakc'],
+    [240,340,105,'paw arena lakerathe befallen freportw freportn freporte'],
+    [338,390,104,'rathemtn feerrott cazicthule soltemple nro oasis sro'],
+    [459,443,111,'oggok innothule guktop gukbottom'],[531,493,100,'grobb']]},
+  {name:'Faydwer',label:[1142,103],fill:'#74804f', coast:'M951 140L1000 92 1091 66 1141 80 1194 54 1262 83 1327 131 1373 202 1349 263 1370 330 1315 391 1252 378 1198 418 1130 407 1088 457 1033 420 1041 366 980 341 947 278 968 220Z',rows:[
+    [974,146,126,'butcher kaladima kaladimb'],[1000,196,117,'crushbone gfaydark felwithea'],
+    [996,246,116,'cauldron lfaydark felwitheb'],[1005,296,123,'kedge mistmoore steamfont'],[1059,347,128,'unrest akanon']]},
+  {name:'Odus',label:[224,523],fill:'#94794e', coast:'M45 584L87 542 139 550 185 486 255 480 305 514 368 545 401 598 386 647 433 710 366 758 388 807 325 859 235 844 179 875 106 833 86 760 36 723 63 669Z',rows:[
+    [92,586,131,'erudsxing erudnext'],[108,644,140,'stonebrunt tox erudnint'],
+    [119,705,126,'kerraridge paineel'],[117,777,127,'warrens hole']]},
+  {name:'Kunark',label:[1078,556],fill:'#8c8552', coast:'M752 631L803 579 875 585 926 535 996 571 1067 515 1153 530 1205 503 1270 554 1310 612 1360 633 1379 695 1340 749 1367 808 1322 861 1241 874 1162 900 1093 877 1041 899 989 870 925 883 867 840 809 827 818 772 768 745 786 691Z',rows:[
+    [797,643,100,'overthere skyfire burningwood chardok emeraldjungle fieldofbone'],
+    [798,694,100,'frontiermtns droga dreadlands karnor warslikswood cabeast'],
+    [808,745,98,'nurga charasis firiona lakeofillomen cabwest kurn'],
+    [837,796,91,'citymist trakanon sebilis veksar dalnir kaesora'],[1015,850,130,'swampofnohope']]},
+  {name:'The Planes & Other Zones',label:[604,692],fill:'#625d66', coast:'M447 664H761V899H447Z',rows:[
+    [469,725,99,'poknowledge airplane fearplane'],[469,761,99,'hateplane veeshan tutoriala'],[469,797,99,'tutorialb']]}
+];
+const worldIslands=[['oot',910,381],['timorous',680,580]];
+function worldGraphEdges() {
+  const pairs=new Map();
+  for (const {from,to,travel} of worldExitLinks) {
+    if (from===to) continue;
+    const [a,b]=from<to?[from,to]:[to,from], key=`${a}:${b}`;
+    if (!pairs.has(key) || !travel) pairs.set(key,{a,b,travel:Boolean(travel)});
+  }
+  return [...pairs.values()];
+}
+function openWorldZone(id) {
+  const pack=mapPackFor(id);
+  if (pack===null) return;
+  $('worldMapDialog').close();$('routeDialog').close();
+  $('pack').value=pack;void selectPack(id);
+}
+let worldZoom=1, worldTileLoad;
+const worldTileUrls=new Set();
+function clearWorldTiles() {
+  worldTileLoad?.abort();
+  for (const url of worldTileUrls) URL.revokeObjectURL(url);
+  worldTileUrls.clear();
+}
+async function loadWorldTiles(queue,signal) {
+  await Promise.all(Array.from({length:8}, async()=>{
+    while (queue.length && !signal.aborted) {
+      const [image,url]=queue.shift();
+      try {
+        const response=await fetch(url,{cache:'no-store',signal:AbortSignal.any([signal,AbortSignal.timeout(15000)])});
+        if (!response.ok) continue;
+        const blob=await response.blob();
+        if (signal.aborted || blob.type!=='image/webp') continue;
+        const src=URL.createObjectURL(blob);worldTileUrls.add(src);
+        image.setAttribute('href',src);
+      } catch { /* The zone label and dot still work without an image. */ }
+    }
+  }));
+}
+function zoomWorldMap(factor) {
+  const wrap=$('worldMapWrap'), svg=$('worldMapSvg');
+  const cx=(wrap.scrollLeft+wrap.clientWidth/2)/(svg.clientWidth||1);
+  const cy=(wrap.scrollTop+wrap.clientHeight/2)/(svg.clientHeight||1);
+  worldZoom=factor===null?1:Math.max(1,Math.min(4,worldZoom*factor));
+  const {width,height}=svg.viewBox.baseVal;
+  const fitWidth=Math.min(wrap.offsetWidth,parseFloat(getComputedStyle(wrap).maxHeight)*width/height);
+  svg.style.width=`${fitWidth*worldZoom}px`;
+  wrap.scrollTo(worldZoom===1?0:cx*svg.clientWidth-wrap.clientWidth/2,worldZoom===1?0:cy*svg.clientHeight-wrap.clientHeight/2);
+  $('worldMapOut').disabled=worldZoom===1;$('worldMapIn').disabled=worldZoom===4;
+}
+function renderWorldMap() {
+  clearWorldTiles();
+  const svg=$('worldMapSvg');svg.replaceChildren();
+  const tiles=new Map([...colorMaps.values()].filter(entry=>entry.atlas).map(entry=>[entry.zone,entry.atlas]));
+  $('worldMapTilesOption').hidden=!tiles.size;
+  const showTiles=$('worldMapTiles').checked, pendingTiles=[];
+  const el=(tag,attrs={},text='')=>{
+    const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
+    for (const [key,value] of Object.entries(attrs)) node.setAttribute(key,value);
+    if (text) node.textContent=text;
+    return node;
+  };
+  const defs=el('defs'), pattern=el('pattern',{id:'worldWaves',width:53,height:46,patternUnits:'userSpaceOnUse'});
+  pattern.append(el('path',{d:'M7 14q5 -4 10 0t10 0m13 20q4 -3 8 0',fill:'none',stroke:'#83b3b9',opacity:.18}));
+  defs.append(pattern);svg.append(defs,el('rect',{width:1400,height:920,fill:'#193845'}),el('rect',{width:1400,height:920,fill:'url(#worldWaves)'}));
+  const positions=new Map();
+  const caption=(x,y,text,fill,size=22)=>el('text',{x,y,fill,'font-size':size,'text-anchor':'middle','font-family':'Georgia,serif','letter-spacing':2,'pointer-events':'none'},text);
+  for (const {name,label,fill,coast,rows} of worldRegions) {
+    svg.append(el('path',{d:coast,fill,stroke:'#9bb4aa','stroke-width':3,'stroke-linejoin':'round'}));
+    svg.append(caption(...label,name,'#fff2ce',name.startsWith('The')?17:25));
+    for (const [x,y,step,row] of rows) row.split(' ').forEach((id,i)=>positions.set(id,{x:x+step*i,y}));
+  }
+  for (const [id,x,y] of worldIslands) {
+    svg.append(el('path',{d:`M${x-22} ${y+2}l-9 -12 19 -13 23 3 13 13 -9 15 -31 5Z`,fill:'#74804f',stroke:'#9bb4aa','stroke-width':2}));
+    positions.set(id,{x,y});
+  }
+  svg.append(caption(922,480,'OCEAN OF TEARS','#9dbac1',16),caption(607,618,'TIMOROUS DEEP','#9dbac1',16),caption(470,585,'ERUD’S CROSSING','#9dbac1',13));
+  const compass=el('g',{transform:'translate(52 61)'});
+  compass.append(el('path',{d:'M0 -23L5 -5 22 0 5 5 0 23 -5 5 -22 0 -5 -5Z',fill:'#dec793'}),caption(0,-30,'N','#dec793',13));svg.append(compass);
+  let edges=worldGraphEdges();
+  let visible=new Set([...edges.flatMap(({a,b})=>[a,b]),...tiles.keys()]);
+  if ($('worldMapConnectedOnly').checked) {
+    const adj=new Map([...visible].map(id=>[id,[]]));
+    for (const {a,b} of edges) {adj.get(a).push(b);adj.get(b).push(a);}
+    const start=zone || $('routeStart').value;
+    visible=new Set(start?[start]:[]);
+    for (const id of visible) for (const next of adj.get(id)||[]) visible.add(next);
+    edges=edges.filter(({a,b})=>visible.has(a)&&visible.has(b));
+  }
+  const unplaced=[...visible].filter(id=>!positions.has(id)).sort();
+  // Keep additions to the exit catalog usable even before they get hand-placed.
+  const height=unplaced.length?965+52*Math.ceil(unplaced.length/11):920;
+  svg.setAttribute('viewBox',`0 0 1400 ${height}`);
+  if (unplaced.length) {
+    svg.append(el('rect',{x:0,y:920,width:1400,height:height-920,fill:'#293d46'}),caption(700,948,'OTHER CONNECTIONS','#fff2ce',16));
+    unplaced.forEach((id,i)=>positions.set(id,{x:30+(i%11)*124,y:990+Math.floor(i/11)*52}));
+  }
+  for (const {a,b,travel} of edges) {
+    const p=positions.get(a),q=positions.get(b),dx=q.x-p.x,dy=q.y-p.y;
+    const bend=Math.min(42,Math.hypot(dx,dy)*.16), len=Math.hypot(dx,dy)||1;
+    const attrs={d:`M${p.x} ${p.y}Q${(p.x+q.x)/2-dy/len*bend} ${(p.y+q.y)/2+dx/len*bend} ${q.x} ${q.y}`,fill:'none',stroke:travel?'#f5d791':'#f4eccb','stroke-width':travel?2:1.25,opacity:travel?.83:.45};
+    if (travel) attrs['stroke-dasharray']='6 5';
+    svg.append(el('path',attrs));
+  }
+  for (const id of visible) {
+    const {x,y}=positions.get(id), current=id===zone, name=zoneName(id), pack=mapPackFor(id);
+    const g=el('g',{'aria-label':name});
+    if (pack!==null) {
+      g.setAttribute('tabindex','0');g.setAttribute('role','button');
+      g.onclick=()=>openWorldZone(id);
+      g.onkeydown=e=>{if (e.key==='Enter'||e.key===' ') {e.preventDefault();openWorldZone(id);}};
+    }
+    const label={x:x+8,y:y+4,fill:current?'#ffe296':'#fff9e6','font-size':12,'font-weight':current?'bold':500,stroke:'#273631','stroke-width':2.5,'stroke-linejoin':'round','paint-order':'stroke'};
+    if (name.length>17) Object.assign(label,{textLength:91,lengthAdjust:'spacingAndGlyphs'});
+    if (showTiles && tiles.has(id)) {
+      const left=x>1300?x-87:x+8;
+      const image=el('image',{x:left+1,y:y-24,width:76,height:30,preserveAspectRatio:'xMidYMid meet','aria-hidden':'true'});
+      g.append(el('rect',{x:left,y:y-25,width:78,height:32,rx:3,fill:'#183037',stroke:current?'#ffcf64':'#9caa8e'}),image);
+      label.x=left;
+      label.y=y+18;
+      pendingTiles.push([image,tiles.get(id)]);
+    }
+    g.append(el('title',{},name),el('circle',{cx:x,cy:y,r:current?6:4,fill:current?'#ffcf64':'#f0e6bf',stroke:'#233a38','stroke-width':1.5}),el('text',label,name));svg.append(g);
+  }
+  if (pendingTiles.length) void loadWorldTiles(pendingTiles,(worldTileLoad=new AbortController()).signal);
+  $('worldMapStatus').textContent=visible.size?`${visible.size} zones · ${edges.length} connections`:'No zone connections available yet.';
+}
+$('openWorldMap').onclick=()=>{
+  const url = isHostedWeb ? './maps/world/' : './web/norrath-atlas.html';
+  window.open(url, '_blank', 'noopener');
+};
+$('worldMapConnectedOnly').onchange=()=>{renderWorldMap();zoomWorldMap(1);};
+$('worldMapTiles').onchange=renderWorldMap;
+$('worldMapDialog').addEventListener('close',()=>{if (!$('worldMapDialog').open) clearWorldTiles();});
+$('worldMapFit').onclick=()=>zoomWorldMap(null);
+$('worldMapIn').onclick=()=>zoomWorldMap(1.4);
+$('worldMapOut').onclick=()=>zoomWorldMap(1/1.4);
+window.addEventListener('resize',()=>{if ($('worldMapDialog').open) zoomWorldMap(1);});
 $('openRoutes').onclick=()=>{setRouteZones();$('routeDialog').showModal();};
 $('routeForm').onsubmit=findZoneRoute;
 $('routeStart').onchange=$('routeEnd').onchange=$('routeAvoidTravel').onchange=resetRouteResult;
@@ -20442,11 +20635,14 @@ function showWebLogNotice() {
   $('toolsMenu').open=false;
   if (!$('webLogDialog').open) $('webLogDialog').showModal();
 }
+let worldExitLinks=[];
 function addHostedMapPack() {
   if (!hostedMaps.size) return;
   catalog.set(includedPackName,new Map([...hostedMaps].map(([key, bounds])=>[key,[{hosted:bounds,layer:0}]])));
 }
 function addHostedExits(links) {
+  worldExitLinks=Array.isArray(links)?links.filter(({from,to})=>/^[a-z][a-z0-9]*$/.test(from)&&/^[a-z][a-z0-9]*$/.test(to)):[];
+
   const byZone=new Map();
   for (const {from,to,x,y,z,travel} of links) {
     if (!/^[a-z][a-z0-9]*$/.test(from) || !/^[a-z][a-z0-9]*$/.test(to) || ![x,y,z].every(Number.isFinite)) continue;
@@ -20470,12 +20666,13 @@ async function loadHostedMaps() {
     const records=isHostedWeb?await get('catalog.json').then(r=>r.ok?r.json():[]).catch(()=>[]):[];
     const links=exits || await get('exits.json').then(r=>r.ok?r.json():null).catch(()=>null);
     if (!Array.isArray(records)) throw Error('Invalid catalog');
-    for (const {zone,file,low,high,minX,minY,maxX,maxY} of records) {
+    for (const {zone,file,low,high,minX,minY,maxX,maxY,atlas} of records) {
       if (!/^[a-z][a-z0-9]*$/.test(zone) || !/^[a-z0-9][a-z0-9_-]*\.png$/.test(file) ||
           ![minX,minY,maxX,maxY,low,high].every(Number.isFinite) || minX>=maxX || minY>=maxY || low>high) continue;
       const stem=file.slice(0,-4), label=stem.replace(/[-_]+/g,' ').replace(/\b[a-z]/g,c=>c.toUpperCase());
       const id=`${zone}:${stem}`;
-      colorMaps.set(id,{id,zone,label,minX,minY,maxX,maxY,low,high,url:new URL(file,root).href});
+      colorMaps.set(id,{id,zone,label,minX,minY,maxX,maxY,low,high,url:new URL(file,root).href,
+        atlas:atlas===`${zone}.webp`?new URL(`atlas/${atlas}`,root).href:null});
       const bounds=hostedMaps.get(zone);
       hostedMaps.set(zone,bounds?{minX:Math.min(bounds.minX,minX),minY:Math.min(bounds.minY,minY),maxX:Math.max(bounds.maxX,maxX),maxY:Math.max(bounds.maxY,maxY),minZ:Math.min(bounds.minZ,low),maxZ:Math.max(bounds.maxZ,high)}:{minX,minY,maxX,maxY,minZ:low,maxZ:high});
     }
@@ -21000,5 +21197,17 @@ new ResizeObserver(()=>{
   canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);draw();
 }).observe(canvas);
 restoreStartupFolders();
+(async function openDeepLinkedZone() {
+  const key = new URLSearchParams(location.search).get('zone');
+  if (!key) return;
+  for (let i = 0; i < 120; i++) {
+    if (catalog && catalog.size) break;
+    await new Promise(r => setTimeout(r, 250));
+  }
+  const pack = mapPackFor(key);
+  if (pack === null || pack === undefined) return;
+  $('pack').value = pack;
+  await selectPack(key);
+})();
 </script>
 </html>

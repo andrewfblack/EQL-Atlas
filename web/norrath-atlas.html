@@ -180,12 +180,12 @@
   </div>
   <div id="status">Loading viewer…</div>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.1/openseadragon.min.js"></script>
+  <script src="vendor/openseadragon/openseadragon.min.js"></script>
   <script>
   (function () {
     var statusEl = document.getElementById('status');
     function setStatus(msg, err) { statusEl.textContent = msg; statusEl.style.color = err ? '#ff8a8a' : '#9fb3bd'; }
-    if (!window.OpenSeadragon) { setStatus('Error: OpenSeadragon library did not load (check internet/CDN access).', true); return; }
+    if (!window.OpenSeadragon) { setStatus('Error: OpenSeadragon library did not load.', true); return; }
 
     // The deep-zoom image is an upscaled version of the 1398x1125 source.
     // Label coordinates are stored in source-image space for compatibility.
@@ -196,7 +196,7 @@
 
     var viewer = OpenSeadragon({
       id: "viewer",
-      prefixUrl: "https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.1/images/",
+      prefixUrl: "vendor/openseadragon/images/",
       tileSources: "norrath-atlas-32k.dzi",
       showNavigator: true,
       navigatorPosition: "BOTTOM_RIGHT",

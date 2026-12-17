@@ -92,11 +92,19 @@ const stage = await mkdtemp(join(dist, '.desktop-'));
 try {
   const source = join(stage, 'src');
   await mkdir(join(source, 'desktop'), { recursive: true });
+  await mkdir(join(source,'web','vendor'), {recursive:true});
   await Promise.all([
     writeFile(join(source, 'EQLogTools.html'), await bundledHTML()),
     ...['desktop/icon.ico','web/favicon.ico','web/icons/apple-touch-icon.png','web/icons/icon-512.png'].map(file=>cp(join(root,file),join(source,file))),
     ...['main.cjs','preload.cjs','direct-connect.cjs','mobile.html','mobile.css','mobile.js','map-generation.cjs','install-game-maps.cjs','map-renderer.html','map-renderer.js'].map(file=>cp(join(root, 'desktop', file), join(source, 'desktop', file))),
     ...['qrcode-generator','yauzl','pend'].map(name=>cp(join(root,'node_modules',name),join(source,'node_modules',name),{recursive:true})),
+    // Atlas (deep-zoom) assets for offline/local desktop use.
+    cp(join(root,'web','norrath-atlas.html'), join(source,'web','norrath-atlas.html')).catch(()=>{}),
+    cp(join(root,'web','norrath-atlas-labels.json'), join(source,'web','norrath-atlas-labels.json')).catch(()=>{}),
+    cp(join(root,'web','norrath-atlas-32k.dzi'), join(source,'web','norrath-atlas-32k.dzi')).catch(()=>{}),
+    cp(join(root,'web','zone-exits.json'), join(source,'web','zone-exits.json')).catch(()=>{}),
+    cp(join(root,'web','norrath-atlas-32k_files'), join(source,'web','norrath-atlas-32k_files'), {recursive:true}).catch(()=>{}),
+    cp(join(root,'web','vendor','openseadragon'), join(source,'web','vendor','openseadragon'), {recursive:true}).catch(()=>{}),
     writeFile(join(source, 'package.json'), JSON.stringify({ name: metadata.name, productName: metadata.productName, version: metadata.version, description: metadata.description, main: metadata.main })),
   ]);
   for (const name of ['LICENSE','build/three.module.js','build/three.core.js','examples/jsm/loaders/GLTFLoader.js','examples/jsm/utils/BufferGeometryUtils.js','examples/jsm/utils/SkeletonUtils.js']) {
