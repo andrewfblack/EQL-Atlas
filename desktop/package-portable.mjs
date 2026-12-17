@@ -2,7 +2,7 @@ import { createWriteStream } from 'node:fs';
 import { chmod, cp, mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { once } from 'node:events';
 import { execFileSync, spawn } from 'node:child_process';
-import { join, relative } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { packager } from '@electron/packager';
 import archiver from 'archiver';
@@ -86,7 +86,7 @@ async function buildAppImage(app, label, stage, dist) {
   await rename(output, destination);
   console.log(`Built ${destination}`);
 }
-const dist = join(root, 'dist');
+const dist = resolve(process.env.EQL_DIST_DIR || join(root, 'dist'));
 await mkdir(dist, { recursive: true });
 const stage = await mkdtemp(join(dist, '.desktop-'));
 try {
@@ -99,12 +99,8 @@ try {
     ...['main.cjs','preload.cjs','direct-connect.cjs','mobile.html','mobile.css','mobile.js','map-generation.cjs','install-game-maps.cjs','map-renderer.html','map-renderer.js'].map(file=>cp(join(root, 'desktop', file), join(source, 'desktop', file))),
     ...['qrcode-generator','yauzl','pend'].map(name=>cp(join(root,'node_modules',name),join(source,'node_modules',name),{recursive:true})),
     // Atlas (deep-zoom) assets for offline/local desktop use.
-    cp(join(root,'web','norrath-atlas.html'), join(source,'web','norrath-atlas.html')).catch(()=>{}),
-    cp(join(root,'web','norrath-atlas-labels.json'), join(source,'web','norrath-atlas-labels.json')).catch(()=>{}),
-    cp(join(root,'web','norrath-atlas-32k.dzi'), join(source,'web','norrath-atlas-32k.dzi')).catch(()=>{}),
-    cp(join(root,'web','zone-exits.json'), join(source,'web','zone-exits.json')).catch(()=>{}),
-    cp(join(root,'web','norrath-atlas-32k_files'), join(source,'web','norrath-atlas-32k_files'), {recursive:true}).catch(()=>{}),
-    cp(join(root,'web','vendor','openseadragon'), join(source,'web','vendor','openseadragon'), {recursive:true}).catch(()=>{}),
+    ...['norrath-atlas.html','norrath-atlas-labels.json','norrath-atlas-32k.dzi','zone-exits.json','norrath-atlas-32k_files','vendor/openseadragon']
+      .map(file=>cp(join(root,'web',file),join(source,'web',file),{recursive:true})),
     writeFile(join(source, 'package.json'), JSON.stringify({ name: metadata.name, productName: metadata.productName, version: metadata.version, description: metadata.description, main: metadata.main })),
   ]);
   for (const name of ['LICENSE','build/three.module.js','build/three.core.js','examples/jsm/loaders/GLTFLoader.js','examples/jsm/utils/BufferGeometryUtils.js','examples/jsm/utils/SkeletonUtils.js']) {

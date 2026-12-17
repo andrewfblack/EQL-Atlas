@@ -119,7 +119,7 @@
 <body>
   <header>
     <div class="head-left">
-      <a href="./index.html">Home</a>
+      <a id="atlasHome" href="./index.html">Home</a>
       <h1>Norrath Atlas</h1>
       <div class="meta">32,768 &times; 26,369 px &middot; 512 px JPEG tiles &middot; Deep Zoom</div>
     </div>
@@ -395,10 +395,16 @@
       return rec.id;
     }
 
+    var desktopAtlas = location.protocol === 'eql-atlas:';
+    var homeLink = document.getElementById('atlasHome');
+    if (desktopAtlas) {
+      homeLink.textContent = 'Close atlas';
+      homeLink.href = '#';
+      homeLink.onclick = function (event) { event.preventDefault(); window.close(); };
+    } else if (location.pathname.includes('/maps/world/')) homeLink.href = '../../app.html';
+
     function appZoneUrl(zoneId) {
-      // When built into maps/world/, app is ../../app.html. In local web/ serve, use ../EQLogTools.html.
-      var base = new URLSearchParams(location.search).get('app');
-      if (base) return base + encodeURIComponent(zoneId);
+      if (desktopAtlas) return 'eql-atlas://local/zone/' + encodeURIComponent(zoneId);
       if (location.pathname.indexOf('/maps/world') !== -1) return '../../app.html?zone=' + encodeURIComponent(zoneId);
       return '../EQLogTools.html?zone=' + encodeURIComponent(zoneId);
     }

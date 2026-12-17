@@ -2,8 +2,11 @@ import { copyFile, mkdir, mkdtemp, readFile, readdir, stat, writeFile } from 'no
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {createHash} from 'node:crypto';
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
 import {readZoneExits} from './zone-exits.mjs';
 import {bundledHTML} from './line-pack.mjs';
+import {buildPaintedAtlas} from './painted-atlas.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
 const [destination=join(root,'dist/pages'),source=join(root,'pages-maps')]=process.argv.slice(2);
@@ -35,7 +38,7 @@ for (const json of pairs) {
       Math.abs((maxX-minX)*scale-width)>.01 || Math.abs((maxY-minY)*scale-height)>.01 ||
       header.length!==24 || header.toString('hex',0,8)!=='89504e470d0a1a0a' || header.toString('ascii',12,16)!=='IHDR' ||
       header.readUInt32BE(16)!==width || header.readUInt32BE(20)!==height) throw Error(`Invalid map pair: ${json}`);
-  records.push({entry:{zone:d.zone,file,minX,minY,maxX,maxY,low,high},png});
+  records.push({entry:{zone:d.zone,file,minX,minY,maxX,maxY,low,high},png,width,height});
 }
 if (process.env.REQUIRE_PAGES_MAPS==='1' && !records.length) throw Error('No approved color maps in pages-maps/. See web/README.md.');
 // Never copy game folders, installed profiles, raw logs, or entire dist directories.
@@ -58,10 +61,30 @@ ${releases}`);
 const {version}=JSON.parse(await readFile(join(root,'package.json'),'utf8'));
 // Pages can ship fixes between numbered desktop releases.
 const build=createHash('sha256').update(template).update(await readFile(join(root,'web/sw.js'))).digest('hex').slice(0,12);
-const app=template.replace('<meta name="theme-color"',`<meta name="app-version" content="${version}">\n<meta name="app-build" content="${build}">\n<meta name="theme-color"`);
+const app=template.replace('<meta name="theme-color"',`<meta name="app-version" content="${version}">\n<meta name="app-build" content="${build}">\n<meta name="theme-color"`)
+  .replace('<!-- outdoor-atlas-link -->',records.length?'<a href="./maps/world/" target="_blank" rel="noopener">Norrath Atlas</a>':'');
 if (app===template) throw Error('Missing Pages version metadata');
 await mkdir(join(target,'icons'));
+const overviews=new Map();
+const priority=file=>/-overview\.png$/.test(file)?2:/-entrance\.png$/.test(file)?1:0;
+for (const record of records) {
+  const {zone,file,low,high}=record.entry, previous=overviews.get(zone)?.entry;
+  if (!previous || priority(file)>priority(previous.file) ||
+      (priority(file)===priority(previous.file) && high-low>previous.high-previous.low)) overviews.set(zone,record);
+}
+const thumbDir=join(target,'maps','atlas');
+await mkdir(thumbDir);
+const queue=[...overviews.values()];
+const run=promisify(execFile);
+await Promise.all(Array.from({length:4},async()=>{
+  for (let record; (record=queue.pop());) {
+    const name=`${record.entry.zone}.webp`;
+    await run(process.env.IMAGEMAGICK || 'convert',['-limit','thread','1',record.png,'-thumbnail','192x112','-strip','-quality','82',join(thumbDir,name)]);
+    record.entry.atlas=name;
+  }
+}));
 const exits=await readZoneExits();
+await buildPaintedAtlas(target,overviews,exits);
 const available=new Set(records.map(({entry})=>entry.zone));
 if (available.size) for (const zone of ['oasis','warslikswood','fearplane']) available.add(zone);
 const links=[...exits.values()].flat().filter(({from,to})=>available.has(from) && available.has(to));

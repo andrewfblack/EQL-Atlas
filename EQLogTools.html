@@ -299,6 +299,7 @@
       </section>
       <section aria-labelledby="toolsMap"><h2 id="toolsMap">Map</h2>
         <button id="openRoutes" type="button" aria-haspopup="dialog">Zone routes</button>
+        <button id="menuWorldMap" type="button">World map</button>
         <button id="openCamp" type="button" aria-haspopup="dialog">Find a camp near my level</button>
         <button id="backMap" type="button" disabled>Back to previous map</button>
         <button id="fit" type="button" disabled>Fit map</button>
@@ -406,6 +407,7 @@
   <section id="viewport" aria-label="Map view">
     <canvas id="map" tabindex="0" aria-label="Zone map. Arrow keys pan, plus and minus zoom, Home fits map."></canvas>
     <div id="mapViewControls" role="group" aria-label="Map view controls" hidden>
+      <button id="mapWorldMap" type="button" aria-label="Open world map" title="World map"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg></button>
       <button id="campTimerHud" type="button" aria-haspopup="dialog" title="Open camp timers" hidden></button>
       <button id="quickZoomIn" type="button" aria-label="Zoom in" title="Zoom in">+</button>
       <button id="quickZoomOut" type="button" aria-label="Zoom out" title="Zoom out">−</button>
@@ -17697,10 +17699,12 @@ function renderWorldMap() {
   if (pendingTiles.length) void loadWorldTiles(pendingTiles,(worldTileLoad=new AbortController()).signal);
   $('worldMapStatus').textContent=visible.size?`${visible.size} zones · ${edges.length} connections`:'No zone connections available yet.';
 }
-$('openWorldMap').onclick=()=>{
-  const url = isHostedWeb ? './maps/world/' : './web/norrath-atlas.html';
-  window.open(url, '_blank', 'noopener');
-};
+function openAtlas() {
+  const url=window.eqDesktop?'eql-atlas://local/norrath-atlas.html':isHostedWeb?'./maps/world/norrath-atlas.html':null;
+  if (url) window.open(url,'_blank','noopener');
+  else {renderWorldMap();$('worldMapDialog').showModal();zoomWorldMap(null);}
+}
+$('openWorldMap').onclick=$('mapWorldMap').onclick=$('menuWorldMap').onclick=openAtlas;
 $('worldMapConnectedOnly').onchange=()=>{renderWorldMap();zoomWorldMap(1);};
 $('worldMapTiles').onchange=renderWorldMap;
 $('worldMapDialog').addEventListener('close',()=>{if (!$('worldMapDialog').open) clearWorldTiles();});
@@ -21196,18 +21200,17 @@ new ResizeObserver(()=>{
   keepPositionInView();
   canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);draw();
 }).observe(canvas);
-restoreStartupFolders();
-(async function openDeepLinkedZone() {
-  const key = new URLSearchParams(location.search).get('zone');
-  if (!key) return;
-  for (let i = 0; i < 120; i++) {
-    if (catalog && catalog.size) break;
-    await new Promise(r => setTimeout(r, 250));
-  }
-  const pack = mapPackFor(key);
-  if (pack === null || pack === undefined) return;
-  $('pack').value = pack;
-  await selectPack(key);
-})();
+const startupFolders=restoreStartupFolders();
+async function openAtlasZone(key) {
+  if (!/^[a-z][a-z0-9]*$/.test(key || '')) return;
+  await startupFolders;
+  const pack=mapPackFor(key);
+  if (pack===null) {alert(`No 2D map is loaded for ${zoneName(key)}.`);return;}
+  if ($('routeDialog').open) $('routeDialog').close();
+  if (map) await followExit({zone:key,pack});
+  else {$('pack').value=pack;await selectPack(key);}
+}
+window.addEventListener('eql-atlas-zone',event=>void openAtlasZone(event.detail));
+void openAtlasZone(new URLSearchParams(location.search).get('zone'));
 </script>
 </html>

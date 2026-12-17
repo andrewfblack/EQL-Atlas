@@ -5,7 +5,7 @@ const { pathToFileURL } = require('node:url');
 const { randomUUID } = require('node:crypto');
 const { createDirectConnect } = require('./direct-connect.cjs');
 const { installMapGeneration } = require('./map-generation.cjs');
-protocol.registerSchemesAsPrivileged([{scheme:'eql-map-render',privileges:{standard:true,secure:true,supportFetchAPI:true,corsEnabled:true}}]);
+protocol.registerSchemesAsPrivileged(['eql-map-render','eql-atlas'].map(scheme=>({scheme,privileges:{standard:true,secure:true,supportFetchAPI:true,corsEnabled:true}})));
 
 const appImage = process.platform === 'linux' && app.isPackaged && process.env.APPIMAGE && path.isAbsolute(process.env.APPIMAGE)
   ? process.env.APPIMAGE : null;
@@ -13,6 +13,17 @@ const portableRoot = appImage ? path.dirname(appImage) : app.isPackaged ? path.d
 // Keep the portable profile path stable across the rebrand.
 const data = path.join(portableRoot, 'EQLogTools-data');
 const appPage = path.join(app.getAppPath(), 'EQLogTools.html');
+const atlasUrl='eql-atlas://local/norrath-atlas.html';
+
+function installAtlasProtocol() {
+  protocol.handle('eql-atlas',request=>{
+    const url=new URL(request.url);
+    const asset=url.pathname.slice(1);
+    const allowed=/^(?:norrath-atlas\.html|norrath-atlas-labels\.json|norrath-atlas-32k\.dzi|zone-exits\.json|norrath-atlas-32k_files\/\d{1,2}\/\d+_\d+\.jpeg|vendor\/openseadragon\/(?:openseadragon\.min\.js|images\/[\w-]+\.png))$/;
+    if (request.method!=='GET' || url.host!=='local' || !allowed.test(asset)) return new Response(null,{status:404});
+    return net.fetch(pathToFileURL(path.join(app.getAppPath(),'web',asset)).href);
+  });
+}
 const latestRelease = 'https://github.com/andrewfblack/EQL-Map-Tools/releases/latest';
 
 function installDirectConnect(win) {
@@ -97,7 +108,26 @@ function createWindow() {
   win.removeMenu();
   win.webContents.on('will-frame-navigate', event => event.preventDefault());
   win.webContents.on('will-navigate', event => event.preventDefault());
+  let atlas;
   win.webContents.setWindowOpenHandler(({ url }) => {
+    if (url===atlasUrl) {
+      if (atlas && !atlas.isDestroyed()) atlas.focus();
+      else {
+        atlas=new BrowserWindow({parent:win,width:1120,height:840,autoHideMenuBar:true,
+          webPreferences:{contextIsolation:true,sandbox:true,nodeIntegration:false}});
+        atlas.removeMenu();
+        atlas.webContents.on('will-navigate',event=>event.preventDefault());
+        atlas.webContents.setWindowOpenHandler(({url:target})=>{
+          const match=/^eql-atlas:\/\/local\/zone\/([a-z][a-z0-9]*)$/.exec(target);
+          if (match && !win.isDestroyed()) {
+            void win.webContents.executeJavaScript(`window.dispatchEvent(new CustomEvent('eql-atlas-zone',{detail:${JSON.stringify(match[1])}}))`).catch(()=>{});
+            atlas.close();win.focus();
+          }
+          return {action:'deny'};
+        });
+        void atlas.loadURL(atlasUrl).catch(error=>dialog.showErrorBox('Norrath Atlas',error.message));
+      }
+    }
     if (wikiUrl(url) || url === latestRelease) void shell.openExternal(url).catch(() => {});
     return { action: 'deny' };
   });
@@ -133,6 +163,7 @@ else {
     win?.focus();
   });
   app.whenReady().then(() => {
+    installAtlasProtocol();
     ipcMain.handle('updates:latest', async event => {
       if (event.senderFrame !== event.sender.mainFrame || event.senderFrame.url !== pathToFileURL(appPage).href) throw Error('Invalid update request');
       const response = await fetch('https://api.github.com/repos/andrewfblack/EQL-Map-Tools/releases/latest', {

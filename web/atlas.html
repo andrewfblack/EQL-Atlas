@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Norrath Atlas</title>
+  <style>
+    :root{color-scheme:dark;background:#10141b;color:#ecf2ef;font:16px/1.55 system-ui,sans-serif}
+    body{max-width:100rem;margin:auto;padding:clamp(10px,2.5vw,32px)}
+    a{color:#a4dce9} h1{color:#f0dfaf;margin:0 0 .3rem;font:600 clamp(1.5rem,4vw,2.2rem) Georgia,serif}
+    .intro{color:#c4d2db;margin:0 0 .8rem}
+    .controls{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;margin-bottom:.6rem}
+    .controls button{font:inherit;min-width:2.5rem;padding:.3rem .65rem;border:1px solid #4b575b;border-radius:.35rem;background:#1c292d;color:inherit;cursor:pointer}
+    .controls input[type=range]{width:9rem}
+    .controls label{display:inline-flex;align-items:center;gap:.35rem}
+    .readout{color:#9fb3bd;font-size:.85rem}
+    .viewport{position:relative;overflow:hidden;height:min(78vh,52rem);border:1px solid #4b575b;border-radius:.6rem;background:#2b2418;
+      touch-action:none;user-select:none;cursor:grab;overscroll-behavior:contain}
+    .viewport:active{cursor:grabbing}
+    .stage{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+    .stage img{display:block;width:1398px;height:1125px;max-width:none;pointer-events:none;-webkit-user-drag:none}
+    .labels{position:absolute;left:0;top:0;width:1398px;height:1125px;pointer-events:none;overflow:visible}
+    .labels text{text-anchor:middle;font-family:Georgia,serif;font-weight:700;paint-order:stroke;
+      stroke-linejoin:round;fill:#fff6df;stroke:#2a2113}
+    .labels text.continent{fill:#ffe6a8;letter-spacing:.06em}
+    .labels text.dungeon{fill:#f0dbff;stroke:#33213f}
+  </style>
+</head>
+<body>
+  <a href="../../app.html">Back to EQL Map Tools</a>
+  <h1>Norrath Atlas</h1>
+  <p class="intro">Start with the continents, then zoom in to reveal zone names. Drag to pan, pinch or scroll to zoom.</p>
+  <div class="controls">
+    <button type="button" id="zoomOut" aria-label="Zoom out">&minus;</button>
+    <button type="button" id="zoomIn" aria-label="Zoom in">+</button>
+    <button type="button" id="zoomFit">Fit</button>
+    <label for="zoomLevel">Zoom</label>
+    <input id="zoomLevel" type="range" min="0" max="28" step="0.1" value="0">
+    <span class="readout" id="readout" role="status"></span>
+  </div>
+  <div class="viewport" id="viewport" tabindex="0" aria-label="Scrollable map of Norrath">
+    <div class="stage" id="stage">
+      <img src="norrath.png" width="1398" height="1125" alt="Painted map of Norrath">
+      <svg class="labels" id="labels" viewBox="0 0 1398 1125" aria-hidden="true"></svg>
+    </div>
+  </div>
+  <script>
+  /* atlas-data */
+  const A=window.ATLAS;
+  const viewport=document.getElementById('viewport'), stage=document.getElementById('stage'),
+    svg=document.getElementById('labels'), slider=document.getElementById('zoomLevel'),
+    readout=document.getElementById('readout');
+  const NS='http://www.w3.org/2000/svg';
+  const MAX=Number(slider.max), STEP=1.22;
+  const TIERS=[0,1.3,2.3];    // zoom at which continents / zones / dungeons appear
+  const SIZES=[26,17,15];     // constant screen pixels per tier
+  let level=0, fit=1, inv=1, panX=0, panY=0, frame=0;
+
+  const scale=()=>fit*STEP**level;
+  function fitScale(){
+    const r=viewport.getBoundingClientRect();
+    fit=Math.min(r.width/A.width,r.height/A.height)*0.96;
+  }
+  function centre(){
+    const r=viewport.getBoundingClientRect(), k=scale();
+    panX=(r.width-A.width*k)/2;
+    panY=(r.height-A.height*k)/2;
+  }
+  function clampPan(){
+    const r=viewport.getBoundingClientRect(), k=scale(), w=A.width*k, h=A.height*k;
+    panX=w<=r.width?(r.width-w)/2:Math.min(0,Math.max(r.width-w,panX));
+    panY=h<=r.height?(r.height-h)/2:Math.min(0,Math.max(r.height-h,panY));
+  }
+  // Progressive reveal: tier by zoom, culled to the viewport, dropped on collision
+  // so a crowded area never turns into the label soup we left behind.
+  function render(){
+    const r=viewport.getBoundingClientRect(), k=scale(), z=STEP**level;
+    const placed=[], counts=[0,0,0];
+    svg.replaceChildren();
+    const shown=A.labels.filter(l=>z>=TIERS[l.tier]).sort((a,b)=>a.tier-b.tier);
+    for(const l of shown){
+      const sx=panX+l.x*k, sy=panY+l.y*k;
+      const size=SIZES[l.tier], w=l.name.length*size*0.52+8, h=size*1.3;
+      const x=sx-w/2, y=sy-h/2;
+      if(x<6||y<6||x+w>r.width-6||y+h>r.height-6) continue;
+      if(placed.some(p=>x<p.x+p.w&&x+w>p.x&&y<p.y+p.h&&y+h>p.y)) continue;
+      placed.push({x,y,w,h});
+      const t=document.createElementNS(NS,'text');
+      t.setAttribute('x',l.x); t.setAttribute('y',l.y);
+      t.setAttribute('font-size',(size*inv).toFixed(3));
+      t.setAttribute('stroke-width',(3*inv).toFixed(3));
+      if(l.tier===0) t.setAttribute('class','continent');
+      else if(l.tier===2) t.setAttribute('class','dungeon');
+      t.textContent=l.name;
+      svg.appendChild(t);
+      counts[l.tier]++;
+    }
+    readout.textContent=`${counts[0]} continents · ${counts[1]} zones · ${counts[2]} dungeons`;
+  }
+  function apply(){
+    const k=scale();
+    inv=1/k;
+    stage.style.transform=`translate(${panX}px,${panY}px) scale(${k})`;
+    slider.value=level.toFixed(1);
+    if(frame) return;
+    frame=requestAnimationFrame(()=>{frame=0;render();});
+  }
+  function setLevel(next,anchor){
+    const r=viewport.getBoundingClientRect(), before=scale();
+    const ax=anchor?anchor.x:r.width/2, ay=anchor?anchor.y:r.height/2;
+    const fx=(ax-panX)/before, fy=(ay-panY)/before;
+    level=Math.max(0,Math.min(MAX,next));
+    const k=scale();
+    panX=ax-fx*k; panY=ay-fy*k;
+    clampPan(); apply();
+  }
+
+  const points=new Map();
+  let drag=null, pinch=null, moved=false;
+  viewport.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    points.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    moved=false;
+    if(points.size===1){const p=[...points.values()][0];drag={x:p.x,y:p.y,panX,panY};pinch=null;}
+    else if(points.size===2){
+      const [a,b]=[...points.values()];
+      drag=null; pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,level};
+    }
+  });
+  addEventListener('pointermove',e=>{
+    if(!points.has(e.pointerId))return;
+    points.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    const r=viewport.getBoundingClientRect();
+    if(points.size>=2&&pinch){
+      const [a,b]=[...points.values()], d=Math.hypot(a.x-b.x,a.y-b.y)||1;
+      moved=true;
+      setLevel(pinch.level+Math.log(d/pinch.d)/Math.log(STEP),{x:(a.x+b.x)/2-r.left,y:(a.y+b.y)/2-r.top});
+    }else if(drag){
+      const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+      if(Math.abs(dx)>4||Math.abs(dy)>4)moved=true;
+      if(moved){panX=drag.panX+dx;panY=drag.panY+dy;clampPan();apply();}
+    }
+  });
+  const end=e=>{
+    if(!points.delete(e.pointerId))return;
+    if(points.size===1){const p=[...points.values()][0];drag={x:p.x,y:p.y,panX,panY};pinch=null;}
+    else if(!points.size){drag=null;pinch=null;}
+  };
+  addEventListener('pointerup',end);
+  addEventListener('pointercancel',end);
+  viewport.addEventListener('dragstart',e=>e.preventDefault());
+  viewport.addEventListener('wheel',e=>{
+    e.preventDefault();
+    const r=viewport.getBoundingClientRect();
+    setLevel(level-e.deltaY*0.006,{x:e.clientX-r.left,y:e.clientY-r.top});
+  },{passive:false});
+
+  slider.addEventListener('input',()=>setLevel(Number(slider.value)));
+  document.getElementById('zoomIn').onclick=()=>setLevel(level+1);
+  document.getElementById('zoomOut').onclick=()=>setLevel(level-1);
+  document.getElementById('zoomFit').onclick=()=>{level=0;fitScale();centre();apply();};
+  addEventListener('resize',()=>{const z=STEP**level;fitScale();level=Math.log(z)/Math.log(STEP);clampPan();apply();});
+
+  fitScale(); centre(); apply();
+  </script>
+</body>
+</html>
