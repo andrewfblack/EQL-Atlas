@@ -1,0 +1,742 @@
+{
+  "imageWidth": 1398,
+  "imageHeight": 1125,
+  "labels": [
+    {
+      "id": "c-Antonica",
+      "name": "Antonica",
+      "x": 578,
+      "y": 88,
+      "tier": 0,
+      "type": "continent"
+    },
+    {
+      "id": "c-Odus",
+      "name": "Odus",
+      "x": 232,
+      "y": 352,
+      "tier": 0,
+      "type": "continent"
+    },
+    {
+      "id": "c-Faydwer",
+      "name": "Faydwer",
+      "x": 1085,
+      "y": 262,
+      "tier": 0,
+      "type": "continent"
+    },
+    {
+      "id": "c-Kunark",
+      "name": "Kunark",
+      "x": 985,
+      "y": 640,
+      "tier": 0,
+      "type": "continent"
+    },
+    {
+      "id": "city-Qeynos",
+      "name": "Qeynos",
+      "x": 420,
+      "y": 383,
+      "tier": 2,
+      "type": "city"
+    },
+    {
+      "id": "city-Freeport",
+      "name": "Freeport",
+      "x": 744,
+      "y": 354,
+      "tier": 2,
+      "type": "city"
+    },
+    {
+      "id": "city-Neriak",
+      "name": "Neriak",
+      "x": 744,
+      "y": 209,
+      "tier": 2,
+      "type": "city"
+    },
+    {
+      "id": "city-Felwithe",
+      "name": "Felwithe",
+      "x": 1218,
+      "y": 305,
+      "tier": 2,
+      "type": "city"
+    },
+    {
+      "id": "city-Kaladim",
+      "name": "Kaladim",
+      "x": 870,
+      "y": 361,
+      "tier": 2,
+      "type": "city"
+    },
+    {
+      "id": "city-Cabilis",
+      "name": "Cabilis",
+      "x": 1155,
+      "y": 757,
+      "tier": 2,
+      "type": "city"
+    },
+    {
+      "id": "city-Erudin",
+      "name": "Erudin",
+      "x": 316,
+      "y": 423,
+      "tier": 2,
+      "type": "city"
+    },
+    {
+      "id": "city-Guk",
+      "name": "Guk",
+      "x": 701,
+      "y": 552,
+      "tier": 2,
+      "type": "city"
+    },
+    {
+      "id": "halas",
+      "name": "Halas",
+      "x": 500,
+      "y": 89,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "everfrost",
+      "name": "Everfrost Peaks",
+      "x": 382,
+      "y": 165,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "lavastorm",
+      "name": "Lavastorm Mountains",
+      "x": 677,
+      "y": 177,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "nektulos",
+      "name": "Nektulos Forest",
+      "x": 633,
+      "y": 278,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "misty",
+      "name": "Misty Thicket",
+      "x": 478,
+      "y": 253,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "beholder",
+      "name": "Gorge of King Xorbb",
+      "x": 434,
+      "y": 265,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "blackburrow",
+      "name": "Blackburrow",
+      "x": 434,
+      "y": 303,
+      "tier": 4,
+      "type": "dungeon"
+    },
+    {
+      "id": "rivervale",
+      "name": "Rivervale",
+      "x": 471,
+      "y": 297,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "kithicor",
+      "name": "Kithicor Forest",
+      "x": 581,
+      "y": 309,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "qeytoqrg",
+      "name": "Qeynos Hills",
+      "x": 434,
+      "y": 341,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "qrg",
+      "name": "Surefall Glade",
+      "x": 375,
+      "y": 341,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "commons",
+      "name": "West Commonlands",
+      "x": 648,
+      "y": 360,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "qey2hh1",
+      "name": "West Karana",
+      "x": 456,
+      "y": 366,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "northkarana",
+      "name": "North Karana",
+      "x": 522,
+      "y": 379,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "eastkarana",
+      "name": "East Karana",
+      "x": 596,
+      "y": 404,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "southkarana",
+      "name": "South Karana",
+      "x": 552,
+      "y": 417,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "nro",
+      "name": "North Ro",
+      "x": 707,
+      "y": 448,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "arena",
+      "name": "The Arena",
+      "x": 589,
+      "y": 454,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "rathemtn",
+      "name": "Rathe Mountains",
+      "x": 537,
+      "y": 467,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "lakerathe",
+      "name": "Lake Rathetear",
+      "x": 515,
+      "y": 492,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "sro",
+      "name": "South Ro",
+      "x": 707,
+      "y": 492,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "oggok",
+      "name": "Oggok",
+      "x": 648,
+      "y": 499,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "feerrott",
+      "name": "The Feerrott",
+      "x": 485,
+      "y": 530,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "innothule",
+      "name": "Innothule Swamp",
+      "x": 648,
+      "y": 593,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "grobb",
+      "name": "Grobb",
+      "x": 744,
+      "y": 618,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "tox",
+      "name": "Toxxulia Forest",
+      "x": 240,
+      "y": 484,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "kerraridge",
+      "name": "Kerra Isle",
+      "x": 158,
+      "y": 539,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "stonebrunt",
+      "name": "Stonebrunt Mountains",
+      "x": 252,
+      "y": 522,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "paineel",
+      "name": "Paineel",
+      "x": 223,
+      "y": 572,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "hole",
+      "name": "The Hole",
+      "x": 199,
+      "y": 605,
+      "tier": 4,
+      "type": "dungeon"
+    },
+    {
+      "id": "gfaydark",
+      "name": "Greater Faydark",
+      "x": 1175,
+      "y": 271,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "butcher",
+      "name": "Butcherblock Mountains",
+      "x": 897,
+      "y": 313,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "lfaydark",
+      "name": "Lesser Faydark",
+      "x": 1022,
+      "y": 345,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "steamfont",
+      "name": "Steamfont Mountains",
+      "x": 1286,
+      "y": 398,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "cauldron",
+      "name": "Dagnor's Cauldron",
+      "x": 897,
+      "y": 435,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "akanon",
+      "name": "Ak'Anon",
+      "x": 1327,
+      "y": 435,
+      "tier": 4,
+      "type": "dungeon"
+    },
+    {
+      "id": "overthere",
+      "name": "The Overthere",
+      "x": 858,
+      "y": 700,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "warslikswood",
+      "name": "Warsliks Woods",
+      "x": 954,
+      "y": 694,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "fieldofbone",
+      "name": "Field of Bone",
+      "x": 1068,
+      "y": 719,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "lakeofillomen",
+      "name": "Lake of Ill Omen",
+      "x": 1234,
+      "y": 719,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "frontiermtns",
+      "name": "Frontier Mountains",
+      "x": 876,
+      "y": 757,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "burningwood",
+      "name": "Burning Woods",
+      "x": 745,
+      "y": 789,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "swampofnohope",
+      "name": "Swamp of No Hope",
+      "x": 1077,
+      "y": 846,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "dreadlands",
+      "name": "Dreadlands",
+      "x": 893,
+      "y": 890,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "emeraldjungle",
+      "name": "Emerald Jungle",
+      "x": 1190,
+      "y": 959,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "firiona",
+      "name": "Firiona Vie",
+      "x": 1016,
+      "y": 1010,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "erudsxing",
+      "name": "Erud's Crossing",
+      "x": 300,
+      "y": 730,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "oot",
+      "name": "Ocean of Tears",
+      "x": 835,
+      "y": 430,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "timorous",
+      "name": "Timorous Deep",
+      "x": 1005,
+      "y": 570,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "permafrost",
+      "name": "Permafrost Keep",
+      "x": 447,
+      "y": 124,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "qcat",
+      "name": "Qeynos Aqueduct System",
+      "x": 481,
+      "y": 307,
+      "tier": 4,
+      "type": "dungeon"
+    },
+    {
+      "id": "runnyeye",
+      "name": "Runnyeye Citadel",
+      "x": 483,
+      "y": 350,
+      "tier": 4,
+      "type": "dungeon"
+    },
+    {
+      "id": "highpass",
+      "name": "Highpass Hold",
+      "x": 519,
+      "y": 393,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "highkeep",
+      "name": "High Keep",
+      "x": 527,
+      "y": 383,
+      "tier": 4,
+      "type": "dungeon"
+    },
+    {
+      "id": "befallen",
+      "name": "Befallen",
+      "x": 642,
+      "y": 482,
+      "tier": 4,
+      "type": "dungeon"
+    },
+    {
+      "id": "najena",
+      "name": "Najena",
+      "x": 701,
+      "y": 320,
+      "tier": 4,
+      "type": "dungeon"
+    },
+    {
+      "id": "soltemple",
+      "name": "Temple of Solusek Ro",
+      "x": 749,
+      "y": 297,
+      "tier": 4,
+      "type": "dungeon"
+    },
+    {
+      "id": "soldunga",
+      "name": "Solusek's Eye",
+      "x": 741,
+      "y": 248,
+      "tier": 4,
+      "type": "dungeon"
+    },
+    {
+      "id": "soldungb",
+      "name": "Nagafen's Lair",
+      "x": 662,
+      "y": 241,
+      "tier": 4,
+      "type": "dungeon"
+    },
+    {
+      "id": "paw",
+      "name": "Lair of the Splitpaw",
+      "x": 696,
+      "y": 318,
+      "tier": 4,
+      "type": "dungeon"
+    },
+    {
+      "id": "cazicthule",
+      "name": "Temple of Cazic-Thule",
+      "x": 706,
+      "y": 497,
+      "tier": 4,
+      "type": "dungeon"
+    },
+    {
+      "id": "crushbone",
+      "name": "Clan Crushbone",
+      "x": 991,
+      "y": 328,
+      "tier": 4,
+      "type": "dungeon"
+    },
+    {
+      "id": "mistmoore",
+      "name": "Castle Mistmoore",
+      "x": 1121,
+      "y": 295,
+      "tier": 4,
+      "type": "dungeon"
+    },
+    {
+      "id": "unrest",
+      "name": "Estate of Unrest",
+      "x": 1033,
+      "y": 431,
+      "tier": 4,
+      "type": "dungeon"
+    },
+    {
+      "id": "kedge",
+      "name": "Kedge Keep",
+      "x": 913,
+      "y": 487,
+      "tier": 4,
+      "type": "dungeon"
+    },
+    {
+      "id": "charasis",
+      "name": "Howling Stones",
+      "x": 883,
+      "y": 740,
+      "tier": 4,
+      "type": "dungeon"
+    },
+    {
+      "id": "dalnir",
+      "name": "Crypt of Dalnir",
+      "x": 982,
+      "y": 731,
+      "tier": 4,
+      "type": "dungeon"
+    },
+    {
+      "id": "kurn",
+      "name": "Kurn's Tower",
+      "x": 1134,
+      "y": 731,
+      "tier": 4,
+      "type": "dungeon"
+    },
+    {
+      "id": "kaesora",
+      "name": "Kaesora",
+      "x": 1233,
+      "y": 753,
+      "tier": 4,
+      "type": "dungeon"
+    },
+    {
+      "id": "veeshan",
+      "name": "Veeshan's Peak",
+      "x": 758,
+      "y": 774,
+      "tier": 4,
+      "type": "dungeon"
+    },
+    {
+      "id": "chardok",
+      "name": "Chardok",
+      "x": 705,
+      "y": 825,
+      "tier": 4,
+      "type": "dungeon"
+    },
+    {
+      "id": "droga",
+      "name": "Temple of Droga",
+      "x": 890,
+      "y": 825,
+      "tier": 4,
+      "type": "dungeon"
+    },
+    {
+      "id": "nurga",
+      "name": "Mines of Nurga",
+      "x": 956,
+      "y": 825,
+      "tier": 4,
+      "type": "dungeon"
+    },
+    {
+      "id": "karnor",
+      "name": "Karnor's Castle",
+      "x": 969,
+      "y": 876,
+      "tier": 4,
+      "type": "dungeon"
+    },
+    {
+      "id": "veksar",
+      "name": "Veksar",
+      "x": 1015,
+      "y": 838,
+      "tier": 4,
+      "type": "dungeon"
+    },
+    {
+      "id": "citymist",
+      "name": "City of Mist",
+      "x": 1266,
+      "y": 799,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "trakanon",
+      "name": "Trakanon's Teeth",
+      "x": 1253,
+      "y": 919,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "sebilis",
+      "name": "Old Sebilis",
+      "x": 1233,
+      "y": 953,
+      "tier": 4,
+      "type": "dungeon"
+    },
+    {
+      "id": "skyfire",
+      "name": "Skyfire Mountains",
+      "x": 791,
+      "y": 799,
+      "tier": 3,
+      "type": "zone"
+    },
+    {
+      "id": "warrens",
+      "name": "The Warrens",
+      "x": 201,
+      "y": 473,
+      "tier": 4,
+      "type": "dungeon"
+    }
+  ]
+}

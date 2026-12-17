@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Norrath Atlas — Deep Zoom</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #10141b; color: #ecf2ef; font: 15px/1.5 system-ui, sans-serif; }
+    * { box-sizing: border-box; }
+    header { padding: 10px 14px; background: #141c22; border-bottom: 1px solid #36444a; display:flex; flex-wrap:wrap; align-items:end; gap:10px 18px; }
+    header a { color: #a4dce9; }
+    h1 { margin: 4px 0 0; font: 600 1.5rem Georgia, serif; color: #f0dfaf; }
+    .meta { color: #9fb3bd; font-size: .85rem; }
+    .head-left { flex: 1 1 260px; }
+    .toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:.9rem; }
+    .toolbar button, .toolbar .btn {
+      font: inherit; padding: .35rem .7rem; border: 1px solid #4b575b; border-radius: .35rem;
+      background: #1c292d; color: #ecf2ef; cursor: pointer;
+    }
+    .toolbar button:hover { background: #26363b; }
+    .toolbar button.active { background: #35545a; border-color: #7ab8c4; color: #fff; }
+    .toolbar label { display:inline-flex; align-items:center; gap:.35rem; cursor:pointer; }
+    #routeBar {
+      display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px;
+      padding: 8px 14px; background:#121a20; border-bottom:1px solid #36444a; font-size:.88rem;
+    }
+    #routeBar label { display:inline-flex; align-items:center; gap:6px; color:#c8d6de; }
+    #routeBar select {
+      padding:.3rem .4rem; background:#11181d; color:#ecf2ef; border:1px solid #4b575b; border-radius:4px; font:inherit; max-width: 18rem;
+    }
+    #routeBar button {
+      font: inherit; padding: .32rem .65rem; border: 1px solid #4b575b; border-radius: .35rem;
+      background: #1c292d; color: #ecf2ef; cursor: pointer;
+    }
+    #routeBar button:hover { background:#26363b; }
+    #routeBar .muted { color:#9fb3bd; font-size:.82rem; }
+    #wrap { position: relative; height: calc(100vh - 148px); min-height: 55vh; }
+    #viewer { position:absolute; inset:0; background: #1a1510; }
+    #status { padding: 6px 14px; font-size: .82rem; color: #9fb3bd; background: #141c22; border-top: 1px solid #36444a; min-height: 32px; }
+
+    /* Labels */
+    .zone-label {
+      position: absolute;
+      white-space: nowrap;
+      color: #fff6df;
+      font-family: Georgia, serif;
+      font-weight: 700;
+      text-shadow: 0 0 3px #000, 0 0 6px #000, 1px 1px 2px #000, -1px -1px 2px #000;
+      pointer-events: auto;
+      cursor: pointer;
+      user-select: none;
+      line-height: 1.1;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .zone-label .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #ffd36a;
+      border: 1px solid rgba(0,0,0,.85);
+      box-shadow: 0 0 2px rgba(0,0,0,.9);
+      flex: 0 0 auto;
+      display: inline-block;
+    }
+    /* 0 Continent, 1 Area, 2 City, 3 Zone, 4 Dungeon */
+    .zone-label.tier-0 { color: #ffe6a8; font-size: 30px; letter-spacing: .08em; text-transform: uppercase; }
+    .zone-label.tier-0 .dot { width: 11px; height: 11px; }
+    .zone-label.tier-1 { color: #f6e7b2; font-size: 24px; letter-spacing: .04em; }
+    .zone-label.tier-1 .dot { width: 10px; height: 10px; }
+    .zone-label.tier-2 { color: #ffe9c2; font-size: 20px; }
+    .zone-label.tier-2 .dot { width: 9px; height: 9px; }
+    .zone-label.tier-3 { color: #fff6df; font-size: 14px; }
+    .zone-label.tier-4 { color: #f0dbff; font-size: 12px; text-shadow: 0 0 3px #120818, 0 0 6px #120818, 1px 1px 2px #000; }
+    .zone-label.tier-4 .dot { background: #e6c8ff; }
+    .zone-label.hidden { display: none !important; }
+    .zone-label.route-dim { opacity: 0.2; }
+    .zone-label.route-hit { filter: drop-shadow(0 0 6px #7fe7ff); opacity: 1 !important; }
+    .zone-label.route-hit .dot { background: #7fe7ff; box-shadow: 0 0 6px #7fe7ff; }
+    .edit-mode .zone-label { cursor: grab; }
+    .edit-mode .zone-label:hover { outline: 1px dashed rgba(160,220,235,.7); background: rgba(0,0,0,.2); }
+    .edit-mode .zone-label.dragging { cursor: grabbing; outline: 1px solid #a4dce9; background: rgba(0,0,0,.35); }
+    .edit-mode .zone-label.selected { outline: 2px solid #ffd36a; background: rgba(40,30,10,.45); }
+
+    /* Editor panel */
+    #editorPanel {
+      display: none;
+      position: absolute;
+      top: 10px; left: 10px;
+      width: min(320px, calc(100vw - 20px));
+      max-height: calc(100% - 20px);
+      overflow: auto;
+      background: rgba(20,28,34,.96);
+      border: 1px solid #4b575b;
+      border-radius: 8px;
+      padding: 10px;
+      z-index: 20;
+      font-size: .88rem;
+    }
+    #editorPanel.open { display: block; }
+    #editorPanel h2 { margin: 0 0 8px; font-size: 1rem; color: #f0dfaf; }
+    #editorPanel .row { margin-bottom: 8px; }
+    #editorPanel label { display:block; color:#b8c8d0; margin-bottom:2px; font-size:.8rem; }
+    #editorPanel input, #editorPanel select {
+      width: 100%; padding: .35rem .45rem; background: #11181d; color: #ecf2ef;
+      border: 1px solid #4b575b; border-radius: 4px; font: inherit;
+    }
+    #editorPanel .btnrow { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+    #editorPanel button {
+      font: inherit; padding: .35rem .6rem; border: 1px solid #4b575b; border-radius: .35rem;
+      background: #1c292d; color: #ecf2ef; cursor: pointer; font-size:.82rem;
+    }
+    #editorPanel button:hover { background:#26363b; }
+    #editorPanel .muted { color:#8fa3ad; font-size:.78rem; margin-top:8px; line-height:1.4; }
+    #editorPanel .coords { color:#c8d8a0; font-variant-numeric: tabular-nums; }
+    #editorPanel hr { border:0; border-top:1px solid #36444a; margin:10px 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="head-left">
+      <a href="./index.html">Home</a>
+      <h1>Norrath Atlas</h1>
+      <div class="meta">32,768 &times; 26,369 px &middot; 512 px JPEG tiles &middot; Deep Zoom</div>
+    </div>
+    <div class="toolbar">
+      <label><input type="checkbox" id="toggleLabels" checked> Labels</label>
+      <label><input type="checkbox" id="toggleEdit"> Edit labels</label>
+      <button type="button" id="fitBtn">Fit</button>
+    </div>
+  </header>
+  <div id="routeBar">
+    <label>From <select id="routeFrom"><option value="">(select)</option></select></label>
+    <label>To <select id="routeTo"><option value="">(select)</option></select></label>
+    <button type="button" id="routeShow">Show route</button>
+    <button type="button" id="routeClear">Clear</button>
+    <span id="routeInfo" class="muted"></span>
+  </div>
+  <div id="wrap">
+    <div id="viewer"></div>
+    <div id="editorPanel" aria-label="Label editor">
+      <h2>Label editor</h2>
+      <div class="muted" id="selNone">Click a label on the map to select it. Drag to move.</div>
+      <div id="selForm" style="display:none">
+        <div class="row"><label for="lblName">Name</label><input id="lblName" type="text"></div>
+        <div class="row"><label for="lblId">ID</label><input id="lblId" type="text"></div>
+        <div class="row"><label for="lblTier">Level</label>
+          <select id="lblTier">
+            <option value="0">0 — Continent (biggest)</option>
+            <option value="1">1 — Area</option>
+            <option value="2">2 — City</option>
+            <option value="3">3 — Zone</option>
+            <option value="4">4 — Dungeon (smallest)</option>
+          </select>
+        </div>
+        <div class="row"><label for="lblDot">Dot side</label>
+          <select id="lblDot">
+            <option value="right">Right of label (dot at point)</option>
+            <option value="left">Left of label (dot at point)</option>
+          </select>
+        </div>
+        <div class="row coords" id="lblCoords"></div>
+        <div class="btnrow">
+          <button type="button" id="applyLbl">Apply</button>
+          <button type="button" id="deleteLbl">Delete</button>
+        </div>
+      </div>
+      <hr>
+      <div class="btnrow">
+        <button type="button" id="addLbl">Add label</button>
+        <button type="button" id="exportLbl">Export JSON</button>
+        <button type="button" id="copyLbl">Copy JSON</button>
+        <button type="button" id="importLbl">Import JSON</button>
+        <button type="button" id="resetLbl">Reset to file</button>
+      </div>
+      <input type="file" id="importFile" accept="application/json" style="display:none">
+      <div class="muted" id="draftStatus">Draft: none</div>
+      <div class="muted">Edits auto-save to your browser (local draft). Use Export JSON to download a file you can commit.</div>
+    </div>
+  </div>
+  <div id="status">Loading viewer…</div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.1/openseadragon.min.js"></script>
+  <script>
+  (function () {
+    var statusEl = document.getElementById('status');
+    function setStatus(msg, err) { statusEl.textContent = msg; statusEl.style.color = err ? '#ff8a8a' : '#9fb3bd'; }
+    if (!window.OpenSeadragon) { setStatus('Error: OpenSeadragon library did not load (check internet/CDN access).', true); return; }
+
+    // The deep-zoom image is an upscaled version of the 1398x1125 source.
+    // Label coordinates are stored in source-image space for compatibility.
+    var SRC_W = 1398, SRC_H = 1125;
+    var IMG_W = 32768, IMG_H = 26369;
+    var LABELS_URL = 'norrath-atlas-labels.json';
+    var DRAFT_KEY = 'norrath-atlas-labels-draft-v2';
+
+    var viewer = OpenSeadragon({
+      id: "viewer",
+      prefixUrl: "https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.1/images/",
+      tileSources: "norrath-atlas-32k.dzi",
+      showNavigator: true,
+      navigatorPosition: "BOTTOM_RIGHT",
+      showRotationControl: false
+    });
+
+    var labelData = null;       // { imageWidth, imageHeight, labels: [...] }
+    var overlays = new Map();    // id -> {el, record}
+    var selectedId = null;
+    var editMode = false;
+
+    function srcToImagePoint(x, y) {
+      return new OpenSeadragon.Point(x * (IMG_W / SRC_W), y * (IMG_H / SRC_H));
+    }
+    function imageToSrc(x, y) {
+      return { x: +(x * (SRC_W / IMG_W)).toFixed(2), y: +(y * (SRC_H / IMG_H)).toFixed(2) };
+    }
+
+    function setStatusCount() {
+      var n = (labelData && labelData.labels) ? labelData.labels.length : 0;
+      setStatus('Loaded. ' + n + ' labels. Drag to pan, scroll/pinch to zoom.');
+    }
+
+    function loadDraft() {
+      try {
+        var raw = localStorage.getItem(DRAFT_KEY);
+        if (raw) return JSON.parse(raw);
+        // migrate v1 (0=continent,1=zone/city,2=dungeon) -> v2
+        var old = localStorage.getItem('norrath-atlas-labels-draft-v1');
+        if (old) {
+          var data = JSON.parse(old);
+          if (data && Array.isArray(data.labels)) {
+            var cityIds = { 'city-Qeynos':1,'city-Freeport':1,'city-Neriak':1,'city-Felwithe':1,'city-Kaladim':1,'city-Cabilis':1,'city-Erudin':1,'city-Guk':1 };
+            data.labels.forEach(function (l) {
+              var t = Number(l.tier || 0);
+              if (t === 0) { l.tier = 0; l.type = 'continent'; }
+              else if (t === 2) { l.tier = 4; l.type = 'dungeon'; }
+              else if (t === 1 && (cityIds[l.id] || String(l.id).indexOf('city-') === 0)) { l.tier = 2; l.type = 'city'; }
+              else { l.tier = 3; l.type = 'zone'; }
+            });
+            return data;
+          }
+        }
+        return null;
+      } catch (e) { return null; }
+    }
+    function saveDraft() {
+      try {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(labelData));
+        document.getElementById('draftStatus').textContent = 'Draft: saved locally ' + new Date().toLocaleTimeString();
+      } catch (e) {
+        document.getElementById('draftStatus').textContent = 'Draft: could not save (' + e.message + ')';
+      }
+    }
+    function clearDraft() {
+      try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+      document.getElementById('draftStatus').textContent = 'Draft: none';
+    }
+
+    async function loadLabels() {
+      var draft = loadDraft();
+      if (draft && draft.labels && Array.isArray(draft.labels)) {
+        labelData = draft;
+        document.getElementById('draftStatus').textContent = 'Draft: restored from browser';
+        return;
+      }
+      var res = await fetch(LABELS_URL, { cache: 'no-store' });
+      if (!res.ok) throw new Error('Could not load ' + LABELS_URL + ' (' + res.status + ')');
+      labelData = await res.json();
+    }
+
+    function labelPlacement(rec) {
+      return (rec.dotSide === 'left') ? OpenSeadragon.Placement.LEFT : OpenSeadragon.Placement.RIGHT;
+    }
+
+    function makeLabelElement(rec) {
+      var el = document.createElement('div');
+      el.className = 'zone-label tier-' + (rec.tier || 0);
+      el.dataset.id = rec.id;
+      el.title = rec.id;
+      var name = document.createElement('span');
+      name.className = 'lbl-name';
+      name.textContent = rec.name || rec.id;
+      var dot = document.createElement('span');
+      dot.className = 'dot';
+      dot.setAttribute('aria-hidden', 'true');
+      if (rec.dotSide === 'left') { el.appendChild(dot); el.appendChild(name); }
+      else { el.appendChild(name); el.appendChild(dot); }
+      return el;
+    }
+
+    function placeLabel(rec) {
+      var existing = overlays.get(rec.id);
+      if (existing) { try { viewer.removeOverlay(existing.el); } catch (e) {} }
+      var el = makeLabelElement(rec);
+      var pt = viewer.viewport.imageToViewportCoordinates(srcToImagePoint(rec.x, rec.y));
+      viewer.addOverlay({ element: el, location: pt, placement: labelPlacement(rec) });
+      overlays.set(rec.id, { el: el, rec: rec });
+      attachLabelHandlers(rec.id);
+      applyLabelVisibility();
+    }
+
+    function rebuildOverlays() {
+      // remove all
+      overlays.forEach(function (o) { try { viewer.removeOverlay(o.el); } catch (e) {} });
+      overlays.clear();
+      (labelData.labels || []).forEach(placeLabel);
+      refreshSelection();
+    }
+
+    function labelVisibleForZoom(rec) {
+      // Show all levels in edit mode; otherwise reveal progressively.
+      if (editMode) return true;
+      var home = viewer.viewport.getHomeZoom();
+      var z = viewer.viewport.getZoom();
+      var r = home > 0 ? (z / home) : 1;
+      var tier = Number(rec.tier || 0);
+      if (tier <= 0) return true;      // Continent
+      if (tier === 1) return r >= 1.2; // Area
+      if (tier === 2) return r >= 1.5; // City
+      if (tier === 3) return r >= 3.0; // Zone (only when zoomed in)
+      return r >= 3.8;                 // Dungeon (only when zoomed in more)
+    }
+
+    function applyLabelVisibility() {
+      var show = document.getElementById('toggleLabels').checked;
+      overlays.forEach(function (o) {
+        var vis = show && labelVisibleForZoom(o.rec);
+        if (o.el.classList.contains('route-hit')) vis = show; // keep route visible
+        o.el.classList.toggle('hidden', !vis);
+        o.el.style.display = vis ? '' : 'none';
+      });
+    }
+
+    function setEditMode(on) {
+      editMode = !!on;
+      document.body.classList.toggle('edit-mode', editMode);
+      document.getElementById('editorPanel').classList.toggle('open', editMode);
+      document.getElementById('toggleEdit').checked = editMode;
+      if (!editMode) selectLabel(null);
+      applyLabelVisibility();
+      setStatus(editMode ? 'Edit mode: drag labels to move them. Click to select. (All labels shown while editing.)' : 'Loaded. ' + ((labelData && labelData.labels)||[]).length + ' labels.');
+    }
+
+    function selectLabel(id) {
+      selectedId = id;
+      overlays.forEach(function (o, k) { o.el.classList.toggle('selected', k === id); });
+      var rec = (labelData.labels || []).find(function (l) { return l.id === id; });
+      document.getElementById('selNone').style.display = rec ? 'none' : 'block';
+      document.getElementById('selForm').style.display = rec ? 'block' : 'none';
+      if (rec) {
+        document.getElementById('lblName').value = rec.name || '';
+        document.getElementById('lblId').value = rec.id || '';
+        document.getElementById('lblTier').value = String(rec.tier || 0);
+        document.getElementById('lblDot').value = rec.dotSide === 'left' ? 'left' : 'right';
+        document.getElementById('lblCoords').textContent = 'x: ' + rec.x + ', y: ' + rec.y + ' (source ' + SRC_W + '×' + SRC_H + ')';
+      }
+    }
+    function refreshSelection() { if (selectedId) selectLabel(selectedId); }
+
+    function updateRecord(id, patch) {
+      var rec = (labelData.labels || []).find(function (l) { return l.id === id; });
+      if (!rec) return;
+      Object.assign(rec, patch);
+      var o = overlays.get(id);
+      if (o) {
+        if (patch.name !== undefined) {
+          var nameEl = o.el.querySelector('.lbl-name');
+          if (nameEl) nameEl.textContent = rec.name; else o.el.textContent = rec.name;
+          o.el.title = rec.id;
+        }
+        if (patch.tier !== undefined) {
+          o.el.classList.remove('tier-0','tier-1','tier-2','tier-3','tier-4');
+          o.el.classList.add('tier-' + (rec.tier || 0));
+        }
+        if (patch.x !== undefined || patch.y !== undefined) {
+          var pt = viewer.viewport.imageToViewportCoordinates(srcToImagePoint(rec.x, rec.y));
+          viewer.updateOverlay(o.el, pt, labelPlacement(rec));
+        }
+      }
+      saveDraft();
+      applyLabelVisibility();
+      refreshSelection();
+    }
+
+    var CITY_ZONE = {
+      'city-Qeynos':'qeynos','city-Freeport':'freportw','city-Neriak':'neriaka','city-Felwithe':'felwithea',
+      'city-Kaladim':'kaladima','city-Cabilis':'cabeast','city-Erudin':'erudnext','city-Guk':'guktop'
+    };
+
+    function zoneForLabel(rec) {
+      if (!rec) return null;
+      if (rec.mapZone) return rec.mapZone;
+      if (String(rec.id).indexOf('c-') === 0) return null;
+      if (CITY_ZONE[rec.id]) return CITY_ZONE[rec.id];
+      return rec.id;
+    }
+
+    function appZoneUrl(zoneId) {
+      // When built into maps/world/, app is ../../app.html. In local web/ serve, use ../EQLogTools.html.
+      var base = new URLSearchParams(location.search).get('app');
+      if (base) return base + encodeURIComponent(zoneId);
+      if (location.pathname.indexOf('/maps/world') !== -1) return '../../app.html?zone=' + encodeURIComponent(zoneId);
+      return '../EQLogTools.html?zone=' + encodeURIComponent(zoneId);
+    }
+
+    function attachLabelHandlers(id) {
+      var o = overlays.get(id);
+      if (!o) return;
+      var el = o.el;
+      var tracker = new OpenSeadragon.MouseTracker({
+        element: el,
+        clickHandler: function (e) {
+          if (editMode) {
+            e.preventDefaultAction = true;
+            selectLabel(id);
+            return;
+          }
+          var rec = (labelData.labels || []).find(function (l) { return l.id === id; });
+          var zoneId = zoneForLabel(rec);
+          if (!zoneId) return;
+          e.preventDefaultAction = true;
+          window.open(appZoneUrl(zoneId), '_blank', 'noopener');
+        },
+        pressHandler: function (e) {
+          if (!editMode) return;
+          e.preventDefaultAction = true;
+          selectLabel(id);
+          el.classList.add('dragging');
+        },
+        dragHandler: function (e) {
+          if (!editMode) return;
+          e.preventDefaultAction = true;
+          var viewportDelta = viewer.viewport.deltaPointsFromPixels(e.delta);
+          var current = viewer.getOverlayById(el); // not used
+          // get current location from record
+          var rec = (labelData.labels || []).find(function (l) { return l.id === id; });
+          if (!rec) return;
+          var pt = viewer.viewport.imageToViewportCoordinates(srcToImagePoint(rec.x, rec.y));
+          var next = new OpenSeadragon.Point(pt.x + viewportDelta.x, pt.y + viewportDelta.y);
+          viewer.updateOverlay(el, next, labelPlacement(rec));
+          // convert back to source coords
+          var imgPt = viewer.viewport.viewportToImageCoordinates(next);
+          var src = imageToSrc(imgPt.x, imgPt.y);
+          rec.x = src.x; rec.y = src.y;
+          document.getElementById('lblCoords').textContent = 'x: ' + rec.x + ', y: ' + rec.y + ' (source ' + SRC_W + '×' + SRC_H + ')';
+        },
+        releaseHandler: function (e) {
+          if (!editMode) return;
+          e.preventDefaultAction = true;
+          el.classList.remove('dragging');
+          saveDraft();
+          refreshSelection();
+        }
+      });
+      el._tracker = tracker;
+    }
+    // ---- Route guidance ----
+    var zoneExits = null; // {zone: [to,...]}
+    var zoneNames = {};   // id -> display name (from labels)
+    var routeOverlay = null;
+
+    function buildZoneNames() {
+      zoneNames = {};
+      (labelData.labels || []).forEach(function (l) { zoneNames[l.id] = l.name || l.id; });
+    }
+
+    async function loadExits() {
+      var res = await fetch('zone-exits.json', { cache: 'no-store' });
+      if (!res.ok) throw new Error('Could not load zone-exits.json (' + res.status + ')');
+      var data = await res.json();
+      var g = {};
+      Object.keys(data).forEach(function (from) {
+        var dests = data[from] || {};
+        if (!g[from]) g[from] = [];
+        Object.keys(dests).forEach(function (to) {
+          if (to === from) return;
+          if (g[from].indexOf(to) === -1) g[from].push(to);
+        });
+        // ensure destination-only zones appear in graph keys for route targets
+        Object.keys(dests).forEach(function (to) { if (!g[to]) g[to] = []; });
+      });
+      zoneExits = g;
+    }
+
+    function prettyZone(id) {
+      return zoneNames[id] || id;
+    }
+
+    function populateRouteSelects() {
+      var zones = Object.keys(zoneExits || {}).sort(function (a,b) { return prettyZone(a).localeCompare(prettyZone(b)); });
+      var fromSel = document.getElementById('routeFrom');
+      var toSel = document.getElementById('routeTo');
+      var prevFrom = fromSel.value, prevTo = toSel.value;
+      function fill(sel, prev) {
+        sel.innerHTML = '<option value="">(select)</option>';
+        zones.forEach(function (z) {
+          var opt = document.createElement('option');
+          opt.value = z;
+          opt.textContent = prettyZone(z) + ' (' + z + ')';
+          sel.appendChild(opt);
+        });
+        if (prev && zoneExits[prev]) sel.value = prev;
+      }
+      fill(fromSel, prevFrom);
+      fill(toSel, prevTo);
+      // prefill common default if empty
+      if (!fromSel.value && zoneExits['freportw']) fromSel.value = 'freportw';
+      if (!toSel.value && zoneExits['qeynos']) toSel.value = 'qeynos';
+    }
+
+    function bfsRoute(start, goal) {
+      if (!zoneExits || !zoneExits[start] || !zoneExits[goal]) return null;
+      if (start === goal) return [start];
+      var q = [start];
+      var prev = {};
+      prev[start] = null;
+      for (var i = 0; i < q.length; i++) {
+        var cur = q[i];
+        var nexts = zoneExits[cur] || [];
+        for (var j = 0; j < nexts.length; j++) {
+          var n = nexts[j];
+          if (Object.prototype.hasOwnProperty.call(prev, n)) continue;
+          prev[n] = cur;
+          if (n === goal) {
+            var path = [n];
+            while (cur !== null) { path.push(cur); cur = prev[cur]; }
+            path.reverse();
+            return path;
+          }
+          q.push(n);
+        }
+      }
+      return null;
+    }
+
+    function clearRoute() {
+      overlays.forEach(function (o) { o.el.classList.remove('route-dim','route-hit'); });
+      if (routeOverlay) { try { viewer.removeOverlay(routeOverlay); } catch (e) {} routeOverlay = null; }
+      document.getElementById('routeInfo').textContent = '';
+      applyLabelVisibility();
+    }
+
+    function drawRouteLine(path) {
+      // draw SVG line segments between labels that exist
+      if (routeOverlay) { try { viewer.removeOverlay(routeOverlay); } catch (e) {} routeOverlay = null; }
+      var pts = [];
+      path.forEach(function (id) {
+        var o = overlays.get(id);
+        if (o) pts.push({ id: id, x: o.rec.x, y: o.rec.y });
+      });
+      if (pts.length < 2) return;
+      var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      pts.forEach(function (p) { if (p.x < minX) minX = p.x; if (p.y < minY) minY = p.y; if (p.x > maxX) maxX = p.x; if (p.y > maxY) maxY = p.y; });
+      var pad = 20;
+      minX -= pad; minY -= pad; maxX += pad; maxY += pad;
+      var w = Math.max(1, maxX - minX);
+      var h = Math.max(1, maxY - minY);
+      var svgNS = 'http://www.w3.org/2000/svg';
+      var svg = document.createElementNS(svgNS, 'svg');
+      svg.setAttribute('viewBox', minX + ' ' + minY + ' ' + w + ' ' + h);
+      svg.setAttribute('preserveAspectRatio', 'none');
+      svg.style.width = '100%';
+      svg.style.height = '100%';
+      svg.style.overflow = 'visible';
+      var poly = document.createElementNS(svgNS, 'polyline');
+      poly.setAttribute('points', pts.map(function (p) { return p.x + ',' + p.y; }).join(' '));
+      poly.setAttribute('fill', 'none');
+      poly.setAttribute('stroke', '#7fe7ff');
+      poly.setAttribute('stroke-width', '3');
+      poly.setAttribute('stroke-linecap', 'round');
+      poly.setAttribute('stroke-linejoin', 'round');
+      poly.setAttribute('opacity', '0.9');
+      svg.appendChild(poly);
+      // dots at points
+      pts.forEach(function (p, idx) {
+        var c = document.createElementNS(svgNS, 'circle');
+        c.setAttribute('cx', p.x); c.setAttribute('cy', p.y);
+        c.setAttribute('r', idx === 0 || idx === pts.length - 1 ? 5 : 3.5);
+        c.setAttribute('fill', idx === 0 ? '#7dff9a' : (idx === pts.length - 1 ? '#ff9a7d' : '#7fe7ff'));
+        c.setAttribute('stroke', '#000'); c.setAttribute('stroke-width', '1');
+        svg.appendChild(c);
+      });
+      // place as image-rect overlay
+      var rect = viewer.viewport.imageToViewportRectangle(
+        new OpenSeadragon.Rect(minX * (IMG_W / SRC_W), minY * (IMG_H / SRC_H), w * (IMG_W / SRC_W), h * (IMG_H / SRC_H))
+      );
+      viewer.addOverlay({ element: svg, location: rect });
+      routeOverlay = svg;
+    }
+
+    function showRoute() {
+      var from = document.getElementById('routeFrom').value;
+      var to = document.getElementById('routeTo').value;
+      clearRoute();
+      if (!from || !to) { document.getElementById('routeInfo').textContent = 'Pick a start and destination.'; return; }
+      var path = bfsRoute(from, to);
+      if (!path) { document.getElementById('routeInfo').textContent = 'No route found between ' + prettyZone(from) + ' and ' + prettyZone(to) + '.'; return; }
+      var routeSet = {};
+      path.forEach(function (id) { routeSet[id] = true; });
+      overlays.forEach(function (o, id) {
+        if (routeSet[id]) { o.el.classList.add('route-hit'); o.el.classList.remove('hidden'); o.el.style.display = ''; }
+        else { o.el.classList.add('route-dim'); }
+      });
+      drawRouteLine(path);
+      var names = path.map(function (id, i) { return (i+1) + '. ' + prettyZone(id); });
+      document.getElementById('routeInfo').textContent = 'Route (' + path.length + ' zones): ' + names.join(' → ');
+    }
+
+    // UI wiring
+    document.getElementById('routeShow').addEventListener('click', showRoute);
+    document.getElementById('routeClear').addEventListener('click', clearRoute);
+    document.getElementById('toggleLabels').addEventListener('change', applyLabelVisibility);
+    document.getElementById('toggleEdit').addEventListener('change', function (e) { setEditMode(e.target.checked); });
+    document.getElementById('fitBtn').addEventListener('click', function () { viewer.viewport.goHome(); });
+
+    document.getElementById('applyLbl').addEventListener('click', function () {
+      if (!selectedId) return;
+      var rec = (labelData.labels || []).find(function (l) { return l.id === selectedId; });
+      if (!rec) return;
+      var newName = document.getElementById('lblName').value.trim();
+      var newId = document.getElementById('lblId').value.trim();
+      var newTier = parseInt(document.getElementById('lblTier').value, 10) || 0;
+      var newDot = document.getElementById('lblDot').value === 'left' ? 'left' : 'right';
+      if (!newId) { alert('ID is required.'); return; }
+      if (newId !== rec.id && (labelData.labels || []).some(function (l) { return l.id === newId; })) {
+        alert('ID already exists: ' + newId); return;
+      }
+      var oldId = rec.id;
+      var dotChanged = (rec.dotSide || 'right') !== newDot;
+      rec.name = newName || newId;
+      rec.tier = newTier;
+      rec.type = TIER_TYPES[newTier] || 'zone';
+      rec.dotSide = newDot;
+      rec.id = newId;
+      if (dotChanged || oldId !== newId) {
+        // rebuild element for dot side / id change
+        var wasSelected = selectedId;
+        var old = overlays.get(oldId);
+        if (old) { try { viewer.removeOverlay(old.el); } catch (e) {} overlays.delete(oldId); }
+        placeLabel(rec);
+        selectedId = rec.id;
+      } else {
+        var o2 = overlays.get(oldId);
+        if (o2) {
+          var n2 = o2.el.querySelector('.lbl-name'); if (n2) n2.textContent = rec.name;
+          o2.el.classList.remove('tier-0','tier-1','tier-2','tier-3','tier-4');
+          o2.el.classList.add('tier-' + newTier);
+        }
+      }
+      saveDraft();
+      applyLabelVisibility();
+      selectLabel(rec.id);
+    });
+
+    document.getElementById('deleteLbl').addEventListener('click', function () {
+      if (!selectedId) return;
+      if (!confirm('Delete label "' + selectedId + '"?')) return;
+      labelData.labels = (labelData.labels || []).filter(function (l) { return l.id !== selectedId; });
+      var o = overlays.get(selectedId);
+      if (o) { try { viewer.removeOverlay(o.el); } catch (e) {} overlays.delete(selectedId); }
+      selectLabel(null);
+      saveDraft();
+      setStatusCount();
+    });
+
+    var TIER_TYPES = { 0: 'continent', 1: 'area', 2: 'city', 3: 'zone', 4: 'dungeon' };
+
+    document.getElementById('addLbl').addEventListener('click', function () {
+      var name = prompt('New label name:', 'New Zone');
+      if (!name) return;
+      var id = name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || ('zone_' + Date.now());
+      var base = id, n = 2;
+      while ((labelData.labels || []).some(function (l) { return l.id === id; })) { id = base + '_' + n++; }
+      // place at center of current view
+      var center = viewer.viewport.getCenter();
+      var imgPt = viewer.viewport.viewportToImageCoordinates(center);
+      var src = imageToSrc(imgPt.x, imgPt.y);
+      var rec = { id: id, name: name, x: src.x, y: src.y, tier: 3, type: 'zone' };
+      labelData.labels.push(rec);
+      placeLabel(rec);
+      selectLabel(id);
+      saveDraft();
+      setStatusCount();
+    });
+
+    function downloadJson() {
+      var blob = new Blob([JSON.stringify(labelData, null, 2) + '\n'], { type: 'application/json' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'norrath-atlas-labels.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    }
+    document.getElementById('exportLbl').addEventListener('click', downloadJson);
+
+    document.getElementById('copyLbl').addEventListener('click', async function () {
+      var text = JSON.stringify(labelData, null, 2) + '\n';
+      try { await navigator.clipboard.writeText(text); setStatus('JSON copied to clipboard.'); }
+      catch (e) { downloadJson(); }
+    });
+
+    document.getElementById('importLbl').addEventListener('click', function () { document.getElementById('importFile').click(); });
+    document.getElementById('importFile').addEventListener('change', async function (e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        var text = await file.text();
+        var data = JSON.parse(text);
+        if (!data || !Array.isArray(data.labels)) throw new Error('Invalid labels JSON (missing labels array).');
+        labelData = data;
+        rebuildOverlays();
+        saveDraft();
+        setStatus('Imported ' + data.labels.length + ' labels from ' + file.name);
+      } catch (err) { alert('Import failed: ' + err.message); }
+      e.target.value = '';
+    });
+
+    document.getElementById('resetLbl').addEventListener('click', async function () {
+      if (!confirm('Discard local draft and reload labels from norrath-atlas-labels.json?')) return;
+      clearDraft();
+      try {
+        var res = await fetch(LABELS_URL, { cache: 'no-store' });
+        if (!res.ok) throw new Error('Could not load ' + LABELS_URL);
+        labelData = await res.json();
+        rebuildOverlays();
+        setStatus('Reset to ' + LABELS_URL + ' (' + (labelData.labels||[]).length + ' labels).');
+      } catch (err) { alert('Reset failed: ' + err.message); }
+    });
+
+    // Boot
+    viewer.addHandler('zoom', function () { applyLabelVisibility(); });
+    viewer.addHandler('open', async function () {
+      try {
+        await loadLabels();
+        buildZoneNames();
+        rebuildOverlays();
+        setEditMode(false);
+        setStatusCount();
+      } catch (err) {
+        console.error(err);
+        setStatus('Map loaded, but labels failed: ' + err.message, true);
+      }
+      try {
+        await loadExits();
+        populateRouteSelects();
+      } catch (err) {
+        console.error(err);
+        document.getElementById('routeInfo').textContent = 'Route data unavailable: ' + err.message;
+      }
+    });
+    viewer.addHandler('open-failed', function (e) {
+      setStatus('Open failed: ' + (e.message || (e.source && e.source.error) || 'unknown error'), true);
+    });
+    viewer.addHandler('tile-load-failed', function (e) {
+      setStatus('Tile failed to load: ' + (e.message || (e.tile && e.tile.url) || 'see console'), true);
+      console.error('tile-load-failed', e);
+    });
+  })();
+  </script>
+</body>
+</html>
