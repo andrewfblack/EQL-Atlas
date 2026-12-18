@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.andrewfblack.EQLMapTools</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <name>EQL Map Tools</name>
+  <summary>Maps and character tools for EverQuest Legends</summary>
+  <developer id="io.github.andrewfblack"><name>Andrew Black</name></developer>
+  <description>
+    <p>Explore zone maps and the offline Norrath atlas, plan routes, and look up quests and rewards.</p>
+    <p>Connect your local game installation to track character activity and review inventory and spell exports.</p>
+  </description>
+  <launchable type="desktop-id">io.github.andrewfblack.EQLMapTools.desktop</launchable>
+  <url type="homepage">https://andrewfblack.github.io/EQL-Map-Tools/</url>
+  <url type="bugtracker">https://github.com/andrewfblack/EQL-Map-Tools/issues</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.5.2" date="2026-12-18">
+      <description>
+        <p>Route guidance marks boat and translocator travel as stops, plus packaging updates.</p>
+      </description>
+    </release>
+  </releases>
+</component>

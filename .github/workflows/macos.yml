@@ -1,0 +1,47 @@
+name: Build EQL Map Tools for macOS
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    name: macOS (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+            macho: arm64
+          - runner: macos-15-intel
+            arch: x64
+            macho: x86_64
+    runs-on: ${{ matrix.runner }}
+    env:
+      ARCH: ${{ matrix.arch }}
+      MACHO: ${{ matrix.macho }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - run: node --test desktop/*.test.cjs
+      - run: npm run package:mac -- "$ARCH"
+      - name: Verify the exported app
+        run: |
+          set -euo pipefail
+          version=$(node -p 'require("./package.json").version')
+          ditto -x -k "dist/EQLMapTools-macos-$ARCH-$version.zip" "$RUNNER_TEMP/unpacked"
+          app="$RUNNER_TEMP/unpacked/EQL Map Tools.app"
+          codesign --verify --deep --strict "$app"
+          test "$(lipo -archs "$app/Contents/MacOS/EQLMapTools")" = "$MACHO"
+          ./node_modules/.bin/asar list "$app/Contents/Resources/app.asar" > "$RUNNER_TEMP/macos-asar-files.txt"
+          grep -Fx '/web/norrath-atlas-32k.dzi' "$RUNNER_TEMP/macos-asar-files.txt"
+          grep -Fx '/web/norrath-atlas-32k_files/15/0_0.jpeg' "$RUNNER_TEMP/macos-asar-files.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EQLMapTools-macos-${{ matrix.arch }}
+          path: dist/EQLMapTools-macos-*.zip
+          if-no-files-found: error
+          compression-level: 0

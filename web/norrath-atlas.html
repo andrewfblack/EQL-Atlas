@@ -37,6 +37,9 @@
     #wrap { position: relative; height: calc(100vh - 148px); min-height: 55vh; }
     #viewer { position:absolute; inset:0; background: #1a1510; }
     #status { padding: 6px 14px; font-size: .82rem; color: #9fb3bd; background: #141c22; border-top: 1px solid #36444a; min-height: 32px; }
+    body.embedded { display:flex; flex-direction:column; }
+    .embedded .meta { display:none; }
+    .embedded #wrap { flex:1 0 180px; height:auto; min-height:0; }
 
     /* Labels */
     .zone-label {
@@ -396,15 +399,20 @@
     }
 
     var desktopAtlas = location.protocol === 'eql-atlas:';
+    var embedded = window.parent !== window && new URLSearchParams(location.search).get('embedded') === '1';
+    function notifyApp(data) {
+      // Electron's main window uses file:, which requires a wildcard target.
+      window.parent.postMessage(data, desktopAtlas ? '*' : location.origin);
+    }
     var homeLink = document.getElementById('atlasHome');
-    if (desktopAtlas) {
-      homeLink.textContent = 'Close atlas';
+    if (embedded) {
+      document.body.classList.add('embedded');
+      homeLink.textContent = 'Back to zone map';
       homeLink.href = '#';
-      homeLink.onclick = function (event) { event.preventDefault(); window.close(); };
+      homeLink.onclick = function (event) { event.preventDefault(); notifyApp({type:'eql-atlas-close'}); };
     } else if (location.pathname.includes('/maps/world/')) homeLink.href = '../../app.html';
 
     function appZoneUrl(zoneId) {
-      if (desktopAtlas) return 'eql-atlas://local/zone/' + encodeURIComponent(zoneId);
       if (location.pathname.indexOf('/maps/world') !== -1) return '../../app.html?zone=' + encodeURIComponent(zoneId);
       return '../EQLogTools.html?zone=' + encodeURIComponent(zoneId);
     }
@@ -425,7 +433,8 @@
           var zoneId = zoneForLabel(rec);
           if (!zoneId) return;
           e.preventDefaultAction = true;
-          window.open(appZoneUrl(zoneId), '_blank', 'noopener');
+          if (embedded) notifyApp({type:'eql-atlas-zone',zone:zoneId});
+          else window.open(appZoneUrl(zoneId), '_blank', 'noopener');
         },
         pressHandler: function (e) {
           if (!editMode) return;

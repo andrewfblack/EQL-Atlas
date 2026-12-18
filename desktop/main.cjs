@@ -1,4 +1,4 @@
-const { app, BrowserWindow, clipboard, dialog, ipcMain, net, protocol, session, shell } = require('electron');
+const { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, net, protocol, session, shell } = require('electron');
 const { cpSync, existsSync, mkdirSync } = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
@@ -9,11 +9,15 @@ protocol.registerSchemesAsPrivileged(['eql-map-render','eql-atlas'].map(scheme=>
 
 const appImage = process.platform === 'linux' && app.isPackaged && process.env.APPIMAGE && path.isAbsolute(process.env.APPIMAGE)
   ? process.env.APPIMAGE : null;
+const flatpak = process.platform === 'linux' && app.isPackaged && existsSync('/.flatpak-info');
+const mac = process.platform === 'darwin';
+const macBundle = mac && app.isPackaged;
 const portableRoot = appImage ? path.dirname(appImage) : app.isPackaged ? path.dirname(app.getPath('exe')) : app.getAppPath();
 // Keep the portable profile path stable across the rebrand.
-const data = path.join(portableRoot, 'EQLogTools-data');
+const profileRoot = macBundle ? path.join(app.getPath('appData'), 'EQL Map Tools') : flatpak ? app.getPath('appData') : portableRoot;
+const data = path.join(profileRoot, 'EQLogTools-data');
 const appPage = path.join(app.getAppPath(), 'EQLogTools.html');
-const atlasUrl='eql-atlas://local/norrath-atlas.html';
+const atlasUrl='eql-atlas://local/norrath-atlas.html?embedded=1';
 
 function installAtlasProtocol() {
   protocol.handle('eql-atlas',request=>{
@@ -105,29 +109,12 @@ function createWindow() {
       backgroundThrottling: false,
     },
   });
-  win.removeMenu();
-  win.webContents.on('will-frame-navigate', event => event.preventDefault());
+  if (!mac) win.removeMenu();
+  win.webContents.on('will-frame-navigate', event => {
+    if (event.isMainFrame || event.url!==atlasUrl) event.preventDefault();
+  });
   win.webContents.on('will-navigate', event => event.preventDefault());
-  let atlas;
   win.webContents.setWindowOpenHandler(({ url }) => {
-    if (url===atlasUrl) {
-      if (atlas && !atlas.isDestroyed()) atlas.focus();
-      else {
-        atlas=new BrowserWindow({parent:win,width:1120,height:840,autoHideMenuBar:true,
-          webPreferences:{contextIsolation:true,sandbox:true,nodeIntegration:false}});
-        atlas.removeMenu();
-        atlas.webContents.on('will-navigate',event=>event.preventDefault());
-        atlas.webContents.setWindowOpenHandler(({url:target})=>{
-          const match=/^eql-atlas:\/\/local\/zone\/([a-z][a-z0-9]*)$/.exec(target);
-          if (match && !win.isDestroyed()) {
-            void win.webContents.executeJavaScript(`window.dispatchEvent(new CustomEvent('eql-atlas-zone',{detail:${JSON.stringify(match[1])}}))`).catch(()=>{});
-            atlas.close();win.focus();
-          }
-          return {action:'deny'};
-        });
-        void atlas.loadURL(atlasUrl).catch(error=>dialog.showErrorBox('Norrath Atlas',error.message));
-      }
-    }
     if (wikiUrl(url) || url === latestRelease) void shell.openExternal(url).catch(() => {});
     return { action: 'deny' };
   });
@@ -145,13 +132,14 @@ try {
   app.setPath('userData', data);
   app.setPath('sessionData', data);
 } catch {
-  dialog.showErrorBox(app.getName(), `The portable data folder could not be opened:\n${data}\n\nRun the app from a writable folder.`);
+  dialog.showErrorBox(app.getName(), `The data folder could not be opened:\n${data}\n\n${macBundle || flatpak ? 'Check that your app profile is writable.' : 'Run the app from a writable folder.'}`);
   app.exit(1);
 }
 
-if (appImage) {
+if (appImage || flatpak || macBundle) {
   const themes = path.join(data, 'themes');
-  try {if (!existsSync(themes)) cpSync(path.join(path.dirname(app.getPath('exe')), 'themes'), themes, { recursive: true, force: false });}
+  const resources = macBundle ? process.resourcesPath : path.dirname(app.getPath('exe'));
+  try {if (!existsSync(themes)) cpSync(path.join(resources, 'themes'), themes, { recursive: true, force: false });}
   catch (error) {console.warn('Could not copy the example themes:', error.message);}
 }
 
@@ -163,6 +151,7 @@ else {
     win?.focus();
   });
   app.whenReady().then(() => {
+    if (mac) Menu.setApplicationMenu(Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }]));
     installAtlasProtocol();
     ipcMain.handle('updates:latest', async event => {
       if (event.senderFrame !== event.sender.mainFrame || event.senderFrame.url !== pathToFileURL(appPage).href) throw Error('Invalid update request');

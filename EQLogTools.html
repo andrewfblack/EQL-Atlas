@@ -37,6 +37,8 @@
   #sideCharacter .row button{max-width:100%;white-space:normal} #characterPosition:not(:has(button:not([hidden]))):not(:has(#logStatus:not(:empty))){display:none}
   #sideCharacter details,#shoppingPanel{padding:8px;border:1px solid var(--edge);border-radius:6px;margin:8px 0} #sideCharacter summary{cursor:pointer} #sideCharacter h2{margin:0 0 6px}
   #viewport{position:relative;min-width:0;min-height:0;container-type:inline-size} canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none} canvas:active{cursor:grabbing} canvas.pinning{cursor:crosshair}
+  #atlasFrame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#10141b}
+  #viewport[data-atlas-open] > :not(#atlasFrame){visibility:hidden}
   canvas.zoneLink:not(.pinning):not(:active){cursor:pointer}
   #mapTools{position:absolute;right:12px;bottom:12px;display:grid;gap:6px;z-index:1} #mapTools[hidden]{display:none} #mapTools:has(details[open]){z-index:2}
   #mapTools details{position:relative}
@@ -405,6 +407,7 @@
   </aside>
   <button id="sidebarEdge" type="button" aria-label="Hide sidebar" title="Hide sidebar" aria-controls="mapSidebar" aria-expanded="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
   <section id="viewport" aria-label="Map view">
+    <iframe id="atlasFrame" title="Norrath Atlas" hidden></iframe>
     <canvas id="map" tabindex="0" aria-label="Zone map. Arrow keys pan, plus and minus zoom, Home fits map."></canvas>
     <div id="mapViewControls" role="group" aria-label="Map view controls" hidden>
       <button id="mapWorldMap" type="button" aria-label="Open world map" title="World map"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg></button>
@@ -17326,6 +17329,7 @@ function pointExit(point,source,packFor=mapPackFor) {
 }
 
 async function followExit(target) {
+  closeAtlas();
   if (!map || (target.zone===zone && target.pack===$('pack').value)) return;
   mapHistory.push({zone,pack:$('pack').value});
   if (mapHistory.length>50) mapHistory.shift();
@@ -17344,6 +17348,24 @@ let routeCatalog=null, routeRequest=null, routePlan=null, liveRoute=null;
 const routeZoneName=zoneName;
 const routeTargetName=target=>knownZoneName(target.zone) || target.name || zoneName(target.zone);
 const specialTravel=/\b(?:boat|ferry|ship|portal|translocator)\b/i;
+function routeTravelStop(edge) {
+  const label=edge?.point?.label || '';
+  if (!specialTravel.test(label)) return null;
+  if (/\btranslocator\b/i.test(label)) return `Take translocator: ${label}`;
+  if (/\b(?:boat|ferry|ship)\b/i.test(label)) return `Take boat: ${label}`;
+  if (/\bportal\b/i.test(label)) return `Use portal: ${label}`;
+  return `Travel: ${label}`;
+}
+function withTravelStops(plan) {
+  const stops=new Map(plan.stops || []);
+  plan.steps.forEach((edge,i)=>{
+    const stop=routeTravelStop(edge);
+    if (!stop) return;
+    const key=i+1;
+    stops.set(key, stops.has(key) ? `${stops.get(key)} · ${stop}` : stop);
+  });
+  return stops.size?{...plan,stops}:plan;
+}
 const routeLocation=p=>`/loc ${-p.y}, ${-p.x}, ${p.z}`;
 
 function shortestZoneRoute(start,end,exits) {
@@ -17410,14 +17432,16 @@ function renderZoneRoute(plan) {
   const add=(parent,tag,text='')=>{const el=document.createElement(tag);el.textContent=text;parent.append(el);return el;};
   for (const [i,edge] of steps.entries()) {
     const {from,target}=edge,li=add(list,'li');li.className='detailCard';
+    const stop=plan.stops?.get(i+1) || routeTravelStop(edge);
     add(li,'h3',`${routeZoneName(from)} → ${routeTargetName(target)}`);
+    if (stop) add(li,'small',`Stop: ${stop.replace(/^Take (?:boat|translocator): |^Use portal: |^Travel: /,'')}`);
     const choices=plan.exits.get(from).filter(e=>e.target.zone===target.zone);
     const describe=({point})=>`${point.label} · ${routeLocation(point)}`;
     if (choices.length>1) {
       const pick=add(add(li,'label','Choose exit '),'select');pick.style.maxWidth='100%';
       options(pick,choices.map((choice,n)=>[String(n),describe(choice)]));
       pick.value=String(choices.indexOf(edge));
-      pick.onchange=()=>{steps[i]=choices[Number(pick.value)];if (liveRoute?.plan===plan) draw();};
+      pick.onchange=()=>{steps[i]=choices[Number(pick.value)];if (liveRoute?.plan===plan) {const next=withTravelStops(plan);plan.stops=next.stops;draw();}};
     } else add(li,'small',describe(edge));
     const button=add(add(li,'div'),'button','Show exit on map');button.type='button';
     button.setAttribute('aria-label',`Show exit for step ${i+1}: ${routeTargetName(target)}`);
@@ -17441,7 +17465,7 @@ function advanceRouteGuidance(watch) {
     }
     route.offRoute=null;route.arrived=route.index===plan.steps.length;
     if (plan.stops.has(route.index) && route.lastStop!==route.index) {
-      route.lastStop=route.index;pushNotice('Quest stop',`${zoneName(watch.zone)} · ${plan.stops.get(route.index)}`);
+      route.lastStop=route.index;pushNotice('Route stop',`${zoneName(watch.zone)} · ${plan.stops.get(route.index)}`);
     }
     return;
   }
@@ -17495,12 +17519,12 @@ $('routeReroute').onclick=()=>{
     if (!reconnect) {route.notice='No route back to your quest stops.';renderRouteGuidance();return;}
     const steps=[...reconnect,...route.plan.steps.slice(route.index)];
     const stops=new Map([...route.plan.stops].filter(([i])=>i>=route.index).map(([i,label])=>[i-route.index+reconnect.length,label]));
-    route.plan={...route.plan,start,steps,stops};route.index=0;route.lastStop=null;route.offRoute=null;route.notice='';draw();
+    route.plan=withTravelStops({...route.plan,start,steps,stops});route.index=0;route.lastStop=null;route.offRoute=null;route.notice='';draw();
     return showRouteExit(steps[0],route.plan.source,true);
   }
   const steps=shortestZoneRoute(start,route.plan.end,route.plan.exits);
   if (!steps?.length) {route.notice='No alternate route in the loaded maps.';renderRouteGuidance();return;}
-  routePlan={...route.plan,start,steps};route.plan=routePlan;route.index=0;route.offRoute=null;route.notice='';
+  routePlan=withTravelStops({...route.plan,start,steps,stops:new Map()});route.plan=routePlan;route.index=0;route.offRoute=null;route.notice='';
   $('routeStart').value=start;$('routeEnd').value=routePlan.end;renderZoneRoute(routePlan);draw();
   return showRouteExit(steps[0],routePlan.source,true);
 };
@@ -17521,7 +17545,7 @@ async function findZoneRoute(event) {
       const message=exits.has(start)?`No linked route from ${routeZoneName(start)} to ${routeZoneName(end)}.`:`No marked departures from ${routeZoneName(start)}.`;
       status.textContent=message+(avoidTravel?' Try allowing boats, portals and translocators.':'')+warning;return;
     }
-    routePlan={source,start,end,steps,exits,warning};renderZoneRoute(routePlan);
+    routePlan=withTravelStops({source,start,end,steps,exits,warning});renderZoneRoute(routePlan);
   } catch {
     if (routeRequest===request) status.textContent='Could not read the loaded maps. Try finding the route again.';
   } finally {if (routeRequest===request) routeRequest=null;}
@@ -17700,9 +17724,21 @@ function renderWorldMap() {
   $('worldMapStatus').textContent=visible.size?`${visible.size} zones · ${edges.length} connections`:'No zone connections available yet.';
 }
 function openAtlas() {
-  const url=window.eqDesktop?'eql-atlas://local/norrath-atlas.html':isHostedWeb?'./maps/world/norrath-atlas.html':null;
-  if (url) window.open(url,'_blank','noopener');
-  else {renderWorldMap();$('worldMapDialog').showModal();zoomWorldMap(null);}
+  const url=window.eqDesktop?'eql-atlas://local/norrath-atlas.html?embedded=1':isHostedWeb?'./maps/world/norrath-atlas.html?embedded=1':null;
+  if (!url) {renderWorldMap();$('worldMapDialog').showModal();zoomWorldMap(null);return;}
+  const frame=$('atlasFrame');
+  if ($('routeDialog').open) $('routeDialog').close();
+  frame.hidden=false;
+  $('viewport').setAttribute('data-atlas-open','');
+  if (!frame.hasAttribute('src')) frame.src=url;
+  frame.focus();
+}
+function closeAtlas() {
+  const frame=$('atlasFrame');
+  if (frame.hidden) return;
+  frame.hidden=true;
+  $('viewport').removeAttribute('data-atlas-open');
+  $('map').focus();
 }
 $('openWorldMap').onclick=$('mapWorldMap').onclick=$('menuWorldMap').onclick=openAtlas;
 $('worldMapConnectedOnly').onchange=()=>{renderWorldMap();zoomWorldMap(1);};
@@ -18544,7 +18580,7 @@ $('planQuestRoute').onclick=async()=>{
     });
     if (path.length) questButton(host,'Start quest guidance',()=>{
       if (source!==catalog || t!==logWatch?.tracker) return;
-      const plan={start,end:path.at(-1).target.zone,steps:path,source,exits,warning,stops};
+      const plan=withTravelStops({start,end:path.at(-1).target.zone,steps:path,source,exits,warning,stops});
       liveRoute={plan,index:0,owner:logWatch.identity.key,offRoute:null,arrived:false,notice:''};
       $('journalDialog').close();advanceRouteGuidance(logWatch);draw();
       const edge=activeRouteEdge();if (edge) void showRouteExit(edge,source,true);
@@ -20950,7 +20986,8 @@ if (direct) {
   directRefresh=setInterval(()=>{if ($('settingsDialog').open) void changeDirect(direct.status,true);},2500);
   window.addEventListener('pagehide',()=>clearInterval(directRefresh),{once:true});
 }
-$('pack').onchange=()=>selectPack();$('zone').onchange=loadZone;$('fit').onclick=fit;
+$('pack').onchange=()=>{closeAtlas();return selectPack();};
+$('zone').onchange=()=>{closeAtlas();return loadZone();};$('fit').onclick=fit;
 $('colorMapChoice').onchange=event=>{
   colorMapMode=event.target.value;colorMapPreview=null;
   try {localStorage.setItem(colorMapModeKey,colorMapMode);} catch {}
@@ -21206,11 +21243,18 @@ async function openAtlasZone(key) {
   await startupFolders;
   const pack=mapPackFor(key);
   if (pack===null) {alert(`No 2D map is loaded for ${zoneName(key)}.`);return;}
+  closeAtlas();
   if ($('routeDialog').open) $('routeDialog').close();
   if (map) await followExit({zone:key,pack});
   else {$('pack').value=pack;await selectPack(key);}
 }
-window.addEventListener('eql-atlas-zone',event=>void openAtlasZone(event.detail));
+window.addEventListener('message',event=>{
+  const frame=$('atlasFrame');
+  const origin=window.eqDesktop?'eql-atlas://local':location.origin;
+  if (frame.hidden || event.source!==frame.contentWindow || event.origin!==origin) return;
+  if (event.data?.type==='eql-atlas-close') closeAtlas();
+  if (event.data?.type==='eql-atlas-zone' && typeof event.data.zone==='string') void openAtlasZone(event.data.zone);
+});
 void openAtlasZone(new URLSearchParams(location.search).get('zone'));
 </script>
 </html>

@@ -45,9 +45,24 @@ Use these in-game commands to capture a snapshot. Run them again to refresh it.
 
 ## Portable / Install
 
-Download the portable app for **Windows or Linux**, or use the **Windows installer**. Both desktop editions include the PWA features, plus:
+Use the **Windows installer**, the **Linux x86-64 Flatpak**, or the portable app for **Windows or Linux**. The desktop editions include the PWA features, plus:
 
 - Browse bundled line maps offline and generate color maps directly from the app.
 - Install or update the in-game map pack directly from the app.
 - Automatically copy a single NPC reply to your clipboard after a hail.
 - Pair your phone through **Direct Connect** to view maps and sessions, edit your quest journal, plan routes, and update spell checklists.
+
+### macOS
+
+Native test builds target **Apple Silicon** (`arm64`) and **Intel** (`x64`). They include the offline atlas and line maps. See the [desktop guide](desktop/PORTABLE.md#macos) to build the app locally or through GitHub Actions. These builds are not notarized, and the color-map extractor is not bundled on macOS.
+
+### Linux Flatpak
+
+Install the `.flatpak` bundle from a release that provides one, or build it locally. For version 0.5.2:
+
+```sh
+flatpak install --user ./EQLMapTools-linux-x64-0.5.2.flatpak
+flatpak run io.github.andrewfblack.EQLMapTools
+```
+
+See the [desktop guide](desktop/PORTABLE.md#linux-flatpak) for game folder access and build instructions. This is a standalone bundle, not a Flathub listing.

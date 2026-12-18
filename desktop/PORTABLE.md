@@ -8,6 +8,47 @@ In **Settings → Game Folder → In-game maps**, choose **Install or update in-
 
 Select **EQL-InGame-POI** in EverQuest’s map window. Toggle **Visible → 2** for landmarks and NPCs, or **3** for exits.
 
+## macOS
+
+Use the `arm64` ZIP for Apple Silicon or the `x64` ZIP for Intel. Unzip it and move **EQL Map Tools.app** to Applications. The app includes the offline atlas and line maps. For live logs or character exports, select the folder containing your EverQuest Legends installation in **Settings → Game Folder** (for example, inside a Wine or CrossOver bottle). The app does not install or run the game. If prompted, allow local network access to use Direct Connect.
+
+The app keeps its profile and copied example themes in `~/Library/Application Support/EQL Map Tools/EQLogTools-data`. Local color-map generation is not bundled; it requires a compatible, trusted macOS LanternExtractor executable. You can still browse the bundled and hosted maps without it.
+
+To build locally on a Mac with Node.js 22.12 or newer:
+
+```sh
+npm ci --ignore-scripts
+npm run package:mac
+```
+
+The build uses the current Node.js architecture by default. Pass `-- arm64` or `-- x64` to specify one explicitly. The versioned ZIP goes to `dist/` (or `$EQL_DIST_DIR` when set). The **Build EQL Map Tools for macOS** workflow under **Actions** builds both architectures and saves the ZIPs as workflow artifacts.
+
+These builds are ad-hoc signed for testing, not Developer ID signed or notarized. Gatekeeper may block a downloaded copy; building locally is the preferred way to test until there is a notarized release.
+
+## Linux Flatpak
+
+Install the x86-64 `.flatpak` bundle with `flatpak install --user ./EQLMapTools-linux-x64-0.5.2.flatpak` (adjust the filename for your version). Launch **EQL Map Tools** from the applications menu. The offline atlas and line maps work without granting access to your game folder.
+
+To use live logs, character exports, or generate color maps, grant access to just your EverQuest Legends folder if the file picker cannot access it. Replace the example path with your actual game path, then restart the app and select that folder in **Settings → Game Folder**:
+
+```sh
+flatpak override --user --filesystem="/absolute/path/to/EverQuest Legends:ro" io.github.andrewfblack.EQLMapTools
+```
+
+Omit `:ro` only if you want to let the app write into the game folder, for example to install in-game maps. The Flatpak keeps a separate profile at `~/.var/app/io.github.andrewfblack.EQLMapTools/config/EQLogTools-data`; it does not change the profile used by the ZIP or AppImage. Use **Settings → Privacy & Data** to transfer a backup if needed.
+
+### Build the Flatpak
+
+On an x86-64 Debian/Ubuntu-based Linux host, install Flatpak, `libgdiplus`, Git, Node.js 22.12 or newer, and a .NET SDK. Set `DOTNET` to the SDK executable if `dotnet` isn't on your `PATH`. With Flathub configured:
+
+```sh
+flatpak install --user flathub org.freedesktop.Platform//25.08 org.electronjs.Electron2.BaseApp//25.08
+npm ci
+npm run package:flatpak
+```
+
+The build leaves a versioned `.flatpak` bundle in `dist/` (or `$EQL_DIST_DIR` when set). Install it using the command above from the output directory.
+
 ## Linux AppImage
 
 Put `EQLMapTools-linux-x64.AppImage` in a writable folder, then make it executable and run it:
@@ -30,9 +71,9 @@ If FUSE is unavailable, use `./EQLMapTools-linux-x64.AppImage --appimage-extract
 
 Go to **Settings → Game Folder → Generate color maps…** and choose your EverQuest Legends installation. The Windows and Linux **x64** packages include LanternExtractor; there is no separate download or .NET installation needed. The Linux x64 AppImage includes `libgdiplus` for texture rendering. The Linux ZIP may need the system `libgdiplus` package. The bundled helper uses LanternExtractor’s existing .NET 6 runtime; use it with your own trusted game installation. Development and ARM64 builds without the bundled helper prompt for a compatible, trusted extractor executable.
 
-With either setting, the generator creates missing 2048-pixel overview PNGs and coordinate JSON files under `EQLogTools-data/generated-maps` and adds them to **Map Style** automatically. It reports unsupported or failed zones. This first version handles matching classic `.s3d` zone archives, not `.eqg` or automatic floor splitting. Game files and extracted assets are not uploaded or bundled in the portable download.
+The generator creates missing 2048-pixel overview PNGs and coordinate JSON files under `EQLogTools-data/generated-maps` and adds them to **Map Style** automatically. It reports unsupported or failed zones. This first version handles matching classic `.s3d` zone archives, not `.eqg` or automatic floor splitting. Game files and extracted assets are not uploaded or bundled in the portable download.
 
-Your settings and any recorded session history stay in `EQLogTools-data` next to the executable or AppImage. The folder kept its old name so existing profiles still work. To update, close the app first and keep that folder next to the new executable or AppImage. To share the app, share the original ZIP or AppImage, **not** your personal `EQLogTools-data` folder.
+For the ZIP and AppImage, your settings and any recorded session history stay in `EQLogTools-data` next to the executable or AppImage. The folder kept its old name so existing profiles still work. To update, close the app first and keep that folder next to the new executable or AppImage. To share the app, share the original installation bundle, **not** your personal `EQLogTools-data` folder.
 
 Session recording is on by default. **Settings → Privacy & Data** lets you turn it off, clear history, or back up your settings. Backups include session history only if you opt in.
 

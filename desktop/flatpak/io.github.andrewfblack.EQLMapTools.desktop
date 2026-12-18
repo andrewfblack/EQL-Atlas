@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=EQL Map Tools
+Comment=Maps, quest tracking, and character tools for EverQuest Legends
+Exec=eql-map-tools
+Icon=io.github.andrewfblack.EQLMapTools
+Categories=Game;
+Terminal=false

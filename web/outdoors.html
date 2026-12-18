@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>World of Norrath · EQL Map Tools</title>
+  <style>
+    :root{color-scheme:dark;background:#10141b;color:#ecf2ef;font:16px/1.55 system-ui,sans-serif}
+    body{max-width:100rem;margin:auto;padding:clamp(12px,3vw,40px)}
+    a{color:#a4dce9} h1,h2,h3{color:#f0dfaf}
+    .world-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;margin-bottom:.5rem}
+    .world-controls button{font:inherit;min-width:2.5rem;padding:.3rem .65rem}
+    .world-controls label{margin-inline-start:.35rem}
+    .world-viewport{overflow:auto;max-height:78vh;border:1px solid #4b575b;border-radius:.6rem;touch-action:none;user-select:none;cursor:grab;overscroll-behavior:contain}
+    .world-viewport:active{cursor:grabbing}
+    .world-overview{display:block;width:100%;height:auto}
+    .world-overview text{text-anchor:middle;fill:#f0dfaf;font-family:Georgia,serif;font-weight:700;font-size:calc(24px * var(--label-scale,1));paint-order:stroke;stroke:#142932;stroke-width:calc(4px * var(--label-scale,1))}
+    .world-land rect{fill:#93c7c7;fill-opacity:0;stroke:#92b7ba;stroke-opacity:0}
+    .world-land:is(:hover,:focus-visible) rect{stroke-opacity:.9;fill-opacity:.12}
+    .world-island text{font-size:23px}
+    .world-overlays{display:flex;flex-wrap:wrap;gap:.65rem 1rem;margin-bottom:.6rem}
+    .world-overlays label{display:inline-flex;align-items:center;gap:.35rem}
+    .world-compass{fill:#f0dfaf}
+    .world-overview:not([data-labels]) .world-land text{display:none}
+    .world-overview:not([data-names]) .world-zone-title{display:none}
+    .world-overview:not([data-dungeons]) .dungeon-overlay{display:none}
+.world-overview text.world-zone-title{fill:#fff;font-family:Georgia,serif;font-weight:600;font-size:calc(11px * var(--label-scale,1));paint-order:stroke;stroke:#15232b;stroke-width:calc(2px * var(--label-scale,1))}
+    .world-selected .world-land:not(.is-selected) rect{stroke-opacity:.55}
+  </style>
+</head>
+<body>
+  <a href="../../app.html">Back to EQL Map Tools</a>
+  <h1>World of Norrath</h1>
+  <p>An interactive map of Norrath stitched from the exported zone maps. Drag to pan, pinch or scroll to zoom, and tap a continent to focus it. Use the overlays to show zone names and dungeon maps.</p>
+  <!-- outdoor-regions -->
+  <script>
+    const worldViewport=document.querySelector('.world-viewport');
+    const worldMap=document.querySelector('.world-overview');
+    const worldZones=[...document.querySelectorAll('.world-zone')];
+    const worldOverlays=new Map([...document.querySelectorAll('[data-world-overlay]')].map(input=>[input.dataset.worldOverlay,input]));
+    const zoomSlider=document.getElementById('world-zoom-level');
+    const maxWorldLevel=Number(zoomSlider?.max)||25;
+    const VIEW_W=worldMap?.viewBox.baseVal.width||1120, VIEW_H=worldMap?.viewBox.baseVal.height||820;
+    const mapSize=()=>({w:worldMap.clientWidth||VIEW_W,h:worldMap.clientHeight||VIEW_H});
+    let worldLevel=0,worldZoom=1,worldFrame=0;
+    function contentPoint(clientX,clientY){
+      const r=worldViewport.getBoundingClientRect();
+      return {x:clientX-r.left+worldViewport.scrollLeft,y:clientY-r.top+worldViewport.scrollTop};
+    }
+    function updateLabelScale(){
+      if(!worldMap)return;
+      worldMap.style.setProperty('--label-scale',String(VIEW_W/(worldMap.clientWidth||VIEW_W)));
+    }
+    function updateWorldDetail(){
+      if(!worldMap||worldFrame)return;
+      worldFrame=requestAnimationFrame(()=>{
+        worldFrame=0;
+        const viewport=worldViewport.getBoundingClientRect();
+        const detail=worldZoom>=3&&viewport.bottom>0&&viewport.top<innerHeight;
+        worldMap.toggleAttribute('data-detail',detail);
+        for(const image of worldZones){
+          const r=detail?image.getBoundingClientRect():null;
+          const visible=r&&r.right>viewport.left&&r.left<viewport.right&&
+            r.bottom>Math.max(0,viewport.top)&&r.top<Math.min(innerHeight,viewport.bottom);
+          if(visible&&!image.hasAttribute('href'))image.setAttribute('href',image.dataset.source);
+          if(!visible)image.removeAttribute('href');
+        }
+      });
+    }
+    function syncOverlays(){
+      for(const [name,input] of worldOverlays)worldMap.toggleAttribute(`data-${name}`,input.checked);
+      updateWorldDetail();
+    }
+    // anchor keeps the map point under (sx,sy) fixed while the scale changes.
+    function setWorldZoom(level,anchor){
+      const {w,h}=mapSize(),a=anchor||{};
+      const fx=a.fx??(worldViewport.scrollLeft+worldViewport.clientWidth/2)/w;
+      const fy=a.fy??(worldViewport.scrollTop+worldViewport.clientHeight/2)/h;
+      const sx=a.sx??worldViewport.clientWidth/2, sy=a.sy??worldViewport.clientHeight/2;
+      worldLevel=Math.max(0,Math.min(maxWorldLevel,level));
+      worldZoom=1.25**worldLevel;
+      if(zoomSlider){zoomSlider.value=Math.round(worldLevel);zoomSlider.setAttribute('aria-valuetext',`${Number(worldZoom.toFixed(2))}x`);}
+      worldMap.style.width=`${worldZoom*100}%`;
+      updateLabelScale();
+      const sized=mapSize();
+      worldViewport.scrollTo(Math.max(0,fx*sized.w-sx),Math.max(0,fy*sized.h-sy));
+      updateWorldDetail();
+    }
+    function zoomToWorldLand(link){
+      const [x,y,w,h]=link.dataset.worldBox.split(',').map(Number);
+      const vw=worldViewport.clientWidth, vh=worldViewport.clientHeight;
+      const zoom=Math.min(0.92*VIEW_W/w,0.92*vh*VIEW_W/(h*vw));
+      setWorldZoom(Math.max(4,Math.log(zoom)/Math.log(1.25)),{fx:(x+w/2)/VIEW_W,fy:(y+h/2)/VIEW_H});
+    }
+    for(const input of worldOverlays.values())input.addEventListener('change',syncOverlays);
+    syncOverlays();
+    updateLabelScale();
+    window.addEventListener('resize',()=>{updateLabelScale();updateWorldDetail();});
+    worldViewport.addEventListener('scroll',updateWorldDetail,{passive:true});
+
+    // --- pointer gestures: one finger/mouse button drags, two fingers pinch ---
+    const pointers=new Map();
+    let panStart=null,pinchStart=null,mapDragged=false;
+    const DRAG_LIMIT=5;
+    function beginGesture(){
+      if(pointers.size===1){
+        const [a]=[...pointers.values()];
+        panStart={x:a.x,y:a.y,left:worldViewport.scrollLeft,top:worldViewport.scrollTop};
+        pinchStart=null;
+      }else if(pointers.size===2){
+        panStart=null;
+        const [a,b]=[...pointers.values()];
+        pinchStart={distance:Math.hypot(a.x-b.x,a.y-b.y)||1,level:worldLevel};
+      }
+    }
+    worldViewport.addEventListener('pointerdown',event=>{
+      if(event.pointerType==='mouse'&&event.button!==0)return;
+      pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+      mapDragged=false;
+      beginGesture();
+    });
+    window.addEventListener('pointermove',event=>{
+      if(!pointers.has(event.pointerId))return;
+      pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+      if(pointers.size>=2&&pinchStart){
+        const [a,b]=[...pointers.values()];
+        const distance=Math.hypot(a.x-b.x,a.y-b.y)||1;
+        const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+        const rect=worldViewport.getBoundingClientRect();
+        const point=contentPoint(mx,my),size=mapSize();
+        mapDragged=true;
+        setWorldZoom(pinchStart.level+Math.log(distance/pinchStart.distance)/Math.log(1.25),
+          {fx:point.x/size.w,fy:point.y/size.h,sx:mx-rect.left,sy:my-rect.top});
+      }else if(panStart){
+        const dx=event.clientX-panStart.x,dy=event.clientY-panStart.y;
+        if(Math.abs(dx)>DRAG_LIMIT||Math.abs(dy)>DRAG_LIMIT)mapDragged=true;
+        if(mapDragged){
+          worldViewport.scrollLeft=panStart.left-dx;
+          worldViewport.scrollTop=panStart.top-dy;
+        }
+      }
+    });
+    function endGesture(event){
+      if(!pointers.delete(event.pointerId))return;
+      beginGesture();
+      if(!pointers.size){panStart=null;pinchStart=null;}
+    }
+    window.addEventListener('pointerup',endGesture);
+    window.addEventListener('pointercancel',endGesture);
+    worldViewport.addEventListener('dragstart',event=>event.preventDefault());
+    worldViewport.addEventListener('wheel',event=>{
+      event.preventDefault();
+      const rect=worldViewport.getBoundingClientRect();
+      const point=contentPoint(event.clientX,event.clientY),size=mapSize();
+      setWorldZoom(worldLevel-event.deltaY*0.008,
+        {fx:point.x/size.w,fy:point.y/size.h,sx:event.clientX-rect.left,sy:event.clientY-rect.top});
+    },{passive:false});
+    worldMap.addEventListener('click',event=>{
+      const link=event.target.closest('[data-world-land]');
+      if(!link||mapDragged)return;
+      event.preventDefault();
+      for(const item of worldMap.querySelectorAll('[data-world-land]'))item.classList.toggle('is-selected',item===link);
+      worldMap.classList.add('world-selected');
+      zoomToWorldLand(link);
+    });
+    zoomSlider?.addEventListener('input',()=>setWorldZoom(Number(zoomSlider.value)));
+    document.querySelectorAll('[data-world-zoom]').forEach(button=>button.addEventListener('click',()=>{
+      const action=button.dataset.worldZoom;
+      setWorldZoom(action==='fit'?0:worldLevel+(action==='in'?1:-1));
+    }));
+  </script>
+</body>
+</html>
