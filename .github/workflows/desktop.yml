@@ -119,10 +119,19 @@ jobs:
           password=$(openssl rand -hex 32)
           printf '::add-mask::%s\n' "$password"
           printf '%s' "$APPLE_CERTIFICATE_BASE64" | base64 -D > "$work/signing.p12"
+          openssl_bin="$(brew --prefix openssl@3)/bin/openssl"
+          if ! "$openssl_bin" pkcs12 -in "$work/signing.p12" -passin env:APPLE_CERTIFICATE_PASSWORD -noout; then
+            echo '::error::OpenSSL could not open the uploaded PKCS#12 with APPLE_CERTIFICATE_PASSWORD. Check that both secrets come from the same export.'
+            exit 1
+          fi
+          echo 'OpenSSL verified the uploaded PKCS#12 and its password.'
           security create-keychain -p "$password" "$keychain"
           security set-keychain-settings -lut 3600 "$keychain"
           security unlock-keychain -p "$password" "$keychain"
-          security import "$work/signing.p12" -k "$keychain" -P "$APPLE_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          if ! security import "$work/signing.p12" -k "$keychain" -P "$APPLE_CERTIFICATE_PASSWORD" -T /usr/bin/codesign; then
+            echo '::error::macOS Keychain rejected the PKCS#12 even though OpenSSL verified it.'
+            exit 1
+          fi
           security list-keychains -d user -s "$keychain" "$HOME/Library/Keychains/login.keychain-db"
           security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" > /dev/null
           security find-identity -v -p codesigning "$keychain" | grep -q 'Developer ID Application:'
