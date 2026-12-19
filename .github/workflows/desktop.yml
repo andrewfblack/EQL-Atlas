@@ -1,0 +1,111 @@
+name: Build EQL Map Tools desktop packages
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  linux:
+    name: Linux (x64)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: npm ci --ignore-scripts
+      - run: node --test desktop/*.test.cjs web/*.test.mjs
+      - name: Install packaging tools and Flatpak runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak libgdiplus
+          flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user --noninteractive flathub org.freedesktop.Platform//25.08 org.electronjs.Electron2.BaseApp//25.08
+          tool="$RUNNER_TEMP/appimagetool"
+          curl --fail --location --retry 3 -o "$tool" https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage
+          chmod +x "$tool"
+          echo "APPIMAGETOOL=$tool" >> "$GITHUB_ENV"
+      - run: npm run package:portable -- linux x64 zip
+      - run: npm run package:portable -- linux x64 appimage
+      - run: npm run package:flatpak
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EQLMapTools-linux-x64
+          path: |
+            dist/EQLMapTools-linux-x64.zip
+            dist/EQLMapTools-linux-x64.AppImage
+            dist/EQLMapTools-linux-x64-*.flatpak
+          if-no-files-found: error
+          compression-level: 0
+  windows:
+    name: Windows (x64)
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: npm ci --ignore-scripts
+      - name: Install NSIS
+        run: |
+          choco install nsis --yes --no-progress
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $makensis = Join-Path ${env:ProgramFiles(x86)} 'NSIS\makensis.exe'
+          if (!(Test-Path $makensis)) { throw 'NSIS installation did not provide makensis.exe' }
+          "MAKENSIS=$makensis" >> $env:GITHUB_ENV
+      - run: npm run package:portable -- win32 x64 zip
+      - run: npm run package:windows
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EQLMapTools-windows-x64
+          path: |
+            dist/EQLMapTools-windows-x64.zip
+            dist/EQLMapTools-Setup-*-x64.exe
+          if-no-files-found: error
+          compression-level: 0
+  macos:
+    name: macOS (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+            macho: arm64
+          - runner: macos-15-intel
+            arch: x64
+            macho: x86_64
+    runs-on: ${{ matrix.runner }}
+    env:
+      ARCH: ${{ matrix.arch }}
+      MACHO: ${{ matrix.macho }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - run: node --test desktop/*.test.cjs
+      - run: npm run package:mac -- "$ARCH"
+      - name: Verify the exported app
+        run: |
+          set -euo pipefail
+          version=$(node -p 'require("./package.json").version')
+          ditto -x -k "dist/EQLMapTools-macos-$ARCH-$version.zip" "$RUNNER_TEMP/unpacked"
+          app="$RUNNER_TEMP/unpacked/EQL Map Tools.app"
+          codesign --verify --deep --strict "$app"
+          test "$(lipo -archs "$app/Contents/MacOS/EQLMapTools")" = "$MACHO"
+          ./node_modules/.bin/asar list "$app/Contents/Resources/app.asar" > "$RUNNER_TEMP/macos-asar-files.txt"
+          grep -Fx '/web/norrath-atlas-32k.dzi' "$RUNNER_TEMP/macos-asar-files.txt"
+          grep -Fx '/web/norrath-atlas-32k_files/15/0_0.jpeg' "$RUNNER_TEMP/macos-asar-files.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EQLMapTools-macos-${{ matrix.arch }}
+          path: dist/EQLMapTools-macos-*.zip
+          if-no-files-found: error
+          compression-level: 0

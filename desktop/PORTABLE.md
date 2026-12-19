@@ -21,7 +21,7 @@ npm ci --ignore-scripts
 npm run package:mac
 ```
 
-The build uses the current Node.js architecture by default. Pass `-- arm64` or `-- x64` to specify one explicitly. The versioned ZIP goes to `dist/` (or `$EQL_DIST_DIR` when set). The **Build EQL Map Tools for macOS** workflow under **Actions** builds both architectures and saves the ZIPs as workflow artifacts.
+The build uses the current Node.js architecture by default. Pass `-- arm64` or `-- x64` to specify one explicitly. The versioned ZIP goes to `dist/` (or `$EQL_DIST_DIR` when set). The **Build EQL Map Tools desktop packages** workflow under **Actions** builds both macOS architectures alongside the Linux and Windows x64 packages. Download the packages from the workflow run's artifacts.
 
 These builds are ad-hoc signed for testing, not Developer ID signed or notarized. Gatekeeper may block a downloaded copy; building locally is the preferred way to test until there is a notarized release.
 
