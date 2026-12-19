@@ -1,10 +1,16 @@
 name: Build EQL Map Tools desktop packages
 on:
   workflow_dispatch:
+    inputs:
+      notarize_macos:
+        description: Build only macOS, with Developer ID signing and Apple notarization
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
   linux:
+    if: ${{ !inputs.notarize_macos }}
     name: Linux (x64)
     runs-on: ubuntu-24.04
     steps:
@@ -40,6 +46,7 @@ jobs:
           if-no-files-found: error
           compression-level: 0
   windows:
+    if: ${{ !inputs.notarize_macos }}
     name: Windows (x64)
     runs-on: windows-2025
     steps:
@@ -70,6 +77,7 @@ jobs:
           compression-level: 0
   macos:
     name: macOS (${{ matrix.arch }})
+    if: ${{ !inputs.notarize_macos || github.ref == 'refs/heads/main' }}
     strategy:
       fail-fast: false
       matrix:
@@ -81,6 +89,7 @@ jobs:
             arch: x64
             macho: x86_64
     runs-on: ${{ matrix.runner }}
+    environment: ${{ inputs.notarize_macos && 'macos-notarization' || 'macos-testing' }}
     env:
       ARCH: ${{ matrix.arch }}
       MACHO: ${{ matrix.macho }}
@@ -91,21 +100,88 @@ jobs:
           node-version: '22'
       - run: npm ci --ignore-scripts
       - run: node --test desktop/*.test.cjs
-      - run: npm run package:mac -- "$ARCH"
+      - name: Build ad-hoc signed app
+        if: ${{ !inputs.notarize_macos }}
+        run: npm run package:mac -- "$ARCH"
+      - name: Build Developer ID signed app
+        if: ${{ inputs.notarize_macos }}
+        env:
+          APPLE_CERTIFICATE_BASE64: ${{ secrets.APPLE_CERTIFICATE_BASE64 }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          : "${APPLE_CERTIFICATE_BASE64:?Set APPLE_CERTIFICATE_BASE64 in the macos-notarization environment}"
+          : "${APPLE_CERTIFICATE_PASSWORD:?Set APPLE_CERTIFICATE_PASSWORD in the macos-notarization environment}"
+          umask 077
+          work=$(mktemp -d "$RUNNER_TEMP/mac-sign.XXXXXXXX")
+          keychain="$work/signing.keychain-db"
+          trap 'security delete-keychain "$keychain" 2>/dev/null || true; rm -rf -- "$work"' EXIT
+          password=$(openssl rand -hex 32)
+          printf '::add-mask::%s\n' "$password"
+          printf '%s' "$APPLE_CERTIFICATE_BASE64" | base64 -D > "$work/signing.p12"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 3600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          security import "$work/signing.p12" -k "$keychain" -P "$APPLE_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          security list-keychains -d user -s "$keychain" "$HOME/Library/Keychains/login.keychain-db"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" > /dev/null
+          security find-identity -v -p codesigning "$keychain" | grep -q 'Developer ID Application:'
+          rm -f "$work/signing.p12"
+          unset APPLE_CERTIFICATE_BASE64 APPLE_CERTIFICATE_PASSWORD
+          EQL_MACOS_SIGNING_KEYCHAIN="$keychain" npm run package:mac -- "$ARCH"
+      - name: Notarize, staple, and repackage
+        if: ${{ inputs.notarize_macos }}
+        timeout-minutes: 40
+        env:
+          APPLE_NOTARY_KEY: ${{ secrets.APPLE_NOTARY_KEY }}
+          APPLE_NOTARY_KEY_ID: ${{ secrets.APPLE_NOTARY_KEY_ID }}
+          APPLE_NOTARY_ISSUER: ${{ secrets.APPLE_NOTARY_ISSUER }}
+        run: |
+          set -euo pipefail
+          : "${APPLE_NOTARY_KEY:?Set APPLE_NOTARY_KEY in the macos-notarization environment}"
+          : "${APPLE_NOTARY_KEY_ID:?Set APPLE_NOTARY_KEY_ID in the macos-notarization environment}"
+          : "${APPLE_NOTARY_ISSUER:?Set APPLE_NOTARY_ISSUER in the macos-notarization environment}"
+          umask 077
+          work=$(mktemp -d "$RUNNER_TEMP/mac-notary.XXXXXXXX")
+          trap 'rm -rf -- "$work"' EXIT
+          printf '%s\n' "$APPLE_NOTARY_KEY" > "$work/api-key.p8"
+          unset APPLE_NOTARY_KEY
+          auth=(--key "$work/api-key.p8" --key-id "$APPLE_NOTARY_KEY_ID" --issuer "$APPLE_NOTARY_ISSUER")
+          version=$(node -p 'require("./package.json").version')
+          zip="dist/EQLMapTools-macos-$ARCH-$version.zip"
+          if ! xcrun notarytool submit "$zip" "${auth[@]}" --wait --timeout 30m --output-format json > "$work/result.json" \
+            || ! jq -e '.status == "Accepted"' "$work/result.json" > /dev/null; then
+            cat "$work/result.json"
+            id=$(jq -r '.id // empty' "$work/result.json" || true)
+            if [[ -n "$id" ]]; then xcrun notarytool log "$id" "${auth[@]}" || true; fi
+            echo 'Apple did not accept the notarization submission.' >&2
+            exit 1
+          fi
+          ditto -x -k "$zip" "$work/unpacked"
+          app="$work/unpacked/EQL Map Tools.app"
+          xcrun stapler staple "$app"
+          ditto -c -k --sequesterRsrc --keepParent "$app" "$work/notarized.zip"
+          mv "$work/notarized.zip" "$zip"
       - name: Verify the exported app
+        env:
+          NOTARIZED: ${{ inputs.notarize_macos }}
         run: |
           set -euo pipefail
           version=$(node -p 'require("./package.json").version')
           ditto -x -k "dist/EQLMapTools-macos-$ARCH-$version.zip" "$RUNNER_TEMP/unpacked"
           app="$RUNNER_TEMP/unpacked/EQL Map Tools.app"
           codesign --verify --deep --strict "$app"
+          if [[ "$NOTARIZED" == 'true' ]]; then
+            codesign --verify -R='anchor apple generic and certificate leaf[field.1.2.840.113635.100.6.1.13] exists' "$app"
+            xcrun stapler validate "$app"
+          fi
           test "$(lipo -archs "$app/Contents/MacOS/EQLMapTools")" = "$MACHO"
           ./node_modules/.bin/asar list "$app/Contents/Resources/app.asar" > "$RUNNER_TEMP/macos-asar-files.txt"
           grep -Fx '/web/norrath-atlas-32k.dzi' "$RUNNER_TEMP/macos-asar-files.txt"
           grep -Fx '/web/norrath-atlas-32k_files/15/0_0.jpeg' "$RUNNER_TEMP/macos-asar-files.txt"
       - uses: actions/upload-artifact@v4
         with:
-          name: EQLMapTools-macos-${{ matrix.arch }}
+          name: EQLMapTools-macos-${{ matrix.arch }}${{ inputs.notarize_macos && '-notarized' || '' }}
           path: dist/EQLMapTools-macos-*.zip
           if-no-files-found: error
           compression-level: 0

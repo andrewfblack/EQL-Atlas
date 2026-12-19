@@ -27,6 +27,7 @@ if (platform === 'darwin') {
 } else if (format !== 'zip' && (format !== 'appimage' || platform !== 'linux' || process.platform !== 'linux')) throw new Error('AppImage builds require a Linux build host and Linux target.');
 
 async function macOptions(stage) {
+  const signingKeychain = process.env.EQL_MACOS_SIGNING_KEYCHAIN;
   const iconset = join(stage, 'EQLMapTools.iconset');
   const icon = join(stage, 'EQLMapTools.icns');
   const resources = join(stage, 'mac-resources');
@@ -49,9 +50,12 @@ async function macOptions(stage) {
     icon, extraResource: [themes, readme],
     appBundleId: 'io.github.andrewfblack.EQLMapTools',
     extendInfo: { NSLocalNetworkUsageDescription: 'EQL Map Tools uses the local network to pair with your phone when you start Direct Connect.' },
-    // Ad-hoc signing for local testing. Public downloads still need an Apple Developer ID and notarization.
-    osxSign: { identity: '-', identityValidation: false, preAutoEntitlements: false, preEmbedProvisioningProfile: false,
-      hardenedRuntime: false, timestamp: 'none', continueOnError: false },
+    osxSign: {
+      preAutoEntitlements: false, preEmbedProvisioningProfile: false, continueOnError: false,
+      ...(signingKeychain
+        ? { keychain: signingKeychain, identity: 'Developer ID Application:', hardenedRuntime: true }
+        : { identity: '-', identityValidation: false, hardenedRuntime: false, timestamp: 'none' }),
+    },
   };
 }
 

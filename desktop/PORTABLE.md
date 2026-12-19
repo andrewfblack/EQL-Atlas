@@ -23,7 +23,23 @@ npm run package:mac
 
 The build uses the current Node.js architecture by default. Pass `-- arm64` or `-- x64` to specify one explicitly. The versioned ZIP goes to `dist/` (or `$EQL_DIST_DIR` when set). The **Build EQL Map Tools desktop packages** workflow under **Actions** builds both macOS architectures alongside the Linux and Windows x64 packages. Download the packages from the workflow run's artifacts.
 
-These builds are ad-hoc signed for testing, not Developer ID signed or notarized. Gatekeeper may block a downloaded copy; building locally is the preferred way to test until there is a notarized release.
+Local and default workflow builds are ad-hoc signed for testing. Gatekeeper may block downloaded test builds. For distribution, use the workflow artifacts labeled `-notarized`.
+
+### Enable notarized macOS builds
+
+In an active Apple Developer Program account, create a **Developer ID Application** certificate (not Developer ID Installer) and export it with its private key from Keychain Access as a password-protected `.p12`. In App Store Connect, create a **team API key** authorized to submit notarization requests and download its `.p8` file. Save its Key ID and Issuer ID.
+
+In **GitHub → Settings → Environments → macos-notarization**, add these environment secrets. Keep these files and values out of Git and chat.
+
+| Secret | Value |
+| --- | --- |
+| `APPLE_CERTIFICATE_BASE64` | Base64 of the `.p12` file, for example `base64 < DeveloperID.p12 \| tr -d '\n'` |
+| `APPLE_CERTIFICATE_PASSWORD` | Password for the `.p12` |
+| `APPLE_NOTARY_KEY` | Contents of the `.p8` file, including the header and footer |
+| `APPLE_NOTARY_KEY_ID` | App Store Connect API Key ID |
+| `APPLE_NOTARY_ISSUER` | App Store Connect Issuer ID |
+
+Run **Build EQL Map Tools desktop packages** from `main` with **Build only macOS, with Developer ID signing and Apple notarization** enabled. The workflow builds both architectures on macOS runners, submits each to Apple, and verifies the stapled ticket in the final ZIP before uploading it. It does not publish a GitHub Release.
 
 ## Linux Flatpak
 

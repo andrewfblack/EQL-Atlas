@@ -54,7 +54,7 @@ Use the **Windows installer**, the **Linux x86-64 Flatpak**, or the portable app
 
 ### macOS
 
-Native test builds target **Apple Silicon** (`arm64`) and **Intel** (`x64`). They include the offline atlas and line maps. See the [desktop guide](desktop/PORTABLE.md#macos) to build the app locally or through GitHub Actions. These builds are not notarized, and the color-map extractor is not bundled on macOS.
+Native builds target **Apple Silicon** (`arm64`) and **Intel** (`x64`). They include the offline atlas and line maps, but not the color-map extractor. See the [desktop guide](desktop/PORTABLE.md#macos) for local test builds and notarized GitHub Actions builds.
 
 ### Linux Flatpak
 
