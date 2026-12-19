@@ -28,7 +28,7 @@
   #compactSidebar svg{display:block;width:19px;height:19px} #compactSidebar[aria-expanded=true]{color:var(--accent);border-color:var(--accent)}
   #mapViewControls{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;align-items:flex-end;gap:4px} #mapViewControls[hidden]{display:none} #mapViewControls button{min-width:36px;min-height:36px;padding:2px 6px;background:#192228f5;font-size:19px} #mapViewControls :is(#pinMode,#locateCharacter){display:grid;place-items:center} #mapViewControls svg{width:19px;height:19px} #pinMode[aria-pressed=true]{color:var(--accent)} #locateCharacter:not(:disabled){color:#a8ddff}
   button,input,select{font:inherit;padding:7px 9px;border:1px solid var(--edge);border-radius:5px;background:#222e35;color:inherit} button,select{cursor:pointer} button:disabled{cursor:default;opacity:.5} button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
-  main{--sidebar-width:clamp(360px,30vw,460px);position:relative;display:grid;grid-template-columns:var(--sidebar-width) minmax(0,1fr);flex:1;min-height:0} aside{padding:14px;overflow:auto;border-right:1px solid var(--edge);background:#151e24} aside input[type=search]{width:100%} aside input[type=number]{width:85px} aside input[type=range]{width:100%;padding:0;accent-color:var(--accent)}
+  main{--sidebar-width:min(clamp(360px,30vw,460px),55vw);--sidebar-gutter:26px;position:relative;display:grid;grid-template-columns:var(--sidebar-width) var(--sidebar-gutter) minmax(0,1fr);grid-template-rows:minmax(0,1fr);flex:1;min-height:0} aside{min-width:0;padding:14px;overflow:auto;border-right:1px solid var(--edge);background:#151e24} aside input[type=search]{width:100%} aside input[type=number]{width:85px} aside input[type=range]{width:100%;padding:0;accent-color:var(--accent)}
   h2{font-size:14px;margin:16px 0 8px} p{margin:8px 0;line-height:1.45} small,footer,#heightValue{color:#b8c7cf} .row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   #results,#vendors{list-style:none;margin:10px 0;padding:0} #results li,#vendors li{display:flex;gap:4px;margin-bottom:4px} #results li button:first-child,#vendors li button{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}
   #vendors{max-height:35vh;overflow:auto} #vendors li{display:block;margin-bottom:9px} #vendors button{width:100%;margin-top:3px} #vendors small{display:block} a{color:#89e5fb}
@@ -155,12 +155,22 @@
   #shoppingEntries{list-style:none;padding:0} #shoppingEntries li{margin:6px 0 12px} #shoppingEntries label{display:block} #shoppingEntries .bought{color:#b8c7cf;text-decoration:line-through} #shoppingEntries .row{margin-top:4px}
   .libraryHeader{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px} .libraryHeader h2{margin:0;font-size:20px;color:var(--accent)}
   .libraryGrid{display:grid;grid-template-columns:minmax(200px,1fr) minmax(0,1.6fr);gap:16px} #librarySpells{width:100%;margin-top:8px} #libraryDetails{border-left:1px solid var(--edge);padding-left:16px} #libraryDetails h3{margin-top:0} #libraryDetails dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px} #libraryDetails dd{margin:0} #libraryDetails dt{color:#b8c7cf}
-  main.sidebarCollapsed{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
-  #sidebarEdge{position:absolute;left:var(--sidebar-width);top:50%;transform:translateY(-50%);z-index:3;display:grid;place-items:center;width:30px;height:54px;padding:0;border-radius:0 9px 9px 0;border-left:0;color:var(--accent);background:var(--theme-panel,#151e24);box-shadow:2px 2px 6px #0005}
+  main.sidebarCollapsed{grid-template-columns:var(--sidebar-gutter) minmax(0,1fr)}
+  #mapSidebar{border-right:0}
+  #sidebarDivider{position:relative;display:grid;place-items:center;background:var(--theme-panel,#151e24)}
+  #sidebarResize{position:absolute;inset:0;cursor:col-resize;touch-action:none}
+  #sidebarResize::after{content:'';position:absolute;inset:0 auto 0 50%;width:1px;background:var(--edge);pointer-events:none}
+  #sidebarResize:is(:hover,:focus-visible)::after,.sidebarResizing #sidebarResize::after{background:var(--accent)}
+  #sidebarResize:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  .sidebarResizing{cursor:col-resize;user-select:none} .sidebarResizing #viewport{pointer-events:none}
+  #sidebarEdge{position:relative;display:grid;place-items:center;width:100%;height:48px;padding:0;border:1px solid transparent;border-radius:5px;color:var(--accent);background:var(--theme-panel,#151e24)}
   #sidebarEdge:hover,#sidebarEdge:focus-visible{border-color:var(--accent)}
-  #sidebarEdge[aria-expanded=false]{left:0}
   #sidebarEdge[aria-expanded=false] svg{transform:rotate(180deg)}
-  .sidebarTabs{display:flex;gap:4px;margin-bottom:12px} .sidebarTabs button{flex:1;padding:6px 4px;font-size:12px;white-space:nowrap} .sidebarTabs [aria-selected=true]{border-color:var(--accent);color:var(--accent)}
+  .sidebarTabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px} .sidebarTabs button{flex:1;padding:6px 4px;font-size:12px;white-space:nowrap} .sidebarTabs [aria-selected=true]{border-color:var(--accent);color:var(--accent)}
+  #mapSidebar[data-atlas-routes]>:not(#atlasRoutes){display:none}
+  #atlasRoutes{overflow-wrap:anywhere} #atlasRoutes h2{margin-top:8px;color:var(--accent)}
+  #atlasRoutes label{display:grid;gap:4px;margin-bottom:8px} #atlasRoutes select{width:100%;min-width:0}
+  #atlasRouteSteps{padding-inline-start:1.6em} #atlasRouteSteps li{margin-block:6px} #atlasRouteSteps small{display:block;color:var(--accent)}
   #sideGuide:has(details:not([hidden]), #overlayStatus:not([hidden])) #guideEmpty{display:none}
   #sideGuide details{margin-bottom:8px;border:1px solid var(--edge);border-radius:7px;overflow-wrap:anywhere}
   #sideGuide summary{padding:12px;cursor:pointer;font-size:14px;font-weight:600;border-radius:6px}
@@ -181,9 +191,11 @@
   @media(max-width:1020px){
     header,footer{padding-block:6px} #zone{flex:1;max-width:44ch}
     #compactSidebar{display:grid;place-items:center;min-width:38px;min-height:36px;margin-inline-start:auto;padding:4px}
-    main,main.sidebarCollapsed{position:relative;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
-    main{--sidebar-width:min(420px,calc(100% - 38px))}
-    #mapSidebar{position:absolute;inset:0 auto 0 0;z-index:2;width:var(--sidebar-width);padding:0 10px 10px;overscroll-behavior:contain;box-shadow:6px 0 18px #0008;scroll-padding-top:54px}
+    main{--sidebar-gutter:24px}
+    main.sidebarCollapsed{grid-template-columns:minmax(0,1fr)}
+    .sidebarCollapsed #sidebarDivider{display:none}
+    #mapSidebar{padding:0 10px 10px;overscroll-behavior:contain;scroll-padding-top:54px}
+    #mapSidebar :is(input,select,button){max-width:100%}
     .sidebarTabs{position:sticky;top:0;z-index:1;background:#151e24;margin-bottom:8px;padding:10px 0 6px}
     #sideCharacter button,#sideCharacter select,#sideCharacter input{font-size:13px;padding:5px 7px} #sideCharacter .classSlot{grid-template-columns:minmax(0,1fr) 60px}
     footer{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
@@ -404,8 +416,21 @@
     <input id="height" type="range" aria-label="Height" disabled>
     <div class="row"><output id="heightValue" for="height">—</output><label>± <input id="band" type="number" aria-label="Height range either side" min="1" max="10000" value="20" disabled></label></div>
     </div>
+    <section id="atlasRoutes" aria-labelledby="atlasRoutesTitle" hidden>
+      <h2 id="atlasRoutesTitle">Atlas routes</h2>
+      <form id="atlasRouteForm">
+        <label>From <select id="atlasRouteFrom" required disabled></select></label>
+        <label>To <select id="atlasRouteTo" required disabled></select></label>
+        <div class="row"><button id="atlasRouteShow" type="submit" disabled>Show route</button><button id="atlasRouteClear" type="button" disabled>Clear</button></div>
+      </form>
+      <p id="atlasRouteInfo" role="status">Loading routes…</p>
+      <ol id="atlasRouteSteps" aria-label="Route steps"></ol>
+    </section>
   </aside>
-  <button id="sidebarEdge" type="button" aria-label="Hide sidebar" title="Hide sidebar" aria-controls="mapSidebar" aria-expanded="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div id="sidebarDivider">
+    <div id="sidebarResize" role="separator" tabindex="0" aria-label="Resize sidebar" aria-orientation="vertical" aria-controls="mapSidebar" title="Drag to resize sidebar"></div>
+    <button id="sidebarEdge" type="button" aria-label="Hide sidebar" title="Hide sidebar" aria-controls="mapSidebar" aria-expanded="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  </div>
   <section id="viewport" aria-label="Map view">
     <iframe id="atlasFrame" title="Norrath Atlas" hidden></iframe>
     <canvas id="map" tabindex="0" aria-label="Zone map. Arrow keys pan, plus and minus zoom, Home fits map."></canvas>
@@ -1092,14 +1117,74 @@ for (const [id,art] of Object.entries(actionIcons)) {
 }
 const sidebarTabs=['tabFind','tabGuide','tabCharacter'].map($);
 const sidebarKey='freeport-sidebar-hidden';
+const sidebarWidthKey='freeport-sidebar-width';
+const sidebarLayout=$('mapLayout'), sidebar=$('mapSidebar'), sidebarResize=$('sidebarResize');
 const compactLayout=matchMedia('(max-width:1020px)');
-let desktopSidebarCollapsed=false, compactSidebarCollapsed=true;
-try {desktopSidebarCollapsed=localStorage.getItem(sidebarKey)==='true';} catch {}
+let desktopSidebarCollapsed=false, compactSidebarCollapsed=true, preferredSidebarWidth=0, sidebarDrag=null;
+try {
+  desktopSidebarCollapsed=localStorage.getItem(sidebarKey)==='true';
+  const saved=Number(localStorage.getItem(sidebarWidthKey));
+  if (Number.isFinite(saved) && saved>0) preferredSidebarWidth=saved;
+} catch {}
+function sidebarWidthBounds() {
+  const available=sidebarLayout.clientWidth;
+  const min=Math.min(260,Math.floor(available*.44));
+  const max=Math.min(760,Math.floor(available*.65));
+  const initial=compactLayout.matches?Math.min(360,available*.50):Math.max(360,Math.min(460,available*.30));
+  return {min,max,initial};
+}
+function applySidebarWidth(requested=preferredSidebarWidth) {
+  const {min,max,initial}=sidebarWidthBounds();
+  const width=Math.max(min,Math.min(max,Math.round(requested || initial)));
+  sidebarLayout.style.setProperty('--sidebar-width',`${width}px`);
+  for (const [name,value] of Object.entries({valuemin:min,valuemax:max,valuenow:width,valuetext:`${width} pixels`})) {
+    sidebarResize.setAttribute(`aria-${name}`,String(value));
+  }
+  return width;
+}
+function rememberSidebarWidth(width) {
+  preferredSidebarWidth=width;
+  try {localStorage.setItem(sidebarWidthKey,String(width));} catch {}
+}
+sidebarResize.addEventListener('pointerdown',event=>{
+  if (!event.isPrimary || event.button!==0 || sidebarDrag) return;
+  sidebarResize.focus();
+  sidebarResize.setPointerCapture(event.pointerId);
+  sidebarDrag={id:event.pointerId,startX:event.clientX,initial:sidebar.offsetWidth,width:null};
+  sidebarLayout.classList.add('sidebarResizing');
+  event.preventDefault();
+});
+sidebarResize.addEventListener('pointermove',event=>{
+  if (sidebarDrag?.id!==event.pointerId) return;
+  const delta=event.clientX-sidebarDrag.startX;
+  if (delta || sidebarDrag.width!==null) sidebarDrag.width=applySidebarWidth(sidebarDrag.initial+delta);
+});
+sidebarResize.addEventListener('lostpointercapture',event=>{
+  if (sidebarDrag?.id!==event.pointerId) return;
+  if (sidebarDrag.width!==null) rememberSidebarWidth(sidebarDrag.width);
+  sidebarDrag=null;sidebarLayout.classList.remove('sidebarResizing');
+});
+sidebarResize.addEventListener('keydown',event=>{
+  const {min,max}=sidebarWidthBounds(), width=sidebar.offsetWidth;
+  const next={ArrowLeft:width-16,ArrowRight:width+16,Home:min,End:max}[event.key];
+  if (next===undefined) return;
+  event.preventDefault();rememberSidebarWidth(applySidebarWidth(next));
+});
+new ResizeObserver(()=>applySidebarWidth(sidebarDrag?.width ?? preferredSidebarWidth)).observe(sidebarLayout);
 function setSidebarCollapsed(collapsed, remember=true) {
-  $('mapSidebar').hidden=collapsed;$('mapLayout').classList.toggle('sidebarCollapsed',collapsed);
+  if (collapsed && sidebarDrag) sidebarResize.releasePointerCapture(sidebarDrag.id);
+  if (collapsed && (sidebar.contains(document.activeElement) || $('sidebarDivider').contains(document.activeElement))) {
+    (compactLayout.matches?$('compactSidebar'):$('sidebarEdge')).focus();
+  }
+  sidebar.hidden=sidebarResize.hidden=collapsed;sidebarLayout.classList.toggle('sidebarCollapsed',collapsed);
   const label=collapsed?'Show sidebar':'Hide sidebar';
   for (const id of ['compactSidebar','sidebarEdge']) {
     const button=$(id);button.title=label;button.setAttribute('aria-label',label);button.setAttribute('aria-expanded',String(!collapsed));
+  }
+  if (sidebar.hasAttribute('data-atlas-routes')) {
+    sendAtlasRouteMessage('eql-atlas-route-panel',{open:!collapsed});
+    if (!collapsed) sendAtlasRouteMessage('eql-atlas-route-request');
+    return;
   }
   if (!remember) return;
   if (compactLayout.matches) compactSidebarCollapsed=collapsed;
@@ -1133,8 +1218,8 @@ $('sidebarTabs').onkeydown=event=>{
 $('compactSidebar').onclick=$('sidebarEdge').onclick=()=>setSidebarCollapsed(!$('mapSidebar').hidden);
 const applySidebarLayout=()=>{
   const collapsed=compactLayout.matches?compactSidebarCollapsed:desktopSidebarCollapsed;
-  if (collapsed && $('mapSidebar').contains(document.activeElement)) (compactLayout.matches?$('compactSidebar'):$('toolsToggle')).focus();
-  setSidebarCollapsed(collapsed,false);
+  applySidebarWidth();
+  if (!sidebar.hasAttribute('data-atlas-routes')) setSidebarCollapsed(collapsed,false);
 };
 compactLayout.addEventListener('change',applySidebarLayout);applySidebarLayout();
 $('mapSidebar').addEventListener('keydown',event=>{
@@ -17730,6 +17815,8 @@ function openAtlas() {
   if ($('routeDialog').open) $('routeDialog').close();
   frame.hidden=false;
   $('viewport').setAttribute('data-atlas-open','');
+  sidebar.setAttribute('data-atlas-routes','');$('atlasRoutes').hidden=false;
+  setSidebarCollapsed(true,false);
   if (!frame.hasAttribute('src')) frame.src=url;
   frame.focus();
 }
@@ -17738,8 +17825,44 @@ function closeAtlas() {
   if (frame.hidden) return;
   frame.hidden=true;
   $('viewport').removeAttribute('data-atlas-open');
+  sidebar.removeAttribute('data-atlas-routes');$('atlasRoutes').hidden=true;applySidebarLayout();
   $('map').focus();
 }
+function atlasMessageOrigin() {return window.eqDesktop?'eql-atlas://local':location.origin;}
+function sendAtlasRouteMessage(type,fields={}) {
+  const frame=$('atlasFrame');
+  if (!frame.hidden) frame.contentWindow?.postMessage({type,...fields},atlasMessageOrigin());
+}
+function updateAtlasRouteZones(data) {
+  const zones=Array.isArray(data.zones)?data.zones.filter(z=>z && typeof z.id==='string' && typeof z.name==='string'):[];
+  const picks=[['','Select a zone'],...zones.map(({id,name})=>[id,`${name} (${id})`])];
+  for (const [id,fallback] of [['atlasRouteFrom','freportw'],['atlasRouteTo','qeynos']]) {
+    const select=$(id), previous=select.value;
+    options(select,picks);
+    if (zones.some(z=>z.id===previous)) select.value=previous;
+    else if (zones.some(z=>z.id===fallback)) select.value=fallback;
+    select.disabled=!zones.length;
+  }
+  $('atlasRouteShow').disabled=$('atlasRouteClear').disabled=!zones.length;
+  const info=$('atlasRouteInfo');
+  if (data.error || info.textContent==='Loading routes…') info.textContent=data.error || '';
+}
+function showAtlasRouteResult(data) {
+  $('atlasRouteInfo').textContent=typeof data.message==='string'?data.message:'';
+  const list=$('atlasRouteSteps');list.replaceChildren();
+  for (const step of Array.isArray(data.steps)?data.steps:[]) {
+    if (!step || typeof step.name!=='string') continue;
+    const item=document.createElement('li');item.textContent=step.name;
+    if (typeof step.stop==='string' && step.stop) {
+      const stop=document.createElement('small');stop.textContent=`Stop: ${step.stop}`;item.append(stop);
+    }
+    list.append(item);
+  }
+}
+$('atlasRouteForm').onsubmit=event=>{
+  event.preventDefault();sendAtlasRouteMessage('eql-atlas-route-show',{from:$('atlasRouteFrom').value,to:$('atlasRouteTo').value});
+};
+$('atlasRouteClear').onclick=()=>sendAtlasRouteMessage('eql-atlas-route-clear');
 $('openWorldMap').onclick=$('mapWorldMap').onclick=$('menuWorldMap').onclick=openAtlas;
 $('worldMapConnectedOnly').onchange=()=>{renderWorldMap();zoomWorldMap(1);};
 $('worldMapTiles').onchange=renderWorldMap;
@@ -21250,10 +21373,15 @@ async function openAtlasZone(key) {
 }
 window.addEventListener('message',event=>{
   const frame=$('atlasFrame');
-  const origin=window.eqDesktop?'eql-atlas://local':location.origin;
-  if (frame.hidden || event.source!==frame.contentWindow || event.origin!==origin) return;
+  if (frame.hidden || event.source!==frame.contentWindow || event.origin!==atlasMessageOrigin()) return;
   if (event.data?.type==='eql-atlas-close') closeAtlas();
   if (event.data?.type==='eql-atlas-zone' && typeof event.data.zone==='string') void openAtlasZone(event.data.zone);
+  if (event.data?.type==='eql-atlas-route-zones') updateAtlasRouteZones(event.data);
+  if (event.data?.type==='eql-atlas-route-result') showAtlasRouteResult(event.data);
+  if (event.data?.type==='eql-atlas-routes-toggle') {
+    const open=sidebar.hidden;setSidebarCollapsed(!open,false);
+    if (open) ($('atlasRouteFrom').disabled?$('sidebarEdge'):$('atlasRouteFrom')).focus();
+  }
 });
 void openAtlasZone(new URLSearchParams(location.search).get('zone'));
 </script>

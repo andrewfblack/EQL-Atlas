@@ -12,34 +12,38 @@
     h1 { margin: 4px 0 0; font: 600 1.5rem Georgia, serif; color: #f0dfaf; }
     .meta { color: #9fb3bd; font-size: .85rem; }
     .head-left { flex: 1 1 260px; }
-    .toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:.9rem; }
-    .toolbar button, .toolbar .btn {
+    button, #atlasTools summary {
       font: inherit; padding: .35rem .7rem; border: 1px solid #4b575b; border-radius: .35rem;
       background: #1c292d; color: #ecf2ef; cursor: pointer;
     }
-    .toolbar button:hover { background: #26363b; }
-    .toolbar button.active { background: #35545a; border-color: #7ab8c4; color: #fff; }
-    .toolbar label { display:inline-flex; align-items:center; gap:.35rem; cursor:pointer; }
-    #routeBar {
-      display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px;
-      padding: 8px 14px; background:#121a20; border-bottom:1px solid #36444a; font-size:.88rem;
-    }
-    #routeBar label { display:inline-flex; align-items:center; gap:6px; color:#c8d6de; }
-    #routeBar select {
-      padding:.3rem .4rem; background:#11181d; color:#ecf2ef; border:1px solid #4b575b; border-radius:4px; font:inherit; max-width: 18rem;
-    }
-    #routeBar button {
-      font: inherit; padding: .32rem .65rem; border: 1px solid #4b575b; border-radius: .35rem;
-      background: #1c292d; color: #ecf2ef; cursor: pointer;
-    }
-    #routeBar button:hover { background:#26363b; }
-    #routeBar .muted { color:#9fb3bd; font-size:.82rem; }
-    #wrap { position: relative; height: calc(100vh - 148px); min-height: 55vh; }
+    button:hover, #atlasTools summary:hover { background: #26363b; }
+    body { display:flex; flex-direction:column; }
+    #atlasLayout { display:flex; flex:1; min-height:0; }
+    #routeSidebar { flex:0 0 clamp(145px,32vw,340px); min-width:0; padding:12px; overflow:auto; background:#121a20; border-right:1px solid #36444a; font-size:.88rem; overflow-wrap:anywhere; }
+    #routeSidebar h2 { margin:0 0 8px; color:#f0dfaf; font-size:1rem; }
+    #routeSidebar label { display:grid; gap:4px; margin-bottom:8px; }
+    #routeSidebar select { width:100%; min-width:0; padding:.3rem .4rem; background:#11181d; color:#ecf2ef; border:1px solid #4b575b; border-radius:4px; font:inherit; }
+    #routeSidebar .buttons { display:flex; flex-wrap:wrap; gap:6px; }
+    #routeSteps { padding-inline-start:1.6em; }
+    #routeSteps li { margin-block:6px; }
+    #routeSteps small { display:block; color:#a4dce9; }
+    #wrap { position:relative; flex:1; min-width:0; }
     #viewer { position:absolute; inset:0; background: #1a1510; }
+    #atlasControls { position:absolute; top:8px; right:8px; display:grid; justify-items:end; gap:4px; z-index:21; font-size:.86rem; }
+    #atlasTools summary, #routeToggle { display:grid; place-items:center; width:38px; height:38px; padding:0; color:#a4dce9; }
+    #atlasControls svg { width:20px; height:20px; }
+    #atlasTools summary { list-style:none; }
+    #atlasTools summary::-webkit-details-marker { display:none; }
+    #atlasTools[open] summary, #routeToggle[aria-expanded=true] { border-color:#7ab8c4; }
+    #atlasOptions { position:absolute; top:100%; right:0; display:grid; gap:7px; width:max-content; padding:10px; border:1px solid #4b575b; border-radius:6px; background:#141c22; }
+    #atlasOptions label { display:flex; align-items:center; justify-content:space-between; gap:12px; cursor:pointer; }
+    #atlasOptions input[role=switch] { appearance:none; display:grid; align-items:center; width:36px; height:21px; margin:0; padding:2px; border:1px solid #4b575b; border-radius:20px; background:#10141b; cursor:pointer; }
+    #atlasOptions input[role=switch]::before { content:''; width:15px; height:15px; border-radius:50%; background:#b8c8d0; }
+    #atlasOptions input[role=switch]:checked { border-color:#a4dce9; background:#a4dce9; }
+    #atlasOptions input[role=switch]:checked::before { justify-self:end; background:#1c292d; }
+    #atlasControls :focus-visible { outline:2px solid #a4dce9; outline-offset:2px; }
     #status { padding: 6px 14px; font-size: .82rem; color: #9fb3bd; background: #141c22; border-top: 1px solid #36444a; min-height: 32px; }
-    body.embedded { display:flex; flex-direction:column; }
     .embedded .meta { display:none; }
-    .embedded #wrap { flex:1 0 180px; height:auto; min-height:0; }
 
     /* Labels */
     .zone-label {
@@ -126,21 +130,31 @@
       <h1>Norrath Atlas</h1>
       <div class="meta">32,768 &times; 26,369 px &middot; 512 px JPEG tiles &middot; Deep Zoom</div>
     </div>
-    <div class="toolbar">
-      <label><input type="checkbox" id="toggleLabels" checked> Labels</label>
-      <label><input type="checkbox" id="toggleEdit"> Edit labels</label>
-      <button type="button" id="fitBtn">Fit</button>
-    </div>
   </header>
-  <div id="routeBar">
-    <label>From <select id="routeFrom"><option value="">(select)</option></select></label>
-    <label>To <select id="routeTo"><option value="">(select)</option></select></label>
-    <button type="button" id="routeShow">Show route</button>
-    <button type="button" id="routeClear">Clear</button>
-    <span id="routeInfo" class="muted"></span>
-  </div>
+  <div id="atlasLayout">
+  <aside id="routeSidebar" aria-labelledby="routeTitle" hidden>
+    <h2 id="routeTitle">Atlas routes</h2>
+    <form id="routeForm">
+      <label>From <select id="routeFrom" required></select></label>
+      <label>To <select id="routeTo" required></select></label>
+      <div class="buttons"><button type="submit" id="routeShow" disabled>Show route</button><button type="button" id="routeClear" disabled>Clear</button></div>
+    </form>
+    <p id="routeInfo" role="status">Loading routes…</p>
+    <ol id="routeSteps" aria-label="Route steps"></ol>
+  </aside>
   <div id="wrap">
     <div id="viewer"></div>
+    <div id="atlasControls" role="group" aria-label="Atlas controls">
+      <button type="button" id="routeToggle" aria-label="Routes" title="Routes" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h8a4 4 0 0 1 0 8H8a2 2 0 0 0 0 4h8"/><circle cx="5.5" cy="6" r="2.5"/><circle cx="18.5" cy="18" r="2.5"/></svg></button>
+      <details id="atlasTools">
+        <summary aria-label="Atlas options" title="Atlas options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 6h3m4 0h11M3 12h11m4 0h3M3 18h5m4 0h9"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg></summary>
+        <div id="atlasOptions">
+          <label>Labels <input type="checkbox" role="switch" id="toggleLabels" checked></label>
+          <label>Edit labels <input type="checkbox" role="switch" id="toggleEdit"></label>
+          <button type="button" id="fitBtn">Fit</button>
+        </div>
+      </details>
+    </div>
     <div id="editorPanel" aria-label="Label editor">
       <h2>Label editor</h2>
       <div class="muted" id="selNone">Click a label on the map to select it. Drag to move.</div>
@@ -181,6 +195,7 @@
       <div class="muted">Edits auto-save to your browser (local draft). Use Export JSON to download a file you can commit.</div>
     </div>
   </div>
+  </div>
   <div id="status">Loading viewer…</div>
 
   <script src="vendor/openseadragon/openseadragon.min.js"></script>
@@ -203,6 +218,7 @@
       tileSources: "norrath-atlas-32k.dzi",
       showNavigator: true,
       navigatorPosition: "BOTTOM_RIGHT",
+      showHomeControl: false,
       showRotationControl: false
     });
 
@@ -471,6 +487,8 @@
     }
     // ---- Route guidance ----
     var zoneExits = null; // {zone: [to,...]}
+    var travelStops = new Map();
+    var routeDataError = '';
     var zoneNames = {};   // id -> display name (from labels)
     var routeOverlay = null;
 
@@ -490,6 +508,14 @@
         Object.keys(dests).forEach(function (to) {
           if (to === from) return;
           if (g[from].indexOf(to) === -1) g[from].push(to);
+          var value = dests[to];
+          var exits = Array.isArray(value[0]) ? value : [value];
+          var modes = exits.map(function (exit) { return exit[3]; });
+          if (modes.length && modes.every(function (mode) { return /^(boat|translocator)\b/i.test(mode || ''); })) {
+            travelStops.set(from + ':' + to, modes.indexOf('boat or translocator') !== -1 ||
+              (modes.some(function (mode) { return /^boat/.test(mode); }) && modes.indexOf('translocator') !== -1) ? 'Boat or translocator' :
+              modes.indexOf('translocator') !== -1 ? 'Translocator' : modes.indexOf('boat') !== -1 ? 'Boat' : 'Boat (unconfirmed)');
+          }
         });
         // ensure destination-only zones appear in graph keys for route targets
         Object.keys(dests).forEach(function (to) { if (!g[to]) g[to] = []; });
@@ -501,8 +527,15 @@
       return zoneNames[id] || id;
     }
 
-    function populateRouteSelects() {
+    function publishRouteZones() {
+      if (!zoneExits && !routeDataError) return;
       var zones = Object.keys(zoneExits || {}).sort(function (a,b) { return prettyZone(a).localeCompare(prettyZone(b)); });
+      if (embedded) {
+        notifyApp({type:'eql-atlas-route-zones',error:routeDataError,zones:zones.map(function (id) { return {id:id,name:prettyZone(id)}; })});
+        return;
+      }
+      document.getElementById('routeInfo').textContent = routeDataError;
+      document.getElementById('routeShow').disabled = document.getElementById('routeClear').disabled = !zones.length;
       var fromSel = document.getElementById('routeFrom');
       var toSel = document.getElementById('routeTo');
       var prevFrom = fromSel.value, prevTo = toSel.value;
@@ -519,8 +552,8 @@
       fill(fromSel, prevFrom);
       fill(toSel, prevTo);
       // prefill common default if empty
-      if (!fromSel.value && zoneExits['freportw']) fromSel.value = 'freportw';
-      if (!toSel.value && zoneExits['qeynos']) toSel.value = 'qeynos';
+      if (!fromSel.value && zoneExits?.freportw) fromSel.value = 'freportw';
+      if (!toSel.value && zoneExits?.qeynos) toSel.value = 'qeynos';
     }
 
     function bfsRoute(start, goal) {
@@ -551,8 +584,20 @@
     function clearRoute() {
       overlays.forEach(function (o) { o.el.classList.remove('route-dim','route-hit'); });
       if (routeOverlay) { try { viewer.removeOverlay(routeOverlay); } catch (e) {} routeOverlay = null; }
-      document.getElementById('routeInfo').textContent = '';
+      publishRouteResult('', []);
       applyLabelVisibility();
+    }
+
+    function publishRouteResult(message, steps) {
+      if (embedded) { notifyApp({type:'eql-atlas-route-result',message:message,steps:steps}); return; }
+      document.getElementById('routeInfo').textContent = message;
+      var list = document.getElementById('routeSteps');
+      list.replaceChildren();
+      steps.forEach(function (step) {
+        var item = document.createElement('li'); item.textContent = step.name;
+        if (step.stop) { var stop = document.createElement('small'); stop.textContent = 'Stop: ' + step.stop; item.append(stop); }
+        list.append(item);
+      });
     }
 
     function drawRouteLine(path) {
@@ -603,30 +648,57 @@
       routeOverlay = svg;
     }
 
-    function showRoute() {
-      var from = document.getElementById('routeFrom').value;
-      var to = document.getElementById('routeTo').value;
+    function showRoute(from, to) {
+      if (!zoneExits) return;
       clearRoute();
-      if (!from || !to) { document.getElementById('routeInfo').textContent = 'Pick a start and destination.'; return; }
+      if (!from || !to) { publishRouteResult('Pick a start and destination.', []); return; }
       var path = bfsRoute(from, to);
-      if (!path) { document.getElementById('routeInfo').textContent = 'No route found between ' + prettyZone(from) + ' and ' + prettyZone(to) + '.'; return; }
+      if (!path) { publishRouteResult('No route found between ' + prettyZone(from) + ' and ' + prettyZone(to) + '.', []); return; }
       var routeSet = {};
       path.forEach(function (id) { routeSet[id] = true; });
       overlays.forEach(function (o, id) {
         if (routeSet[id]) { o.el.classList.add('route-hit'); o.el.classList.remove('hidden'); o.el.style.display = ''; }
         else { o.el.classList.add('route-dim'); }
       });
+      applyLabelVisibility();
       drawRouteLine(path);
-      var names = path.map(function (id, i) { return (i+1) + '. ' + prettyZone(id); });
-      document.getElementById('routeInfo').textContent = 'Route (' + path.length + ' zones): ' + names.join(' → ');
+      publishRouteResult(path.length === 1 ? 'You’re already in the destination zone.' : 'Route · ' + path.length + ' zones', path.map(function (id, i) {
+        return {name:prettyZone(id),stop:i + 1 < path.length ? travelStops.get(id + ':' + path[i + 1]) || '' : ''};
+      }));
     }
 
     // UI wiring
-    document.getElementById('routeShow').addEventListener('click', showRoute);
+    var routeToggle = document.getElementById('routeToggle');
+    if (!embedded) routeToggle.setAttribute('aria-controls','routeSidebar');
+    routeToggle.addEventListener('click', function () {
+      document.getElementById('atlasTools').open = false;
+      if (embedded) { notifyApp({type:'eql-atlas-routes-toggle'}); return; }
+      var side = document.getElementById('routeSidebar');
+      var open = side.hidden;
+      side.hidden = !open;
+      routeToggle.setAttribute('aria-expanded',String(open));
+      if (open) document.getElementById('routeFrom').focus();
+    });
+    if (embedded) window.addEventListener('message',function (event) {
+      if (event.source !== window.parent || (desktopAtlas ? !['null','file://'].includes(event.origin) : event.origin !== location.origin)) return;
+      var data = event.data;
+      if (data?.type === 'eql-atlas-route-panel') routeToggle.setAttribute('aria-expanded',String(data.open === true));
+      if (data?.type === 'eql-atlas-route-request') publishRouteZones();
+      if (data?.type === 'eql-atlas-route-show' && typeof data.from === 'string' && typeof data.to === 'string') showRoute(data.from,data.to);
+      if (data?.type === 'eql-atlas-route-clear') clearRoute();
+    });
+    document.getElementById('routeForm').addEventListener('submit',function (event) {
+      event.preventDefault();
+      showRoute(document.getElementById('routeFrom').value,document.getElementById('routeTo').value);
+    });
     document.getElementById('routeClear').addEventListener('click', clearRoute);
     document.getElementById('toggleLabels').addEventListener('change', applyLabelVisibility);
     document.getElementById('toggleEdit').addEventListener('change', function (e) { setEditMode(e.target.checked); });
-    document.getElementById('fitBtn').addEventListener('click', function () { viewer.viewport.goHome(); });
+    document.getElementById('fitBtn').addEventListener('click', function () {
+      if (viewer.viewport) viewer.viewport.goHome();
+      document.getElementById('atlasTools').open = false;
+      document.querySelector('#atlasTools summary').focus();
+    });
 
     document.getElementById('applyLbl').addEventListener('click', function () {
       if (!selectedId) return;
@@ -757,11 +829,11 @@
       }
       try {
         await loadExits();
-        populateRouteSelects();
       } catch (err) {
         console.error(err);
-        document.getElementById('routeInfo').textContent = 'Route data unavailable: ' + err.message;
+        routeDataError = 'Route data unavailable: ' + err.message;
       }
+      publishRouteZones();
     });
     viewer.addHandler('open-failed', function (e) {
       setStatus('Open failed: ' + (e.message || (e.source && e.source.error) || 'unknown error'), true);
