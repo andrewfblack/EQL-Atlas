@@ -129,8 +129,16 @@ jobs:
           security set-keychain-settings -lut 3600 "$keychain"
           security unlock-keychain -p "$password" "$keychain"
           if ! security import "$work/signing.p12" -k "$keychain" -P "$APPLE_CERTIFICATE_PASSWORD" -T /usr/bin/codesign; then
-            echo '::error::macOS Keychain rejected the PKCS#12 even though OpenSSL verified it.'
-            exit 1
+            # Some Keychain versions reject OpenSSL 3's PKCS#12 encoding.
+            # Keep the original export encrypted and import its components only on this runner.
+            echo 'Keychain rejected the verified PKCS#12; importing its certificate and RSA key separately.'
+            "$openssl_bin" pkcs12 -in "$work/signing.p12" -passin env:APPLE_CERTIFICATE_PASSWORD -clcerts -nokeys -out "$work/certificate.pem"
+            "$openssl_bin" x509 -in "$work/certificate.pem" -outform DER -out "$work/certificate.cer"
+            "$openssl_bin" pkcs12 -in "$work/signing.p12" -passin env:APPLE_CERTIFICATE_PASSWORD -nocerts -noenc \
+              | "$openssl_bin" rsa -traditional -out "$work/private.pem"
+            security import "$work/certificate.cer" -k "$keychain" -t cert -f x509
+            security import "$work/private.pem" -k "$keychain" -t priv -f openssl -x -T /usr/bin/codesign
+            rm -f "$work/private.pem"
           fi
           security list-keychains -d user -s "$keychain" "$HOME/Library/Keychains/login.keychain-db"
           security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" > /dev/null
