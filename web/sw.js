@@ -1,12 +1,14 @@
 const shell = new URL('app.html', self.registration.scope).href;
 const cacheName = `eql-map-tools-shell-2:${self.registration.scope}`;
 const atlasRoot = new URL('maps/world/', self.registration.scope).href;
-const atlasCache = `eql-map-tools-atlas-1:${self.registration.scope}`;
+const atlasCache = `eql-map-tools-atlas-18:${self.registration.scope}`;
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache=>cache.add(new Request(shell,{cache:'reload'}))).then(()=>self.skipWaiting()));
 });
 self.addEventListener('activate', event => event.waitUntil(Promise.all([
-  caches.delete(`eql-map-tools-shell-1:${self.registration.scope}`), self.clients.claim(),
+  caches.delete(`eql-map-tools-shell-1:${self.registration.scope}`),
+  ...Array.from({length:17},(_,i)=>caches.delete(`eql-map-tools-atlas-${i+1}:${self.registration.scope}`)),
+  self.clients.claim(),
 ])));
 self.addEventListener('fetch', event => {
   const {request}=event;

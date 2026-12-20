@@ -75,6 +75,9 @@
     .zone-label.tier-0 .dot { width: 11px; height: 11px; }
     .zone-label.tier-1 { color: #f6e7b2; font-size: 24px; letter-spacing: .04em; }
     .zone-label.tier-1 .dot { width: 10px; height: 10px; }
+    .zone-label.water-label { color:#c1dce3; font-size:16px; font-style:italic; letter-spacing:.06em; cursor:default; }
+    .water-label .dot { display:none; }
+    .edit-mode .water-label { cursor:grab; }
     .zone-label.tier-2 { color: #ffe9c2; font-size: 20px; }
     .zone-label.tier-2 .dot { width: 9px; height: 9px; }
     .zone-label.tier-3 { color: #fff6df; font-size: 14px; }
@@ -128,7 +131,7 @@
     <div class="head-left">
       <a id="atlasHome" href="./index.html">Home</a>
       <h1>Norrath Atlas</h1>
-      <div class="meta">32,768 &times; 26,369 px &middot; 512 px JPEG tiles &middot; Deep Zoom</div>
+      <div class="meta">32,768 &times; 26,374 px &middot; 512 px JPEG tiles &middot; Deep Zoom</div>
     </div>
   </header>
   <div id="atlasLayout">
@@ -205,17 +208,16 @@
     function setStatus(msg, err) { statusEl.textContent = msg; statusEl.style.color = err ? '#ff8a8a' : '#9fb3bd'; }
     if (!window.OpenSeadragon) { setStatus('Error: OpenSeadragon library did not load.', true); return; }
 
-    // The deep-zoom image is an upscaled version of the 1398x1125 source.
-    // Label coordinates are stored in source-image space for compatibility.
-    var SRC_W = 1398, SRC_H = 1125;
-    var IMG_W = 32768, IMG_H = 26369;
-    var LABELS_URL = 'norrath-atlas-labels.json';
-    var DRAFT_KEY = 'norrath-atlas-labels-draft-v2';
+    // The satellite artwork follows the bounds of the 1476×1188 reference.
+    var SRC_W = 1476, SRC_H = 1188;
+    var IMG_W = 32768, IMG_H = 26374;
+    var LABELS_URL = 'norrath-atlas-labels.json?art=satellite-19';
+    var DRAFT_KEY = 'norrath-atlas-labels-draft-satellite-v1';
 
     var viewer = OpenSeadragon({
       id: "viewer",
       prefixUrl: "vendor/openseadragon/images/",
-      tileSources: "norrath-atlas-32k.dzi",
+      tileSources: "norrath-atlas-32k.dzi?art=satellite-19",
       showNavigator: true,
       navigatorPosition: "BOTTOM_RIGHT",
       showHomeControl: false,
@@ -241,25 +243,9 @@
 
     function loadDraft() {
       try {
-        var raw = localStorage.getItem(DRAFT_KEY);
-        if (raw) return JSON.parse(raw);
-        // migrate v1 (0=continent,1=zone/city,2=dungeon) -> v2
-        var old = localStorage.getItem('norrath-atlas-labels-draft-v1');
-        if (old) {
-          var data = JSON.parse(old);
-          if (data && Array.isArray(data.labels)) {
-            var cityIds = { 'city-Qeynos':1,'city-Freeport':1,'city-Neriak':1,'city-Felwithe':1,'city-Kaladim':1,'city-Cabilis':1,'city-Erudin':1,'city-Guk':1 };
-            data.labels.forEach(function (l) {
-              var t = Number(l.tier || 0);
-              if (t === 0) { l.tier = 0; l.type = 'continent'; }
-              else if (t === 2) { l.tier = 4; l.type = 'dungeon'; }
-              else if (t === 1 && (cityIds[l.id] || String(l.id).indexOf('city-') === 0)) { l.tier = 2; l.type = 'city'; }
-              else { l.tier = 3; l.type = 'zone'; }
-            });
-            return data;
-          }
-        }
-        return null;
+        // Keep older drafts intact, but never apply their coordinates to this artwork.
+        var data = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+        return data?.imageWidth === SRC_W && data?.imageHeight === SRC_H ? data : null;
       } catch (e) { return null; }
     }
     function saveDraft() {
@@ -288,12 +274,14 @@
     }
 
     function labelPlacement(rec) {
+      if (rec.type === 'water') return OpenSeadragon.Placement.CENTER;
       return (rec.dotSide === 'left') ? OpenSeadragon.Placement.LEFT : OpenSeadragon.Placement.RIGHT;
     }
 
     function makeLabelElement(rec) {
       var el = document.createElement('div');
       el.className = 'zone-label tier-' + (rec.tier || 0);
+      el.classList.toggle('water-label',rec.type === 'water');
       el.dataset.id = rec.id;
       el.title = rec.id;
       var name = document.createElement('span');
@@ -405,11 +393,21 @@
       'city-Qeynos':'qeynos','city-Freeport':'freportw','city-Neriak':'neriaka','city-Felwithe':'felwithea',
       'city-Kaladim':'kaladima','city-Cabilis':'cabeast','city-Erudin':'erudnext','city-Guk':'guktop'
     };
+    var ROUTE_CITY = {
+      qeynos:'city-Qeynos',qeynos2:'city-Qeynos',freportw:'city-Freeport',freportn:'city-Freeport',freporte:'city-Freeport',
+      neriaka:'city-Neriak',neriakb:'city-Neriak',neriakc:'city-Neriak',felwithea:'city-Felwithe',felwitheb:'city-Felwithe',
+      kaladima:'city-Kaladim',kaladimb:'city-Kaladim',cabeast:'city-Cabilis',cabwest:'city-Cabilis',
+      erudnext:'city-Erudin',erudnint:'city-Erudin',guktop:'city-Guk',gukbottom:'city-Guk'
+    };
+
+    function routeLabel(id) {
+      return overlays.has(id) ? id : ROUTE_CITY[id];
+    }
 
     function zoneForLabel(rec) {
       if (!rec) return null;
       if (rec.mapZone) return rec.mapZone;
-      if (String(rec.id).indexOf('c-') === 0) return null;
+      if (String(rec.id).indexOf('c-') === 0 || String(rec.id).indexOf('feature-') === 0) return null;
       if (CITY_ZONE[rec.id]) return CITY_ZONE[rec.id];
       return rec.id;
     }
@@ -605,7 +603,7 @@
       if (routeOverlay) { try { viewer.removeOverlay(routeOverlay); } catch (e) {} routeOverlay = null; }
       var pts = [];
       path.forEach(function (id) {
-        var o = overlays.get(id);
+        var o = overlays.get(routeLabel(id));
         if (o) pts.push({ id: id, x: o.rec.x, y: o.rec.y });
       });
       if (pts.length < 2) return;
@@ -655,7 +653,7 @@
       var path = bfsRoute(from, to);
       if (!path) { publishRouteResult('No route found between ' + prettyZone(from) + ' and ' + prettyZone(to) + '.', []); return; }
       var routeSet = {};
-      path.forEach(function (id) { routeSet[id] = true; });
+      path.forEach(function (id) { routeSet[routeLabel(id)] = true; });
       overlays.forEach(function (o, id) {
         if (routeSet[id]) { o.el.classList.add('route-hit'); o.el.classList.remove('hidden'); o.el.style.display = ''; }
         else { o.el.classList.add('route-dim'); }
@@ -716,7 +714,7 @@
       var dotChanged = (rec.dotSide || 'right') !== newDot;
       rec.name = newName || newId;
       rec.tier = newTier;
-      rec.type = TIER_TYPES[newTier] || 'zone';
+      if (rec.type !== 'water' && rec.type !== 'landmark') rec.type = TIER_TYPES[newTier] || 'zone';
       rec.dotSide = newDot;
       rec.id = newId;
       if (dotChanged || oldId !== newId) {
@@ -794,6 +792,7 @@
         var text = await file.text();
         var data = JSON.parse(text);
         if (!data || !Array.isArray(data.labels)) throw new Error('Invalid labels JSON (missing labels array).');
+        if (data.imageWidth !== SRC_W || data.imageHeight !== SRC_H) throw new Error('These labels use a different atlas coordinate system.');
         labelData = data;
         rebuildOverlays();
         saveDraft();
