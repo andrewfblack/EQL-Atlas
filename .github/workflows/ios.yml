@@ -1,0 +1,66 @@
+name: Build EQL Atlas for iOS
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'ios/**'
+      - 'web/norrath-atlas-32k_files/**'
+      - 'web/norrath-atlas-labels.json'
+      - 'web/zone-exits.json'
+      - 'pages-maps/*-overview.png'
+      - 'pages-maps/*-overview.json'
+      - '.github/workflows/ios.yml'
+permissions:
+  contents: read
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    name: iOS (compile check)
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Bundle Atlas tiles and zone overviews
+        run: ./ios/prepare-resources.sh
+      - name: Verify bundled Atlas
+        run: |
+          set -euo pipefail
+          test "$(find ios/EQLAtlas/Resources/AtlasTiles -name '*.jpeg' | wc -l)" -eq 4454
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path('ios/EQLAtlas/Resources')
+          labels = json.loads((root/'labels.json').read_text())['labels']
+          assert len(labels) >= 99, len(labels)
+          zones = json.loads((root/'zones.json').read_text())
+          assert zones and all((root/'Overviews'/z['file']).exists() for z in zones)
+          exits = json.loads((root/'zone-exits.json').read_text())
+          assert exits and all(set(e) <= (set(exits) | {z for d in exits.values() for z in d}) for e in exits.values())
+          print(f'OK: {len(labels)} labels, {len(zones)} zone overviews, {len(exits)} zones with exits.')
+          PY
+          test -f ios/EQLAtlas/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png
+      - name: Generate Xcode project
+        working-directory: ios
+        run: xcodegen generate
+      - name: Build for iOS Simulator
+        run: |
+          set -euo pipefail
+          xcodebuild -project ios/EQLAtlas.xcodeproj -scheme EQLAtlas -configuration Release \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+      - name: Build for iOS device
+        run: |
+          set -euo pipefail
+          xcodebuild -project ios/EQLAtlas.xcodeproj -scheme EQLAtlas -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/dd-device" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EQLAtlas-iphonesimulator
+          path: ${{ runner.temp }}/dd/Build/Products/Release-iphonesimulator/EQL Atlas.app
+          if-no-files-found: error
+          compression-level: 6
