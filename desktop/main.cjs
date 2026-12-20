@@ -36,6 +36,7 @@ function installDirectConnect(win) {
     event.senderFrame === win.webContents.mainFrame && event.senderFrame.url === pathToFileURL(appPage).href;
   const cancelRequests = () => { for (const done of requests.values()) done({ error: 'Direct Connect stopped.' }); };
   const lan = createDirectConnect({
+    store: path.join(data, 'direct-connect-pairs.json'),
     approve: async ({ label, address, signal }) => {
       const result = await dialog.showMessageBox(win, { type: 'question', title: 'Pair mobile device?',
         message: `Allow ${label} to connect?`, detail: `${address} can review exports, session summaries, imported maps and quest journals, and edit your active journal, routes and spell plans.`,

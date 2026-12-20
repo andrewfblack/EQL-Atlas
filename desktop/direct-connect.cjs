@@ -1,7 +1,7 @@
 const http = require('node:http');
 const { networkInterfaces } = require('node:os');
 const { randomBytes, timingSafeEqual } = require('node:crypto');
-const { readFileSync } = require('node:fs');
+const { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } = require('node:fs');
 const path = require('node:path');
 const qrcode = require('qrcode-generator');
 
@@ -29,7 +29,29 @@ async function jsonBody(req) {
   throw fail(400, 'Invalid request.');
 }
 
-function createDirectConnect({ request, approve, interfaces = lanInterfaces }) {
+// Paired devices stay paired until the PC revokes them. When `store` is set they
+// survive a restart of the desktop app as well; without it they live in memory.
+function readPairs(store) {
+  if (!store || !existsSync(store)) return [];
+  try {
+    const rows = JSON.parse(readFileSync(store, 'utf8'));
+    if (!Array.isArray(rows)) return [];
+    return rows.filter(row => row && typeof row.token === 'string' && /^[a-f0-9]{64}$/.test(row.token) &&
+      typeof row.id === 'string' && typeof row.label === 'string' && typeof row.address === 'string').slice(0, 8);
+  } catch { return []; }
+}
+function writePairs(store, devices) {
+  if (!store) return;
+  const rows = [...devices.entries()].map(([token, { id, label, address }]) => ({ token, id, label, address }));
+  try {
+    mkdirSync(path.dirname(store), { recursive: true });
+    const temp = `${store}.tmp`;
+    writeFileSync(temp, JSON.stringify(rows), { mode: 0o600 });
+    renameSync(temp, store);
+  } catch { /* A read-only profile must not break Direct Connect. */ }
+}
+
+function createDirectConnect({ request, approve, interfaces = lanInterfaces, store = '' }) {
   const files = new Map([
     ['/', ['mobile.html', 'text/html; charset=utf-8']],
     ['/favicon.ico', ['../web/favicon.ico', 'image/x-icon']],
@@ -41,10 +63,13 @@ function createDirectConnect({ request, approve, interfaces = lanInterfaces }) {
   const writes = new Set(['route-preview','route-save','route-remove','shopping-add','shopping-check','shopping-remove','quest-update']);
   const devices = new Map(), sockets = new Set();
   let server, origin, code, pairUntil = 0, attemptTimes = [], pending;
+  function loadPairs() {
+    devices.clear();
+    for (const row of readPairs(store)) devices.set(row.token, { id: row.id, label: row.label, address: row.address });
+  }
+  function remember() { writePairs(store, devices); }
   function newCode() { code = randomBytes(5).toString('hex'); pairUntil = Date.now() + 10 * 60_000; attemptTimes = []; }
-  function cleanDevices() { for (const [token, device] of devices) if (device.expires <= Date.now()) devices.delete(token); }
   function status() {
-    cleanDevices();
     const pairingUrl = origin && pairUntil > Date.now() ? `${origin}/#${code}` : '';
     let qr = '';
     if (pairingUrl) { const image = qrcode(0, 'M'); image.addData(pairingUrl); image.make(); qr = image.createDataURL(5, 20); }
@@ -56,6 +81,7 @@ function createDirectConnect({ request, approve, interfaces = lanInterfaces }) {
     pending?.abort(); pending = undefined; devices.clear();
     old?.close(); for (const socket of sockets) socket.destroy(); sockets.clear();
   }
+  loadPairs();
   async function start(address) {
     if (server) throw Error('Direct Connect is already running.');
     const selected = interfaces().find(entry => entry.address === address);
@@ -89,7 +115,6 @@ function createDirectConnect({ request, approve, interfaces = lanInterfaces }) {
           if (pending) throw fail(429, 'Another device is waiting for approval.');
           if (server !== current || Date.now() >= pairUntil || typeof body.code !== 'string' || !/^[0-9a-f]{10}$/.test(body.code) ||
               !timingSafeEqual(Buffer.from(code), Buffer.from(body.code))) throw fail(403, 'Pairing code is missing, incorrect, or expired. Show a new code on the PC.');
-          cleanDevices();
           if (devices.size >= 8) throw fail(409, 'Revoke a device on the PC before pairing another.');
           const label = typeof body.label === 'string' ? body.label.replace(/[\x00-\x1f\x7f]/g, '').trim().slice(0, 50) || 'Mobile browser' : 'Mobile browser';
           const approval = new AbortController(); pending = approval;
@@ -99,24 +124,27 @@ function createDirectConnect({ request, approve, interfaces = lanInterfaces }) {
           finally { clearTimeout(timer); if (pending === approval) pending = undefined; }
           if (server !== current || approval.signal.aborted || !allowed || res.destroyed) throw fail(403, 'Pairing was not approved.');
           const token = randomBytes(32).toString('hex');
-          devices.set(token, { id: randomBytes(12).toString('hex'), label, address: peer, expires: Date.now() + 12 * 3600_000 });
+          const device = { id: randomBytes(12).toString('hex'), label, address: peer };
+          devices.set(token, device);
+          remember();
           pairUntil = 0;
           res.setHeader('Set-Cookie', `eql_lan=${token}; Path=/; HttpOnly; SameSite=Strict`);
-          send(200, { ok: true }); return;
+          send(200, { ok: true, token, device: { id: device.id, label: device.label } }); return;
         }
-        cleanDevices();
-        const token = /(?:^|;\s*)eql_lan=([a-f0-9]{64})(?:;|$)/.exec(req.headers.cookie || '')?.[1];
-        const device = devices.get(token);
+        const token = /^(?:Bearer\s+)?([a-f0-9]{64})$/i.exec(req.headers.authorization || '')?.[1] ||
+          /(?:^|;\s*)eql_lan=([a-f0-9]{64})(?:;|$)/.exec(req.headers.cookie || '')?.[1];
+        const device = devices.get(token?.toLowerCase());
         if (!device || device.address !== peer) throw fail(401, 'Pair this browser with EQL Map Tools.');
         const action = /^\/api\/([a-z-]+)$/.exec(url.pathname)?.[1];
         if (action === 'disconnect' && req.method === 'POST') {
-          devices.delete(token); res.setHeader('Set-Cookie', 'eql_lan=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict'); send(200, { ok: true }); return;
+          devices.delete(token.toLowerCase()); remember();
+          res.setHeader('Set-Cookie', 'eql_lan=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict'); send(200, { ok: true }); return;
         }
         if (!(req.method === 'GET' ? reads : writes).has(action)) throw fail(404, 'Not found.');
         const args = req.method === 'GET' ? { id: (url.searchParams.get('id') || '').slice(0, 256) } : await jsonBody(req);
-        if (server !== current || devices.get(token) !== device) throw fail(401, 'This device is no longer paired.');
+        if (server !== current || devices.get(token.toLowerCase()) !== device) throw fail(401, 'This device is no longer paired.');
         const result = await request(action, args);
-        if (server !== current || devices.get(token) !== device) throw fail(401, 'This device is no longer paired.');
+        if (server !== current || devices.get(token.toLowerCase()) !== device) throw fail(401, 'This device is no longer paired.');
         if (result?.error) throw fail(400, result.error);
         if (action === 'map') {
           if (!(result instanceof Uint8Array) || result.byteLength > 32 * 1024 * 1024) throw fail(404, 'Map image not available.');
@@ -127,6 +155,7 @@ function createDirectConnect({ request, approve, interfaces = lanInterfaces }) {
       });
     });
     server = current;
+    loadPairs();
     current.maxConnections = 24;
     current.on('connection', socket => { sockets.add(socket); socket.on('close', () => sockets.delete(socket)); });
     try {
@@ -139,6 +168,7 @@ function createDirectConnect({ request, approve, interfaces = lanInterfaces }) {
   }
   return { status, start, stop, rotate() { if (origin && !pending) newCode(); return status(); }, revoke(id) {
     for (const [token, device] of devices) if (device.id === id) devices.delete(token);
+    remember();
     return status();
   } };
 }

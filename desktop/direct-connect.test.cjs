@@ -1,4 +1,7 @@
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
 const test = require('node:test');
 const { createDirectConnect } = require('./direct-connect.cjs');
 
@@ -44,4 +47,53 @@ test('Direct Connect requires approval and revokes access without restarting', a
   assert.equal((await fetch(`${origin}/api/sessions`, { headers: { cookie } })).status, 401);
   lan.stop();
   assert.equal(lan.status().origin, undefined);
+});
+
+test('Direct Connect keeps pairs until revoked and survives a restart', async t => {
+  const store = path.join(os.tmpdir(), `eql-pairs-${process.pid}-${Date.now()}.json`);
+  t.after(() => fs.rmSync(store, { force: true }));
+  const actions = [];
+  const request = async (action, args) => { actions.push(action); return { ok: true, args }; };
+  const approve = async ({ label }) => label === 'EQL Atlas';
+  const first = createDirectConnect({ approve, request, store });
+  const address = first.status().interfaces[0]?.address;
+  if (!address) { t.skip('No private IPv4 interface'); return; }
+  const { origin, pairingUrl } = await first.start(address);
+  const code = new URL(pairingUrl).hash.slice(1);
+  const paired = await fetch(`${origin}/api/pair`, {
+    method: 'POST', headers: { origin, 'content-type': 'application/json' },
+    body: JSON.stringify({ code, label: 'EQL Atlas' }),
+  });
+  assert.equal(paired.status, 200);
+  const { token, device } = await paired.json();
+  assert.match(token, /^[a-f0-9]{64}$/);
+  assert.equal(device.label, 'EQL Atlas');
+  assert.match(device.id, /^[a-f0-9]{24}$/);
+
+  // The web cookie and a native client's bearer token are the same credential.
+  const bearer = { authorization: `Bearer ${token}` };
+  assert.equal((await fetch(`${origin}/api/home`, { headers: bearer })).status, 200);
+  const cookie = paired.headers.get('set-cookie').split(';')[0];
+  assert.equal((await fetch(`${origin}/api/home`, { headers: { cookie } })).status, 200);
+
+  // Pairs expire only when revoked, never after a number of hours.
+  const saved = JSON.parse(fs.readFileSync(store, 'utf8'));
+  assert.deepEqual(Object.keys(saved[0]).sort(), ['address', 'id', 'label', 'token']);
+  assert.equal(saved.length, 1);
+  assert.equal(saved[0].token, token);
+
+  // A stop/start on the same PC keeps the device paired from the persisted store.
+  first.stop();
+  assert.equal(first.status().origin, undefined);
+  const second = createDirectConnect({ approve, request, store });
+  t.after(() => second.stop());
+  const again = await second.start(address);
+  assert.equal(again.devices.length, 1);
+  assert.equal(again.devices[0].id, device.id);
+  assert.equal((await fetch(`${again.origin}/api/home`, { headers: bearer })).status, 200);
+  assert.equal(actions.filter(action => action === 'home').length, 3);
+
+  second.revoke(device.id);
+  assert.equal((await fetch(`${again.origin}/api/home`, { headers: bearer })).status, 401);
+  assert.equal(JSON.parse(fs.readFileSync(store, 'utf8')).length, 0);
 });

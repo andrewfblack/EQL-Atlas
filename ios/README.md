@@ -53,24 +53,35 @@ To put it on an iPad you need to sign it once:
    password as secrets and run `xcodebuild archive` + `-exportArchive` in the
    workflow, the same pattern the macOS notarization job uses.
 
-## Roadmap: Direct Connect phase
+## Direct Connect companion
 
-The desktop app's Direct Connect server (`desktop/direct-connect.cjs`) already
-serves the JSON API a native client needs over the LAN:
+The desktop app's Direct Connect server (`desktop/direct-connect.cjs`) serves a JSON API
+over the LAN. The **Companion** tab is a native client for it:
 
 `home`, `exports`, `export`, `sessions`, `maps`, `map`, `routes`, `shopping`,
 `quests`, `disconnect`
 
-`map` returns the PC-generated color-map PNG for a zone (up to 32 MB) — that is
-the intended way to download generated maps to the phone for offline use. Pairing
-uses the QR code the desktop shows under *Settings → Direct Connect*.
+**Pairing.** On the PC, open *Settings → Direct Connect*, start the service and show a
+pairing code. On the device, use **Scan QR code** or paste the pairing link
+(`http://<address>:<port>/#<code>`). The PC shows an approval dialog. The device is
+paired until you revoke it — pairing does not expire, and it survives a restart of the
+desktop app (pairs are stored in `EQLogTools-data/direct-connect-pairs.json`).
 
-Planned native work, in order:
+**Working now:** QR/manual pairing, live session summaries, and the quest journal,
+all read-only. The bearer token is held in the Keychain.
 
-1. QR pairing (the QR encodes the desktop origin and a short code) with a
-   graceful re-pair flow. Paired sessions expire after 12 hours today.
-2. Offline mirror of PC-generated color maps into the app sandbox.
-3. Live session feed and quest journal sync.
+**Still to build:**
+
+1. Offline mirror of PC-generated color maps — `GET /api/map?id=<zone>` returns the
+   generated PNG for a zone (up to 32 MB), which is the intended way to download maps
+   to the tablet for offline use.
+2. Journal writes (`quest-update`) and route/spell planning, mirroring the web companion.
+3. Background refresh and a widget for camp timers.
+
+`NSCameraUsageDescription`, `NSLocalNetworkUsageDescription` and
+`NSAppTransportSecurity/NSAllowsLocalNetworking` are set for the camera QR scan and
+plain-HTTP LAN access. Pairing is still bound to the device's IP address — if your
+tablet's address changes on the LAN, pair again.
 
 ## Layout
 
@@ -85,4 +96,7 @@ ios/
     TileStore.swift       JPEG tile and overview cache
     ZoneGuideView.swift   offline zone overviews
     RoutePlannerView.swift route form and itinerary
+    DirectConnect.swift   pairing link parsing, Keychain store, Direct Connect client
+    DirectConnectView.swift pairing, sessions and quest journal
+    QRScanner.swift       VisionKit QR scanner for the desktop pairing code
 ```

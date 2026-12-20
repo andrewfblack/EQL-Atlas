@@ -3,17 +3,20 @@ import SwiftUI
 @main
 struct EQLAtlasApp: App {
     @StateObject private var model = AppModel()
+    @StateObject private var direct = DirectConnectModel()
 
     var body: some Scene {
         WindowGroup {
             ContentView()
                 .environmentObject(model)
+                .environmentObject(direct)
         }
     }
 }
 
 struct ContentView: View {
     @EnvironmentObject private var model: AppModel
+    @EnvironmentObject private var direct: DirectConnectModel
 
     var body: some View {
         TabView {
@@ -25,8 +28,14 @@ struct ContentView: View {
 
             RoutePlannerView()
                 .tabItem { Label("Routes", systemImage: "point.topleft.down.curvedto.point.bottomright.up") }
+
+            DirectConnectView()
+                .tabItem { Label("Companion", systemImage: "desktopcomputer") }
         }
         .tint(.cyan)
-        .task { model.load() }
+        .task {
+            model.load()
+            if direct.isPaired { await direct.refresh() }
+        }
     }
 }

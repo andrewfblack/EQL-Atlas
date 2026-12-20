@@ -22,6 +22,15 @@
 	<string>1</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSCameraUsageDescription</key>
+	<string>EQL Atlas scans the QR code that EQL Map Tools shows when pairing over your local network.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>EQL Atlas connects to EQL Map Tools on your local network to pair and read live sessions and quest journals.</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
