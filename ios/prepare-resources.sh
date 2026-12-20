@@ -30,16 +30,13 @@ PY
 
 # The committed 1024px marketing icon is regenerated here when a resizer is available.
 icon=ios/EQLAtlas/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png
-if [ ! -f "$icon" ]; then
-  python3 - <<'PY' 2>/dev/null || true
-from PIL import Image
-Image.open('web/icons/icon-512.png').convert('RGBA').resize((1024, 1024), Image.Resampling.LANCZOS).save('ios/EQLAtlas/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png')
-print('Generated the 1024px app icon.')
-PY
-fi
 if [ ! -f "$icon" ] && command -v sips >/dev/null 2>&1; then
   sips -z 1024 1024 web/icons/icon-512.png --out "$icon" >/dev/null
 fi
 if [ ! -f "$icon" ]; then
-  echo "warning: AppIcon-1024.png is missing; install Pillow or run on macOS to generate it." >&2
+  python3 - <<'PY' 2>/dev/null || echo "warning: AppIcon-1024.png is missing; install Pillow or run on macOS to generate it." >&2
+from PIL import Image
+Image.open('web/icons/icon-512.png').convert('RGBA').resize((1024, 1024), Image.Resampling.LANCZOS).save('ios/EQLAtlas/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png')
+print('Generated the 1024px app icon.')
+PY
 fi

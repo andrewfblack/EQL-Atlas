@@ -143,7 +143,7 @@ final class AppModel: ObservableObject {
                     guard row.count > 3 else { return nil }
                     return row[3] as? String
                 }
-                let classified = classify(modes)
+                let classified = Self.classify(modes)
                 if !classified.stop.isEmpty { travel["\(from):\(to)"] = classified }
             }
             for to in destinations.keys where exits[to] == nil { exits[to] = [] }
