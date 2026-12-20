@@ -24,7 +24,7 @@ struct QRScanner: UIViewControllerRepresentable {
         }
 
         func dataScanner(_ dataScanner: DataScannerViewController,
-                         didAdd addedItems: Set<RecognizedItem>, allItems: Set<RecognizedItem>) {
+                         didAdd addedItems: [RecognizedItem], allItems: [RecognizedItem]) {
             for item in addedItems {
                 if case .barcode(let barcode) = item, let payload = barcode.payloadString {
                     didRead(payload)
@@ -33,7 +33,7 @@ struct QRScanner: UIViewControllerRepresentable {
         }
 
         func dataScanner(_ dataScanner: DataScannerViewController,
-                         didUpdate updatedItems: Set<RecognizedItem>, allItems: Set<RecognizedItem>) {
+                         didUpdate updatedItems: [RecognizedItem], allItems: [RecognizedItem]) {
             for item in updatedItems {
                 if case .barcode(let barcode) = item, let payload = barcode.payloadString {
                     didRead(payload)
@@ -42,7 +42,7 @@ struct QRScanner: UIViewControllerRepresentable {
         }
 
         func dataScanner(_ dataScanner: DataScannerViewController,
-                         didRemove removedItems: Set<RecognizedItem>, allItems: Set<RecognizedItem>) {}
+                         didRemove removedItems: [RecognizedItem], allItems: [RecognizedItem]) {}
     }
 
     func makeCoordinator() -> Coordinator { Coordinator(onScan: onScan) }
