@@ -17835,7 +17835,7 @@ function sendAtlasRouteMessage(type,fields={}) {
 }
 function updateAtlasRouteZones(data) {
   const zones=Array.isArray(data.zones)?data.zones.filter(z=>z && typeof z.id==='string' && typeof z.name==='string'):[];
-  const picks=[['','Select a zone'],...zones.map(({id,name})=>[id,`${name} (${id})`])];
+  const picks=[['','Select a zone'],...zones.map(({id,name})=>[id,name])];
   for (const [id,fallback] of [['atlasRouteFrom','freportw'],['atlasRouteTo','qeynos']]) {
     const select=$(id), previous=select.value;
     options(select,picks);

@@ -58,10 +58,10 @@ Native builds target **Apple Silicon** (`arm64`) and **Intel** (`x64`). They inc
 
 ### Linux Flatpak
 
-Install the `.flatpak` bundle from a release that provides one, or build it locally. For version 0.5.2:
+Install the `.flatpak` bundle from a release that provides one, or build it locally. For version 0.6.0:
 
 ```sh
-flatpak install --user ./EQLMapTools-linux-x64-0.5.2.flatpak
+flatpak install --user ./EQLMapTools-linux-x64-0.6.0.flatpak
 flatpak run io.github.andrewfblack.EQLMapTools
 ```
 

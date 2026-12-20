@@ -43,7 +43,7 @@ Run **Build EQL Map Tools desktop packages** from `main` with **Build only macOS
 
 ## Linux Flatpak
 
-Install the x86-64 `.flatpak` bundle with `flatpak install --user ./EQLMapTools-linux-x64-0.5.2.flatpak` (adjust the filename for your version). Launch **EQL Map Tools** from the applications menu. The offline atlas and line maps work without granting access to your game folder.
+Install the x86-64 `.flatpak` bundle with `flatpak install --user ./EQLMapTools-linux-x64-0.6.0.flatpak` (adjust the filename for your version). Launch **EQL Map Tools** from the applications menu. The offline atlas and line maps work without granting access to your game folder.
 
 To use live logs, character exports, or generate color maps, grant access to just your EverQuest Legends folder if the file picker cannot access it. Replace the example path with your actual game path, then restart the app and select that folder in **Settings → Game Folder**:
 

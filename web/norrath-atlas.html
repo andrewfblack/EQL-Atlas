@@ -30,7 +30,7 @@
     #wrap { position:relative; flex:1; min-width:0; }
     #viewer { position:absolute; inset:0; background: #1a1510; }
     #atlasControls { position:absolute; top:8px; right:8px; display:grid; justify-items:end; gap:4px; z-index:21; font-size:.86rem; }
-    #atlasTools summary, #routeToggle { display:grid; place-items:center; width:38px; height:38px; padding:0; color:#a4dce9; }
+    #atlasTools summary, #routeToggle, #atlasSearchToggle { display:grid; place-items:center; width:38px; height:38px; padding:0; color:#a4dce9; }
     #atlasControls svg { width:20px; height:20px; }
     #atlasTools summary { list-style:none; }
     #atlasTools summary::-webkit-details-marker { display:none; }
@@ -42,6 +42,19 @@
     #atlasOptions input[role=switch]:checked { border-color:#a4dce9; background:#a4dce9; }
     #atlasOptions input[role=switch]:checked::before { justify-self:end; background:#1c292d; }
     #atlasControls :focus-visible { outline:2px solid #a4dce9; outline-offset:2px; }
+    #atlasSearchToggle[aria-expanded=true] { border-color:#7ab8c4; }
+    #atlasSearchPanel { position:absolute; top:100%; right:0; width:min(320px,calc(100vw - 16px)); padding:10px; border:1px solid #4b575b; border-radius:6px; background:#141c22; }
+    #atlasSearchPanel label { display:block; margin-bottom:5px; font-weight:600; }
+    #atlasSearchInput { width:100%; padding:7px; border:1px solid #4b575b; border-radius:4px; background:#11181d; color:inherit; font:inherit; }
+    #atlasSearchStatus { margin:6px 0 0; color:#afc0c7; }
+    #atlasSearchResults { display:grid; gap:4px; max-height:min(35vh,240px); overflow:auto; margin:6px 0 0; padding:2px; list-style:none; }
+    #atlasSearchResults:empty { display:none; }
+    #atlasSearchResults button { width:100%; display:flex; align-items:baseline; justify-content:space-between; gap:8px; text-align:left; overflow-wrap:anywhere; }
+    #atlasSearchResults small { color:#a4dce9; flex:none; }
+    .atlas-search-marker { width:26px; height:26px; border:2px solid #89e8ff; border-radius:50%; box-shadow:0 0 0 2px #163644,0 0 9px #89e8ff; pointer-events:none; }
+    #routeLegend { position:absolute; bottom:8px; left:8px; z-index:19; margin:0; padding:5px 8px; max-width:calc(100% - 16px); list-style:none; background:#141c22ed; border:1px solid #4b575b; border-radius:5px; font-size:.78rem; pointer-events:none; }
+    #routeLegend li { display:inline-flex; align-items:center; gap:5px; margin-inline-end:9px; }
+    #routeLegend svg { width:27px; height:7px; flex:none; }
     #status { padding: 6px 14px; font-size: .82rem; color: #9fb3bd; background: #141c22; border-top: 1px solid #36444a; min-height: 32px; }
     .embedded .meta { display:none; }
 
@@ -147,7 +160,9 @@
   </aside>
   <div id="wrap">
     <div id="viewer"></div>
+    <ul id="routeLegend" aria-label="Route line legend" hidden></ul>
     <div id="atlasControls" role="group" aria-label="Atlas controls">
+      <button type="button" id="atlasSearchToggle" aria-label="Find on Atlas" title="Find on Atlas" aria-controls="atlasSearchPanel" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></svg></button>
       <button type="button" id="routeToggle" aria-label="Routes" title="Routes" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h8a4 4 0 0 1 0 8H8a2 2 0 0 0 0 4h8"/><circle cx="5.5" cy="6" r="2.5"/><circle cx="18.5" cy="18" r="2.5"/></svg></button>
       <details id="atlasTools">
         <summary aria-label="Atlas options" title="Atlas options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 6h3m4 0h11M3 12h11m4 0h3M3 18h5m4 0h9"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg></summary>
@@ -157,6 +172,12 @@
           <button type="button" id="fitBtn">Fit</button>
         </div>
       </details>
+      <form id="atlasSearchPanel" role="search" aria-label="Find on Atlas" hidden>
+        <label for="atlasSearchInput">Find on Atlas</label>
+        <input id="atlasSearchInput" type="search" placeholder="Place, landmark, or zone ID" autocomplete="off">
+        <p id="atlasSearchStatus" role="status">Loading atlas labels…</p>
+        <ul id="atlasSearchResults" aria-label="Search results"></ul>
+      </form>
     </div>
     <div id="editorPanel" aria-label="Label editor">
       <h2>Label editor</h2>
@@ -399,6 +420,39 @@
       kaladima:'city-Kaladim',kaladimb:'city-Kaladim',cabeast:'city-Cabilis',cabwest:'city-Cabilis',
       erudnext:'city-Erudin',erudnint:'city-Erudin',guktop:'city-Guk',gukbottom:'city-Guk'
     };
+    // The atlas combines some city pins, but each route zone still needs its own name.
+    var ATLAS_SPLIT_ZONE_NAMES = {
+      qeynos:'South Qeynos',qeynos2:'North Qeynos',freportw:'West Freeport',freportn:'North Freeport',freporte:'East Freeport',
+      neriaka:'Neriak – Foreign Quarter',neriakb:'Neriak – Commons',neriakc:'Neriak – Third Gate',
+      felwithea:'Northern Felwithe',felwitheb:'Southern Felwithe',kaladima:'South Kaladim',kaladimb:'North Kaladim',
+      cabeast:'East Cabilis',cabwest:'West Cabilis',erudnext:'Erudin',erudnint:'Erudin Palace',guktop:'Upper Guk',gukbottom:'Lower Guk'
+    };
+
+    function atlasSearchText(text) {
+      return String(text || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+        .replace(/['’]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+    }
+
+    function findAtlasLabels(records, query) {
+      var q=atlasSearchText(query);
+      if (!q) return [];
+      var tokens=q.split(' '), compact=q.replace(/ /g,'');
+      return records.map(function (rec) {
+        var name=atlasSearchText(rec.name), id=atlasSearchText(rec.id.replace(/^(city-|c-|feature-)/,''));
+        var aliases=Object.keys(ROUTE_CITY).filter(function (key) {return ROUTE_CITY[key]===rec.id;}).flatMap(function (key) {
+          return [key,atlasSearchText(ATLAS_SPLIT_ZONE_NAMES[key])].filter(Boolean);
+        });
+        if (rec.mapZone) aliases.push(atlasSearchText(rec.mapZone));
+        var terms=[name,id].concat(aliases), words=terms.join(' ').split(' ');
+        var score=name===q ? 0 : id===q ? 1 : aliases.includes(q) || aliases.includes(compact) ? 2 :
+          terms.some(function (v) {return v.startsWith(q);}) ? 3 :
+          tokens.every(function (t) {return words.some(function (w) {return w.startsWith(t);});}) ? 4 :
+          terms.some(function (v) {return v.includes(q);}) ? 5 : Infinity;
+        return {rec:rec,score:score};
+      }).filter(function (match) {return Number.isFinite(match.score);}).sort(function (a,b) {
+        return a.score-b.score || a.rec.name.localeCompare(b.rec.name);
+      }).map(function (match) {return match.rec;});
+    }
 
     function routeLabel(id) {
       return overlays.has(id) ? id : ROUTE_CITY[id];
@@ -485,10 +539,65 @@
     }
     // ---- Route guidance ----
     var zoneExits = null; // {zone: [to,...]}
-    var travelStops = new Map();
+    var routeTravel = new Map();
     var routeDataError = '';
     var zoneNames = {};   // id -> display name (from labels)
     var routeOverlay = null;
+    var ROUTE_STYLE = {
+      land: {color:'#7fe7ff',label:'Land'},
+      boat: {color:'#ffd36a',dash:'8 5',label:'Boat'},
+      teleport: {color:'#e0a7ff',dash:'2 5',label:'Translocator / portal'},
+      mixed: {color:'#f4b7ad',dash:'8 4 2 4',label:'Mixed travel'}
+    };
+    // Shore-to-shore waypoints checked against the connected ocean on the satellite artwork.
+    // These are illustrative corridors, not exact in-game ship tracks or zone-line locations.
+    var ATLAS_SAILING_ROUTES = {
+      'butcher:oot':[[924,379],[856,464]],
+      'butcher:freporte':[[924,379],[829,401]],
+      'erudnext:erudsxing':[[284,420],[384,465]],
+      'erudsxing:qeynos':[[384,465],[407,405]],
+      'freporte:oot':[[829,401],[856,464]],
+      'freporte:qeynos':[[829,401],[869,243],[775,83],[615,51],[455,52],[338,212],[374,372],[407,405]]
+    };
+
+    function atlasSailingWaypoints(from,to) {
+      var direct=ATLAS_SAILING_ROUTES[from + ':' + to];
+      if (direct) return direct;
+      var reverse=ATLAS_SAILING_ROUTES[to + ':' + from];
+      return reverse ? reverse.slice().reverse() : null;
+    }
+
+    function classifyAtlasTravel(modes) {
+      if (modes.includes('boat or translocator')) return {style:'mixed',stop:'Boat or translocator'};
+      var boat=modes.some(function (mode) {return /^boat\b/.test(mode || '');});
+      var translocator=modes.includes('translocator'), portal=modes.includes('portal');
+      if (boat && (translocator || portal)) return {style:'mixed',stop:translocator?'Boat or translocator':'Boat or portal'};
+      if (boat) return {style:'boat',stop:modes.includes('boat')?'Boat':'Boat (unconfirmed)'};
+      if (translocator || portal) return {style:'teleport',stop:translocator?'Translocator':'Portal'};
+      return {style:'land',stop:''};
+    }
+
+    function atlasTravelLeg(from,to) {
+      return routeTravel.get(from + ':' + to) || {style:'land',stop:''};
+    }
+
+    function atlasRouteSegments(path, pointFor, travelFor) {
+      var segments=[], previous=null, previousId=null, styles=new Set();
+      path.forEach(function (id,i) {
+        if (i) styles.add(travelFor(path[i-1],id).style);
+        var next=pointFor(id);
+        if (!next) return;
+        if (previous && (previous.x!==next.x || previous.y!==next.y)) {
+          // A span bridging unpinned zones can represent more than one kind of travel.
+          var style=styles.size===1?styles.values().next().value:'mixed';
+          var sailing=i && path[i-1]===previousId && (style==='boat' || style==='mixed') && atlasSailingWaypoints(previousId,id);
+          // Never guess a straight boat line across land if a corridor hasn't been added.
+          if (sailing || !styles.has('boat')) segments.push({from:previous,to:next,style:style,waypoints:sailing || null});
+        }
+        previous=next;previousId=id;styles.clear();
+      });
+      return segments;
+    }
 
     function buildZoneNames() {
       zoneNames = {};
@@ -500,6 +609,7 @@
       if (!res.ok) throw new Error('Could not load zone-exits.json (' + res.status + ')');
       var data = await res.json();
       var g = {};
+      routeTravel.clear();
       Object.keys(data).forEach(function (from) {
         var dests = data[from] || {};
         if (!g[from]) g[from] = [];
@@ -509,11 +619,8 @@
           var value = dests[to];
           var exits = Array.isArray(value[0]) ? value : [value];
           var modes = exits.map(function (exit) { return exit[3]; });
-          if (modes.length && modes.every(function (mode) { return /^(boat|translocator)\b/i.test(mode || ''); })) {
-            travelStops.set(from + ':' + to, modes.indexOf('boat or translocator') !== -1 ||
-              (modes.some(function (mode) { return /^boat/.test(mode); }) && modes.indexOf('translocator') !== -1) ? 'Boat or translocator' :
-              modes.indexOf('translocator') !== -1 ? 'Translocator' : modes.indexOf('boat') !== -1 ? 'Boat' : 'Boat (unconfirmed)');
-          }
+          var travel = classifyAtlasTravel(modes);
+          if (travel.stop) routeTravel.set(from + ':' + to, travel);
         });
         // ensure destination-only zones appear in graph keys for route targets
         Object.keys(dests).forEach(function (to) { if (!g[to]) g[to] = []; });
@@ -522,7 +629,7 @@
     }
 
     function prettyZone(id) {
-      return zoneNames[id] || id;
+      return ATLAS_SPLIT_ZONE_NAMES[id] || zoneNames[id] || 'Unknown zone';
     }
 
     function publishRouteZones() {
@@ -542,7 +649,7 @@
         zones.forEach(function (z) {
           var opt = document.createElement('option');
           opt.value = z;
-          opt.textContent = prettyZone(z) + ' (' + z + ')';
+          opt.textContent = prettyZone(z);
           sel.appendChild(opt);
         });
         if (prev && zoneExits[prev]) sel.value = prev;
@@ -582,6 +689,7 @@
     function clearRoute() {
       overlays.forEach(function (o) { o.el.classList.remove('route-dim','route-hit'); });
       if (routeOverlay) { try { viewer.removeOverlay(routeOverlay); } catch (e) {} routeOverlay = null; }
+      showRouteLegend([]);
       publishRouteResult('', []);
       applyLabelVisibility();
     }
@@ -598,17 +706,45 @@
       });
     }
 
+    function styleRouteStroke(line,key) {
+      var style=ROUTE_STYLE[key];
+      line.setAttribute('stroke',style.color);
+      line.setAttribute('stroke-width','3');
+      line.setAttribute('stroke-linecap','round');
+      if (style.dash) line.setAttribute('stroke-dasharray',style.dash);
+    }
+
+    function showRouteLegend(segments) {
+      var legend=document.getElementById('routeLegend');
+      var used=new Set(segments.map(function (segment) {return segment.style;}));
+      legend.replaceChildren();legend.hidden=!used.size;
+      Object.keys(ROUTE_STYLE).forEach(function (key) {
+        if (!used.has(key)) return;
+        var item=document.createElement('li'), ns='http://www.w3.org/2000/svg';
+        var swatch=document.createElementNS(ns,'svg'), line=document.createElementNS(ns,'line');
+        swatch.setAttribute('viewBox','0 0 27 7');swatch.setAttribute('aria-hidden','true');
+        line.setAttribute('x1','2');line.setAttribute('x2','25');line.setAttribute('y1','3.5');line.setAttribute('y2','3.5');
+        styleRouteStroke(line,key);swatch.append(line);item.append(swatch,ROUTE_STYLE[key].label);legend.append(item);
+      });
+    }
+
     function drawRouteLine(path) {
       // draw SVG line segments between labels that exist
       if (routeOverlay) { try { viewer.removeOverlay(routeOverlay); } catch (e) {} routeOverlay = null; }
-      var pts = [];
-      path.forEach(function (id) {
+      function pointFor(id) {
         var o = overlays.get(routeLabel(id));
-        if (o) pts.push({ id: id, x: o.rec.x, y: o.rec.y });
-      });
+        return o ? {x:o.rec.x,y:o.rec.y} : null;
+      }
+      var pts = path.map(pointFor).filter(Boolean);
+      var segments = atlasRouteSegments(path,pointFor,atlasTravelLeg);
+      showRouteLegend(segments);
       if (pts.length < 2) return;
+      var art = pts.slice();
+      segments.forEach(function (leg) {
+        if (leg.waypoints) leg.waypoints.forEach(function (point) {art.push({x:point[0],y:point[1]});});
+      });
       var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-      pts.forEach(function (p) { if (p.x < minX) minX = p.x; if (p.y < minY) minY = p.y; if (p.x > maxX) maxX = p.x; if (p.y > maxY) maxY = p.y; });
+      art.forEach(function (p) { if (p.x < minX) minX = p.x; if (p.y < minY) minY = p.y; if (p.x > maxX) maxX = p.x; if (p.y > maxY) maxY = p.y; });
       var pad = 20;
       minX -= pad; minY -= pad; maxX += pad; maxY += pad;
       var w = Math.max(1, maxX - minX);
@@ -620,15 +756,15 @@
       svg.style.width = '100%';
       svg.style.height = '100%';
       svg.style.overflow = 'visible';
-      var poly = document.createElementNS(svgNS, 'polyline');
-      poly.setAttribute('points', pts.map(function (p) { return p.x + ',' + p.y; }).join(' '));
-      poly.setAttribute('fill', 'none');
-      poly.setAttribute('stroke', '#7fe7ff');
-      poly.setAttribute('stroke-width', '3');
-      poly.setAttribute('stroke-linecap', 'round');
-      poly.setAttribute('stroke-linejoin', 'round');
-      poly.setAttribute('opacity', '0.9');
-      svg.appendChild(poly);
+      svg.style.pointerEvents = 'none';
+      segments.forEach(function (segment) {
+        var line=document.createElementNS(svgNS,'polyline');
+        var points=segment.waypoints || [[segment.from.x,segment.from.y],[segment.to.x,segment.to.y]];
+        line.setAttribute('points',points.map(function (point) {return point.join(',');}).join(' '));
+        line.setAttribute('fill','none');line.setAttribute('stroke-linejoin','round');
+        line.setAttribute('vector-effect','non-scaling-stroke');
+        styleRouteStroke(line,segment.style);svg.appendChild(line);
+      });
       // dots at points
       pts.forEach(function (p, idx) {
         var c = document.createElementNS(svgNS, 'circle');
@@ -661,14 +797,80 @@
       applyLabelVisibility();
       drawRouteLine(path);
       publishRouteResult(path.length === 1 ? 'You’re already in the destination zone.' : 'Route · ' + path.length + ' zones', path.map(function (id, i) {
-        return {name:prettyZone(id),stop:i + 1 < path.length ? travelStops.get(id + ':' + path[i + 1]) || '' : ''};
+        return {name:prettyZone(id),stop:i + 1 < path.length ? atlasTravelLeg(id,path[i + 1]).stop : ''};
       }));
     }
 
     // UI wiring
+    var atlasSearchToggle=document.getElementById('atlasSearchToggle');
+    var atlasSearchPanel=document.getElementById('atlasSearchPanel');
+    var atlasSearchInput=document.getElementById('atlasSearchInput');
+    var atlasSearchResults=document.getElementById('atlasSearchResults');
+    var atlasSearchStatus=document.getElementById('atlasSearchStatus');
+    var atlasSearchMarker=null, atlasSearchFailed=false;
+
+    function clearAtlasSearchMarker() {
+      if (atlasSearchMarker) viewer.removeOverlay(atlasSearchMarker);
+      atlasSearchMarker=null;
+    }
+
+    function setAtlasSearchOpen(open, focusToggle) {
+      atlasSearchPanel.hidden=!open;
+      atlasSearchToggle.setAttribute('aria-expanded',String(open));
+      if (open) {
+        document.getElementById('atlasTools').open=false;
+        renderAtlasSearch();atlasSearchInput.focus();atlasSearchInput.select();
+      } else if (focusToggle) atlasSearchToggle.focus();
+    }
+
+    function focusAtlasMatch(rec) {
+      if (!viewer.viewport || !viewer.world.getItemCount()) return;
+      clearAtlasSearchMarker();
+      var pos=viewer.viewport.imageToViewportCoordinates(srcToImagePoint(rec.x,rec.y));
+      var relative=[2.0,3.0,6.0,7.5,9.0][rec.tier] || 7.5;
+      var zoom=Math.min(viewer.viewport.getMaxZoom(),Math.max(viewer.viewport.getZoom(),viewer.viewport.getHomeZoom()*relative));
+      viewer.viewport.zoomTo(zoom);
+      viewer.viewport.panTo(pos);
+      viewer.viewport.applyConstraints();
+      atlasSearchMarker=document.createElement('div');atlasSearchMarker.className='atlas-search-marker';
+      atlasSearchMarker.setAttribute('aria-hidden','true');
+      viewer.addOverlay({element:atlasSearchMarker,location:pos,placement:OpenSeadragon.Placement.CENTER,checkResize:false});
+      setAtlasSearchOpen(false,true);
+      setStatus('Showing ' + rec.name + ' on the atlas.');
+    }
+
+    function renderAtlasSearch() {
+      var query=atlasSearchInput.value;
+      atlasSearchResults.replaceChildren();
+      if (!labelData) {atlasSearchStatus.textContent=atlasSearchFailed?'Atlas labels are unavailable.':'Loading atlas labels…';return;}
+      if (!atlasSearchText(query)) {atlasSearchStatus.textContent='Search place names or zone IDs.';return;}
+      var matches=findAtlasLabels((labelData.labels || []).filter(function (rec) {return rec && typeof rec.id==='string' && typeof rec.name==='string' && Number.isFinite(rec.x) && Number.isFinite(rec.y);}),query);
+      atlasSearchStatus.textContent=matches.length===0?'No atlas locations found.':matches.length>12?'Showing 12 of '+matches.length+' matches.':matches.length+' '+(matches.length===1?'match':'matches')+'.';
+      matches.slice(0,12).forEach(function (rec) {
+        var li=document.createElement('li'),button=document.createElement('button'),name=document.createElement('span'),type=document.createElement('small');
+        button.type='button';name.textContent=rec.name;type.textContent=rec.type==='water'?'Waterway':!zoneForLabel(rec)?'Map feature':rec.type==='city'?'City':rec.type==='dungeon'?'Dungeon':'Zone';
+        button.append(name,type);button.addEventListener('click',function () {focusAtlasMatch(rec);});li.append(button);atlasSearchResults.append(li);
+      });
+    }
+
+    atlasSearchToggle.addEventListener('click',function () {setAtlasSearchOpen(atlasSearchPanel.hidden);});
+    atlasSearchInput.addEventListener('input',renderAtlasSearch);
+    atlasSearchPanel.addEventListener('submit',function (event) {event.preventDefault();atlasSearchResults.querySelector('button')?.click();});
+    atlasSearchPanel.addEventListener('keydown',function (event) {
+      if (event.key==='Escape') {event.preventDefault();setAtlasSearchOpen(false,true);return;}
+      if (event.key!=='ArrowDown' && event.key!=='ArrowUp') return;
+      var results=Array.from(atlasSearchResults.querySelectorAll('button'));
+      var i=results.indexOf(document.activeElement);
+      if (!results.length || (i===-1 && event.key==='ArrowUp')) return;
+      event.preventDefault();
+      if (i===0 && event.key==='ArrowUp') atlasSearchInput.focus();
+      else results[Math.min(results.length-1,i+(event.key==='ArrowDown'?1:-1))]?.focus();
+    });
+    document.getElementById('atlasTools').addEventListener('toggle',function (event) {if (event.target.open) setAtlasSearchOpen(false);});
     var routeToggle = document.getElementById('routeToggle');
     if (!embedded) routeToggle.setAttribute('aria-controls','routeSidebar');
     routeToggle.addEventListener('click', function () {
+      setAtlasSearchOpen(false);
       document.getElementById('atlasTools').open = false;
       if (embedded) { notifyApp({type:'eql-atlas-routes-toggle'}); return; }
       var side = document.getElementById('routeSidebar');
@@ -693,6 +895,7 @@
     document.getElementById('toggleLabels').addEventListener('change', applyLabelVisibility);
     document.getElementById('toggleEdit').addEventListener('change', function (e) { setEditMode(e.target.checked); });
     document.getElementById('fitBtn').addEventListener('click', function () {
+      clearAtlasSearchMarker();
       if (viewer.viewport) viewer.viewport.goHome();
       document.getElementById('atlasTools').open = false;
       document.querySelector('#atlasTools summary').focus();
@@ -824,8 +1027,10 @@
         setStatusCount();
       } catch (err) {
         console.error(err);
+        atlasSearchFailed=true;
         setStatus('Map loaded, but labels failed: ' + err.message, true);
       }
+      if (!atlasSearchPanel.hidden) renderAtlasSearch();
       try {
         await loadExits();
       } catch (err) {
