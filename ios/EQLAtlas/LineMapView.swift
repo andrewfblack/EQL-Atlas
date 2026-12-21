@@ -48,6 +48,12 @@ enum LineMapParser {
 
 struct LineMapView: View {
     let text: String
+    var marker: Marker? = nil
+
+    struct Marker {
+        let point: CGPoint
+        let isStale: Bool
+    }
 
     @State private var segments: [LineSegment] = []
     @State private var bounds: CGRect = CGRect(x: 0, y: 0, width: 1, height: 1)
@@ -68,6 +74,27 @@ struct LineMapView: View {
                 }
             }
             .background(Color(red: 0.06, green: 0.08, blue: 0.10))
+            .overlay {
+                if let marker, !segments.isEmpty, bounds.contains(marker.point) {
+                    Circle()
+                        .fill(marker.isStale ? .orange : .cyan)
+                        .overlay { Circle().strokeBorder(.white, lineWidth: 2) }
+                        .frame(width: 16, height: 16)
+                        .shadow(color: .black, radius: 3)
+                        .position(x: marker.point.x * scale + offsetX, y: marker.point.y * scale + offsetY)
+                        .accessibilityHidden(true)
+                        .allowsHitTesting(false)
+                }
+            }
+            .overlay(alignment: .top) {
+                if let marker, !segments.isEmpty, !bounds.contains(marker.point) {
+                    Text("Last /loc is outside the bundled map")
+                        .font(.caption)
+                        .padding(8)
+                        .background(.regularMaterial, in: Capsule())
+                        .padding(8)
+                }
+            }
         }
         .onAppear { load() }
     }

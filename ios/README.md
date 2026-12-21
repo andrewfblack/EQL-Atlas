@@ -121,8 +121,11 @@ artifact — drag it into **Transporter** on a Mac to finish the upload.
 The desktop app's Direct Connect server (`desktop/direct-connect.cjs`) serves a JSON API
 over the LAN. The **Companion** tab is a native client for it:
 
-`home`, `exports`, `export`, `sessions`, `maps`, `map`, `routes`, `shopping`,
-`quests`, `disconnect`
+`home`, `exports`, `export`, `sessions`, `maps`, `map`, `routes`, `route-preview`,
+`route-save`, `route-remove`, `shopping`, `shopping-add`, `shopping-check`,
+`shopping-remove`, `quests`, `quest-update`, `location`, `dashboard`, `wishlist`,
+`wishlist-drops`, `wishlist-add`, `wishlist-remove`, `camp-timers`,
+`camp-timer-update`, `alerts`, `disconnect`
 
 **Pairing.** On the PC, open *Settings → Direct Connect*, start the service and show a
 pairing code. On the device, use **Scan QR code** or paste the pairing link
@@ -130,16 +133,61 @@ pairing code. On the device, use **Scan QR code** or paste the pairing link
 paired until you revoke it — pairing does not expire, and it survives a restart of the
 desktop app (pairs are stored in `EQLogTools-data/direct-connect-pairs.json`).
 
-**Working now:** QR/manual pairing, live session summaries, and the quest journal,
-all read-only. The bearer token is held in the Keychain.
+**Working now:** QR/manual pairing, session history, and the quest journal.
+In **Companion → Quest Journal**, pick a character to browse its journal. For the
+character whose log is active on the PC, you can add quests, change status, edit
+notes, check off walkthrough steps, and record turn-ins. Refresh before retrying a
+conflicting edit; the PC rejects changes made from an older quest revision. The
+bearer token is held in the Keychain.
+
+**Saved Routes** previews, saves, and removes PC routes. The PC itinerary lists
+the exits and their coordinates; **Show on Atlas** plots the trip using the
+app's offline route data, which can differ from the PC's loaded maps.
+
+**Spell Checklist** lets you check off or remove spells for each character. Open
+a missing-spells export to search for spells and add them to the linked PC's
+checklist. If an export isn't matched to a character, select that character's
+log on the PC and refresh.
+
+**Gear & Spells** browses the PC's inventory, known-spell, and missing-spell
+exports. Search by name or slot, filter inventory by storage location, and see
+stack counts and exaltations. Missing spells can be added to the same PC checklist.
+
+**Session History** filters recent sessions by character and server. Open a
+session to see its duration, kills, looted items and coin, and time by zone.
+
+**Live Map** follows the zone of the character whose log is open on the linked
+PC and shows the most recent logged `/loc` on the bundled line map. It checks
+about every two seconds while the screen is open in the foreground. Entering a
+new zone clears the old marker; type `/loc` again to place a new one. Older or
+disconnected markers are shown in orange. This needs an updated desktop build
+and shares only the latest location snapshot on the paired local connection,
+not raw logs or continuous movement data.
+
+**Live Dashboard** shows the PC's rolling player and pet DPS, session kills and
+loot, camp respawn estimates, and active custom log-alert countdowns. It refreshes
+in the foreground. Automatic camp timers on the dashboard are scoped to the
+watched character and zone. An updated PC build is required.
+
+**Camp Timers** shows all PC timers and lets you add, edit, start/restart, clear,
+or remove one. For automatic timers, pick the current character and zone by
+opening the editor while the PC is watching that log. You can fill in the mob
+from the last matching kill. Respawn times are estimates.
+
+**Alert Inbox** searches the last 100 gameplay alerts from the current PC app
+window, such as camp timers, buff or charm alerts, quest notices, and wishlist
+drops. It refreshes while open, does not include chat, and does not mark or
+clear alerts on the PC. Alerts are not delivered as iOS push notifications.
+
+**Loot Wishlist** adds and removes items on the linked PC. Open an item to see
+recorded loot totals by zone across saved sessions from all characters. These
+counts are not drop rates. This also requires an updated desktop build.
 
 In **Zones**, open a zone and choose **Download colored map from PC** to save an
 available PC map for offline viewing. Colored zone maps are not bundled with the app.
 
-**Still to build:**
-
-1. Journal writes (`quest-update`) and route/spell planning, mirroring the web companion.
-2. Background refresh and a widget for camp timers.
+See the [desktop-to-iOS feature backlog](FEATURE-PARITY.md) for missing features,
+partial ports, and suggested next builds.
 
 `NSCameraUsageDescription`, `NSLocalNetworkUsageDescription` and
 `NSAppTransportSecurity/NSAllowsLocalNetworking` are set for the camera QR scan and

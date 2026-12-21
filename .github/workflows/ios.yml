@@ -40,6 +40,8 @@ jobs:
           sudo xcode-select -s "$newest/Contents/Developer"
           xcodebuild -version
       - uses: actions/checkout@v4
+      - name: Test the Direct Connect API contracts
+        run: sh ios/tests/run-journal-contract.sh
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Bundle Atlas tiles and line maps
@@ -134,6 +136,8 @@ jobs:
           node-version: '22'
       - run: npm ci --ignore-scripts
       - run: node --test desktop/*.test.cjs web/*.test.mjs
+      - name: Test the Direct Connect API contracts
+        run: sh ios/tests/run-journal-contract.sh
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Bundle Atlas tiles and line maps

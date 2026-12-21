@@ -1,7 +1,7 @@
 import AVFoundation
 import SwiftUI
 
-/// Direct Connect: pair with the PC over the LAN, then read sessions and the quest journal.
+/// Direct Connect: pair with the PC over the LAN to use desktop tools.
 struct DirectConnectView: View {
     @EnvironmentObject private var model: DirectConnectModel
     @State private var link = ""
@@ -15,6 +15,9 @@ struct DirectConnectView: View {
                     pairedSections
                 } else {
                     pairingSection
+                }
+                if let error = model.lastError {
+                    Section { Text(error).foregroundStyle(.red) }
                 }
             }
             .navigationTitle("Companion")
@@ -71,40 +74,63 @@ struct DirectConnectView: View {
     private var pairedSections: some View {
         Section("Desktop") {
             LabeledContent("Address", value: model.origin ?? "—")
-            if let character = model.journal?.character, !character.isEmpty {
+            if let character = model.journal?.characterLabel {
                 LabeledContent("Character", value: character)
             }
             Button("Refresh") { Task { await model.refresh() } }
                 .disabled(model.busy)
             Button("Unpair", role: .destructive) { Task { await model.disconnect() } }
+                .disabled(model.busy)
         }
 
         if model.busy {
             Section { ProgressView("Reading the PC…") }
         }
-        if let error = model.lastError {
-            Section { Text(error).foregroundStyle(.red) }
-        }
-
-        if let journal = model.journal {
-            Section {
-                if journal.quests.isEmpty {
-                    Text("No quests in the PC's journal.").foregroundStyle(.secondary)
-                }
-                ForEach(journal.quests) { quest in
-                    VStack(alignment: .leading, spacing: 3) {
-                        HStack {
-                            Text(quest.label)
-                            Spacer()
-                            if !quest.state.isEmpty { Text(quest.state).font(.caption).foregroundStyle(.secondary) }
-                        }
-                        if !quest.detail.isEmpty {
-                            Text(quest.detail).font(.caption).foregroundStyle(.secondary)
-                        }
-                    }
-                }
-            } header: {
-                Text("Quest journal\(journal.live ? " · live" : "")")
+        Section {
+            NavigationLink {
+                QuestJournalView()
+            } label: {
+                Label("Quest journal", systemImage: "checklist")
+            }
+            NavigationLink {
+                SavedRoutesView()
+            } label: {
+                Label("Saved routes", systemImage: "point.topleft.down.curvedto.point.bottomright.up")
+            }
+            NavigationLink {
+                SpellChecklistView()
+            } label: {
+                Label("Spell checklist", systemImage: "book.closed")
+            }
+            NavigationLink {
+                LiveMapView()
+            } label: {
+                Label("Live map", systemImage: "location.circle")
+            }
+            NavigationLink {
+                LiveDashboardView()
+            } label: {
+                Label("Live dashboard", systemImage: "gauge.with.dots.needle.33percent")
+            }
+            NavigationLink {
+                CampTimersView()
+            } label: {
+                Label("Camp timers", systemImage: "timer")
+            }
+            NavigationLink {
+                AlertInboxView()
+            } label: {
+                Label("Alert inbox", systemImage: "bell")
+            }
+            NavigationLink {
+                CharacterExportsView()
+            } label: {
+                Label("Gear & spells", systemImage: "bag")
+            }
+            NavigationLink {
+                LootWishlistView()
+            } label: {
+                Label("Loot wishlist", systemImage: "star")
             }
         }
 
@@ -112,15 +138,17 @@ struct DirectConnectView: View {
             if model.sessions.isEmpty {
                 Text("No recorded sessions yet.").foregroundStyle(.secondary)
             }
-            ForEach(model.sessions) { session in
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(session.name)
-                    HStack {
-                        if !session.server.isEmpty { Text(session.server).font(.caption).foregroundStyle(.secondary) }
-                        Spacer()
-                        Text(session.summary).font(.caption).foregroundStyle(.secondary)
-                    }
+            ForEach(model.sessions.prefix(3)) { session in
+                NavigationLink {
+                    SessionDetailView(session: session)
+                } label: {
+                    SessionRow(session: session)
                 }
+            }
+            NavigationLink {
+                SessionHistoryView()
+            } label: {
+                Label("Session history", systemImage: "clock")
             }
         }
     }
@@ -137,6 +165,18 @@ struct DirectConnectView: View {
             }
         default:
             cameraDenied = true
+        }
+    }
+}
+
+struct DirectConnectFeedback: View {
+    @EnvironmentObject private var model: DirectConnectModel
+
+    var body: some View {
+        if model.busy {
+            Section { ProgressView("Connecting to the PC…") }
+        } else if let error = model.lastError {
+            Section { Text(error).foregroundStyle(.red) }
         }
     }
 }

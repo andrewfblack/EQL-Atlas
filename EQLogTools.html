@@ -15601,6 +15601,15 @@ $('hudSettings').onchange=()=>{
   try {localStorage.setItem(hudStatsKey,JSON.stringify(Object.fromEntries(hudStatControls.map(input=>[input.dataset.stat,input.checked]))));} catch {}
   renderSessionHud();
 };
+function hudDamageRate(window,second,prune=false) {
+  let damage=0;
+  for (const [timestamp,amount] of window || []) {
+    if (timestamp<=second-hudWindow) {if (prune) window.delete(timestamp);}
+    else if (timestamp<=second) damage+=amount;
+  }
+  return damage/hudWindow;
+}
+
 function renderSessionHud(now=Date.now()) {
   const hud=$('mapHud'), watch=logWatch, s=watch?.session;
   renderPetPrompt();
@@ -15609,16 +15618,8 @@ function renderSessionHud(now=Date.now()) {
   for (const input of hudStatControls) $(hudStatGroups[input.dataset.stat]).hidden=!input.checked;
   $('sessionHud').hidden=!hudStatControls.some(input=>input.checked);
   const second=Math.floor(now/1000);
-  const dps=window=>{
-    let damage=0;
-    for (const [timestamp,amount] of (s && window) || []) {
-      if (timestamp<=second-hudWindow) window.delete(timestamp);
-      else if (timestamp<=second) damage+=amount;
-    }
-    return damage/hudWindow;
-  };
   const set=(id,text)=>{if ($(id).textContent!==text) $(id).textContent=text;};
-  const player=dps(watch.hudDamage),pet=dps(watch.hudPetDamage);
+  const player=hudDamageRate(s && watch.hudDamage,second,true),pet=hudDamageRate(s && watch.hudPetDamage,second,true);
   set('hudDps',player.toFixed(1));
   set('hudPetDps',pet.toFixed(1));
   set('hudCombinedDps',(player+pet).toFixed(1));
@@ -15718,9 +15719,9 @@ function editCampTimer(timer) {
   updateCampTimerDisplay();$('campTimerName').focus();
 }
 
-function saveCampTimers() {
-  try {localStorage.setItem(campTimerKey,JSON.stringify(campTimers));campTimerSaveFailed=false;}
-  catch {campTimerSaveFailed=true;}
+function saveCampTimers(entries=campTimers) {
+  try {localStorage.setItem(campTimerKey,JSON.stringify(entries));campTimerSaveFailed=false;return true;}
+  catch {campTimerSaveFailed=true;return false;}
 }
 
 function trackCampKill(watch,entry,time) {
@@ -16010,6 +16011,14 @@ function playLogAlertTone(kind,force=false) {
 }
 
 let unreadNotices=0;
+const mobileAlerts=[];
+const mobileAlertCategories=new Set(['Camp timer','Log alert','Countdown','Loot','Quest','Quest progress','Quest recorded','Quest suggestion','Possible turn-in','NPC reply','Zone quests','Route stop','Pet']);
+
+function recordMobileAlert(category,message,owner,share,at) {
+  if (!share || !mobileAlertCategories.has(category)) return;
+  mobileAlerts.unshift({id:crypto.randomUUID(),category,message,owner:owner || null,at});
+  if (mobileAlerts.length>100) mobileAlerts.length=100;
+}
 function updateNoticeBell() {
   const count=$('noticeCount');count.hidden=!unreadNotices;count.textContent=String(unreadNotices);
   $('noticeBell').setAttribute('aria-label',`Notifications, ${unreadNotices} unread`);
@@ -16019,11 +16028,12 @@ function updateNoticeBell() {
 $('noticeDrawer').addEventListener('toggle',event=>{
   if (event.newState==='open') {unreadNotices=0;$('noticeList').scrollTop=0;updateNoticeBell();}
 });
-$('clearNotices').onclick=()=>{$('noticeList').replaceChildren();unreadNotices=0;updateNoticeBell();};
-function pushNotice(category,message,owner=logWatch?.identity?.name,turn=null) {
+$('clearNotices').onclick=()=>{$('noticeList').replaceChildren();mobileAlerts.length=0;unreadNotices=0;updateNoticeBell();};
+function pushNotice(category,message,owner=logWatch?.identity?.name,turn=null,share=true) {
+  const at=Date.now();recordMobileAlert(category,message,owner,share,at);
   const list=$('noticeList'), row=document.createElement('li');
   const title=document.createElement('strong'), meta=document.createElement('small'), body=document.createElement('p');
-  title.textContent=category;meta.textContent=['',owner,new Date().toLocaleTimeString()].filter((v,i)=>!i || v).join(' · ');
+  title.textContent=category;meta.textContent=['',owner,new Date(at).toLocaleTimeString()].filter((v,i)=>!i || v).join(' · ');
   body.textContent=message;row.append(title,meta,body);
   if (turn) {
     const choices=document.createElement('div');choices.className='row';
@@ -16407,8 +16417,8 @@ try {
   $('wishlistAlerts').checked=localStorage.getItem(wishlistAlertsKey)==='true';
 } catch {}
 
-function persistWishlist() {
-  try {localStorage.setItem(wishlistKey,JSON.stringify([...wishlist.values()]));return true;}
+function persistWishlist(entries=wishlist) {
+  try {localStorage.setItem(wishlistKey,JSON.stringify([...entries.values()]));return true;}
   catch {$('wishlistStatus').textContent='Could not save wishlist to local storage. Changes apply to this window only.';return false;}
 }
 
@@ -16443,12 +16453,16 @@ async function showWishlistSources(name,host,button) {
   finally {button.disabled=false;}
 }
 
+function orderedWishlistDrops(report,key) {
+  return [...(report.get(key)?.values() || [])].sort((a,b)=>b.count-a.count || a.label.localeCompare(b.label));
+}
+
 function renderWishlist() {
   const list=$('wishlistEntries');list.replaceChildren();
   for (const [key,name] of [...wishlist].sort((a,b)=>a[1].localeCompare(b[1]))) {
     const add=(parent,tag,text='')=>{const el=document.createElement(tag);el.textContent=text;parent.append(el);return el;};
     const li=add(list,'li');li.className='detailCard';add(li,'h3',name);
-    const drops=[...(wishlistReport.get(key)?.values() || [])].sort((a,b)=>b.count-a.count || a.label.localeCompare(b.label));
+    const drops=orderedWishlistDrops(wishlistReport,key);
     add(li,'p',drops.length?`Recorded drops: ${drops.map(row=>`${row.label} ×${row.count.toLocaleString()}`).join(' · ')}`:'No matching drops in saved sessions.');
     const actions=add(li,'div');actions.className='row';
     const lookup=add(actions,'button','Find wiki sources'),remove=add(actions,'button','Remove'),sources=add(li,'div');lookup.type=remove.type='button';
@@ -16457,22 +16471,27 @@ function renderWishlist() {
   }
 }
 
+async function collectWishlistDrops(keys,current=()=>true) {
+  const db=await openSessionDb(),sessions=await sessionHistory(db),report=new Map();if (!current()) return null;
+  for (const session of sessions) {
+    const events=await categoryEvents(db,session.id,'loot');if (!current()) return null;
+    for (const event of events) {
+      if (typeof event.name!=='string' || !Number.isFinite(event.quantity)) continue;
+      const key=lootWishKey(event.name);if (!keys.has(key)) continue;
+      if (!report.has(key)) report.set(key,new Map());
+      const zones=report.get(key),label=farmingZoneLabel(event.zone,event.zoneKey) || 'Unknown zone',zone=label.toLowerCase();
+      const row=zones.get(zone) || {label,count:0};row.count+=event.quantity;zones.set(zone,row);
+    }
+  }
+  return report;
+}
+
 async function refreshWishlistLoot() {
   const version=++wishlistVersion,status=$('wishlistStatus'),current=()=>version===wishlistVersion && $('wishlistDialog').open;
   if (!wishlist.size) {wishlistReport.clear();renderWishlist();status.textContent='Add an item to your wishlist.';return;}
   status.textContent='Checking saved loot events…';
   try {
-    const db=await openSessionDb(),sessions=await sessionHistory(db),report=new Map();if (!current()) return;
-    for (const session of sessions) {
-      const events=await categoryEvents(db,session.id,'loot');if (!current()) return;
-      for (const event of events) {
-        if (typeof event.name!=='string' || !Number.isFinite(event.quantity)) continue;
-        const key=lootWishKey(event.name);if (!wishlist.has(key)) continue;
-        if (!report.has(key)) report.set(key,new Map());
-        const zones=report.get(key),label=farmingZoneLabel(event.zone,event.zoneKey) || 'Unknown zone',zone=label.toLowerCase();
-        const row=zones.get(zone) || {label,count:0};row.count+=event.quantity;zones.set(zone,row);
-      }
-    }
+    const report=await collectWishlistDrops(wishlist,current);if (!report || !current()) return;
     wishlistReport=report;status.textContent=`${wishlist.size.toLocaleString()} wishlist ${wishlist.size===1?'item':'items'} · All characters.`;renderWishlist();
   } catch {if (current()) status.textContent='Could not read saved drops.';}
 }
@@ -20997,9 +21016,115 @@ function mobileQuestUpdate({character,id,change,value,revision,index}) {
   if ($('journalDialog').open) renderJournal();
   return mobileJournal(character);
 }
+function mobileLocation(watch, position, now=Date.now()) {
+  if (!watch?.identity) return {character:null,server:null,zone:null,zoneName:null,position:null,logReadable:true};
+  const inZone=Boolean(watch.zone && position?.zone===watch.zone);
+  // A map selected on the PC is not proof the player entered it. Match the desktop's locate behavior.
+  const zone=watch.manual && !inZone ? null : watch.zone || null;
+  return {character:watch.identity.name, server:watch.identity.server || null, zone,
+    zoneName:(!watch.manual && watch.zoneLabel) || (zone ? zoneName(zone) : null),
+    position:inZone && [position.north,position.west,position.z,position.at].every(Number.isFinite)
+      ? {north:position.north,west:position.west,z:position.z,ageSeconds:Math.max(0,Math.floor((now-position.at)/1000))} : null,
+    logReadable:!watch.error};
+}
+
+function mobileDashboard(watch, timers, alerts, now=Date.now()) {
+  const scope=campTimerScope(watch), session=watch?.session, second=Math.floor(now/1000);
+  const camp=timers.filter(t=>!t.owner || (t.owner===scope?.owner && t.zone===scope.zone)).map(t=>{
+    const deadline=campDeadline(t);
+    return {id:t.id,name:t.name,automatic:!!t.owner,zone:t.owner?t.label || null:null,
+      remainingMs:deadline===null?null:Math.max(0,deadline-now)};
+  });
+  const countdowns=[...alerts].filter(([,t])=>t.due>now)
+    .map(([id,t])=>({id,name:t.label,remainingMs:t.due-now}));
+  return {character:watch?.identity?.name || null,zone:scope?.label || null,
+    logReadable:!watch?.error,windowSeconds:hudWindow,
+    combat:session?{playerDPS:hudDamageRate(watch.hudDamage,second),petDPS:hudDamageRate(watch.hudPetDamage,second),
+      kills:session.hudKills ?? 0,items:session.lootItems ?? 0,coin:session.coin ?? 0}:null,
+    camp,countdowns};
+}
+
+function mobileWishlistEntries() {
+  return [...wishlist].map(([id,name])=>({id,name})).sort((a,b)=>a.name.localeCompare(b.name));
+}
+
+async function mobileWishlist(action,args) {
+  const {id,name}=args;
+  if (action==='wishlist') return mobileWishlistEntries();
+  if (action==='wishlist-drops') {
+    if (!wishlist.has(id)) return mobileFailure('This item is no longer on the PC wishlist.');
+    const report=await collectWishlistDrops(new Set([id]));
+    if (!wishlist.has(id)) return mobileFailure('This item is no longer on the PC wishlist.');
+    return {id,drops:orderedWishlistDrops(report,id)};
+  }
+  const next=new Map(wishlist);
+  if (action==='wishlist-add') {
+    if (typeof name!=='string' || !name.trim() || name.trim().length>120 || /[\r\n]/.test(name)) return mobileFailure('Enter a valid item name.');
+    const key=lootWishKey(name);if (!key) return mobileFailure('Enter a valid item name.');
+    if (next.has(key)) return mobileWishlistEntries();
+    next.set(key,name.trim());
+  } else {
+    if (typeof id!=='string' || !next.has(id)) return mobileWishlistEntries();
+    next.delete(id);
+  }
+  if (!persistWishlist(next)) return mobileFailure('Could not save the wishlist on the PC.');
+  wishlist=next;
+  if ($('wishlistDialog').open) {renderWishlist();void refreshWishlistLoot();}
+  return mobileWishlistEntries();
+}
+
+const mobileCampScopeID=scope=>scope?JSON.stringify([scope.owner,scope.zone]):null;
+const mobileCampRevision=timer=>JSON.stringify([timer.name,timer.seconds,mobileCampScopeID(timer.owner?timer:null)]);
+
+function mobileCampTimers(now=Date.now()) {
+  const scope=campTimerScope(logWatch), kill=logWatch?.lastCampKill;
+  return {scope:scope?{id:mobileCampScopeID(scope),character:scope.ownerName,zone:scope.label,
+    lastKill:kill?.zone===scope.zone?kill.name:null}:null,
+    timers:campTimers.map(timer=>({id:timer.id,name:timer.name,seconds:timer.seconds,revision:mobileCampRevision(timer),
+      automatic:!!timer.owner,scopeID:mobileCampScopeID(timer.owner?timer:null),character:timer.ownerName || null,zone:timer.label || null,
+      remainingMs:timer.started===null?null:Math.max(0,campDeadline(timer)-now)}))};
+}
+
+function mobileCampUpdate({change,id,revision,name,seconds,automatic,scopeID},now=Date.now()) {
+  if (!['add','edit','start','clear','remove'].includes(change)) return mobileFailure('Unknown timer action.');
+  const prior=change==='add'?null:campTimers.find(timer=>timer.id===id);
+  if (change!=='add' && (!prior || mobileCampRevision(prior)!==revision)) return mobileFailure('This timer changed on the PC. Refresh before trying again.');
+  let updated=prior;
+  if (change==='add' || change==='edit') {
+    if (typeof name!=='string' || !name.trim() || name.trim().length>120 || /[\r\n]/.test(name) ||
+        !Number.isInteger(seconds) || seconds<1 || seconds>86400 || typeof automatic!=='boolean') return mobileFailure('Enter a name and a respawn time from 1 second to 24 hours.');
+    name=name.trim();
+    const scope=automatic?(prior?.owner?{owner:prior.owner,ownerName:prior.ownerName,zone:prior.zone,label:prior.label}:campTimerScope(logWatch)):null;
+    if (automatic && (!scope || mobileCampScopeID(scope)!==scopeID)) return mobileFailure('The active character or zone changed on the PC. Reopen the timer editor.');
+    const kill=logWatch?.lastCampKill;
+    const match=scope && kill?.zone===scope.zone && campTimerNameKey(kill.name)===campTimerNameKey(name) && now-kill.started<seconds*1000;
+    let started=prior?prior.started:scope?(match?kill.started:null):now;
+    if (prior && scope && (mobileCampScopeID(scope)!==mobileCampScopeID(prior.owner?prior:null) || campTimerNameKey(prior.name)!==campTimerNameKey(name))) started=null;
+    updated={id:prior?.id || crypto.randomUUID(),name,seconds,started,...scope};
+  } else if (change!=='remove') updated={...prior,started:change==='start'?now:null};
+  const next=!prior?[...campTimers,updated]:change==='remove'?campTimers.filter(timer=>timer!==prior):campTimers.map(timer=>timer===prior?updated:timer);
+  if (!saveCampTimers(next)) return mobileFailure('Could not save the camp timers on the PC.');
+  campTimers=next;
+  campAlerted.delete(updated.id);
+  if (change==='edit' && updated.started!==null && campDeadline(updated)<=now) campAlerted.set(updated.id,campDeadline(updated));
+  if (prior && campTimerEdit===prior) {
+    if (change==='remove') resetCampTimerForm();
+    else campTimerEdit=updated;
+  }
+  if ($('campTimerDialog').open) renderCampTimers();
+  else updateCampTimerDisplay(now);
+  return mobileCampTimers(now);
+}
+
 async function mobileRequest(action,args={}) {
   const {id='',start,end,character,spell,bought}=args;
   if (action==='home') return {ok:true};
+  if (action==='location') return mobileLocation(logWatch,lastPosition);
+  if (action==='dashboard') return mobileDashboard(logWatch,campTimers,logAlertTimers);
+  if (action==='camp-timers') return mobileCampTimers();
+  if (action==='camp-timer-update') return mobileCampUpdate(args);
+  if (action==='alerts') return mobileAlerts.map(alert=>({...alert}));
+  if (['wishlist','wishlist-drops','wishlist-add','wishlist-remove'].includes(action)) return mobileWishlist(action,args);
   if (action==='quests') return mobileJournal(id);
   if (action==='quest-update') return mobileQuestUpdate(args);
   if (action==='maps') return [...colorMaps.values()].map(({id,zone,low,high})=>({id,zone,name:zoneName(zone),label:colorMapLabel(colorMaps.get(id)),low,high})).sort((a,b)=>a.name.localeCompare(b.name));
