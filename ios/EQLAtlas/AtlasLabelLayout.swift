@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(CoreGraphics)
+import CoreGraphics
+#endif
 
 enum AtlasLabelLayout {
     static let dotDiameter: CGFloat = 8
