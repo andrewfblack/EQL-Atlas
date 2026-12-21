@@ -66,8 +66,40 @@ enum JournalContractTests {
         try testCampTools(with: decoder)
         try testAtlasRouting(with: decoder)
         testAtlasLabelLayout()
+        testAtlasTileLayout()
         try testZoneOverlays(with: decoder)
         print("Direct Connect and Atlas contracts passed, including offline routing and zone places.")
+    }
+
+    private static func testAtlasTileLayout() {
+        let fit = 390.0 / AtlasTileLayout.imageWidth
+        precondition(AtlasTileLayout.level(forScale: fit, displayScale: 1) == 9)
+        precondition(AtlasTileLayout.level(forScale: fit, displayScale: 3) == 11)
+        precondition(AtlasTileLayout.level(forScale: fit / 2, displayScale: 3) == 10)
+        precondition(AtlasTileLayout.level(forScale: 2, displayScale: 3) == 15)
+
+        let origin = CGPoint(x: 14, y: 23)
+        let label = AtlasTileLayout.imagePoint(CGPoint(x: 1476, y: 1188))
+        for level in 0...AtlasTileLayout.maxLevel {
+            let layout = AtlasTileLayout.Level(level)
+            let lastX = (layout.width - 1) / AtlasTileLayout.tileSize
+            let lastY = (layout.height - 1) / AtlasTileLayout.tileSize
+            let top = layout.tileRect(x: 0, y: 0, origin: origin, scale: fit)
+            let edge = layout.tileRect(x: lastX, y: lastY, origin: origin, scale: fit)
+            precondition(top.origin == origin)
+            precondition(abs(edge.maxX - (origin.x + label.x * fit)) < 0.00001)
+            precondition(abs(edge.maxY - (origin.y + label.y * fit)) < 0.00001)
+        }
+
+        let overview = AtlasTileLayout.Level(8)
+        precondition(overview.tilePixels(x: 0, y: 0).size == CGSize(width: 256, height: 207))
+        let layout = AtlasTileLayout.Level(11)
+        let first = layout.tilePixels(x: 0, y: 0), next = layout.tilePixels(x: 1, y: 0)
+        precondition(first.maxX - next.minX == 4 && next.width == 516)
+        precondition(layout.tilePixels(x: 3, y: 3).size == CGSize(width: 514, height: 115))
+        let visible = layout.visibleTiles(in: CGSize(width: 80, height: 80), origin: CGPoint(x: -100, y: -100), scale: fit)
+        precondition(visible?.columns == 1..<2 && visible?.rows == 1..<2)
+        precondition(layout.visibleTiles(in: CGSize(width: 80, height: 80), origin: CGPoint(x: 100, y: 100), scale: fit) == nil)
     }
 
     private static func testZoneOverlays(with decoder: JSONDecoder) throws {

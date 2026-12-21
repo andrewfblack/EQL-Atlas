@@ -4,11 +4,6 @@ import UIKit
 final class TileStore {
     static let shared = TileStore()
 
-    static let imageWidth = 32768.0
-    static let imageHeight = 26374.0
-    static let maxLevel = 15
-    static let tileSize = 512.0
-
     private let cache = NSCache<NSString, UIImage>()
 
     private init() {
@@ -22,30 +17,6 @@ final class TileStore {
         let dir = base.appendingPathComponent("EQLAtlas/ColoredMaps", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir
-    }
-
-    /// Full-resolution pixels covered by one pixel of `level`.
-    static func pixelsPerTilePixel(_ level: Int) -> Double {
-        pow(2, Double(maxLevel - level))
-    }
-
-    static func levelSize(_ level: Int) -> (width: Double, height: Double) {
-        let divisor = pixelsPerTilePixel(level)
-        return (ceil(imageWidth / divisor), ceil(imageHeight / divisor))
-    }
-
-    /// Screen size of one tile at `scale`, where 1 is one image pixel per point.
-    static func tileScreenSize(level: Int, scale: Double) -> Double {
-        tileSize * pixelsPerTilePixel(level) * scale
-    }
-
-    /// Coarsest level that is still at least one tile pixel per screen point.
-    static func level(forScale scale: Double) -> Int {
-        guard scale > 0 else { return 0 }
-        for level in stride(from: maxLevel, through: 0, by: -1) {
-            if pixelsPerTilePixel(level) * scale >= 1 { return level }
-        }
-        return 0
     }
 
     /// Folder-reference resources keep their directory layout in the bundle.

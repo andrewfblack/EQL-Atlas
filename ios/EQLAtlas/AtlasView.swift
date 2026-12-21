@@ -4,6 +4,7 @@ import UIKit
 /// Deep Zoom Atlas viewer. Image coordinates are full-resolution pixels (32768×26374).
 struct AtlasView: View {
     @EnvironmentObject private var model: AppModel
+    @Environment(\.displayScale) private var displayScale
 
     @State private var scale: Double = 0
     @State private var offset: CGSize = .zero
@@ -15,13 +16,9 @@ struct AtlasView: View {
 
     private struct PinchState { let scale: Double; let offset: CGSize }
 
-    private static let labelWidth = 1476.0
-    private static let labelHeight = 1188.0
-
     /// Label-space (1476×1188) to full image pixels.
     private func imagePoint(_ labelPoint: CGPoint) -> CGPoint {
-        CGPoint(x: labelPoint.x * TileStore.imageWidth / Self.labelWidth,
-                y: labelPoint.y * TileStore.imageHeight / Self.labelHeight)
+        AtlasTileLayout.imagePoint(labelPoint)
     }
 
     private func labelImagePoint(_ label: AtlasLabel) -> CGPoint {
@@ -30,7 +27,7 @@ struct AtlasView: View {
 
     private func fitScale(in size: CGSize) -> Double {
         guard size.width > 0, size.height > 0 else { return 1 }
-        return min(size.width / TileStore.imageWidth, size.height / TileStore.imageHeight)
+        return min(size.width / AtlasTileLayout.imageWidth, size.height / AtlasTileLayout.imageHeight)
     }
 
     private var compactMap: Bool { min(viewport.width, viewport.height) < 500 }
@@ -68,7 +65,7 @@ struct AtlasView: View {
     private func fitMap() {
         guard viewport.width > 0, viewport.height > 0 else { return }
         scale = fitScale(in: viewport)
-        offset = CGSize(width: -TileStore.imageWidth * scale / 2, height: -TileStore.imageHeight * scale / 2)
+        offset = CGSize(width: -AtlasTileLayout.imageWidth * scale / 2, height: -AtlasTileLayout.imageHeight * scale / 2)
     }
 
     private func fitRoute() {
@@ -98,32 +95,18 @@ struct AtlasView: View {
 
     // MARK: - Drawing
 
-    private func tileRect(level: Int, x: Int, y: Int) -> CGRect {
-        let tile = TileStore.tileScreenSize(level: level, scale: scale)
-        return CGRect(x: center.x + offset.width + Double(x) * tile,
-                      y: center.y + offset.height + Double(y) * tile,
-                      width: tile, height: tile)
-    }
-
     private var atlasCanvas: some View {
-        Canvas { context, _ in
+        Canvas { context, size in
             guard scale > 0, viewport.width > 0 else { return }
-            let level = TileStore.level(forScale: scale)
-            let size = TileStore.levelSize(level)
-            let tile = TileStore.tileScreenSize(level: level, scale: scale)
-            guard tile > 0 else { return }
-            let cols = Int(ceil(size.width / TileStore.tileSize))
-            let rows = Int(ceil(size.height / TileStore.tileSize))
-            let minX = max(0, Int(floor((0 - center.x - offset.width) / tile)))
-            let maxX = min(cols - 1, Int(floor((viewport.width - center.x - offset.width) / tile)))
-            let minY = max(0, Int(floor((0 - center.y - offset.height) / tile)))
-            let maxY = min(rows - 1, Int(floor((viewport.height - center.y - offset.height) / tile)))
-            guard minX <= maxX, minY <= maxY else { return }
-            for y in minY...maxY {
-                for x in minX...maxX {
+            let level = AtlasTileLayout.level(forScale: scale, displayScale: displayScale)
+            let layout = AtlasTileLayout.Level(level)
+            let origin = screenPoint(.zero)
+            guard let tiles = layout.visibleTiles(in: size, origin: origin, scale: scale) else { return }
+            for y in tiles.rows {
+                for x in tiles.columns {
                     guard let image = TileStore.shared.image(level: level, x: x, y: y) else { continue }
-                    context.draw(context.resolve(Image(uiImage: image)),
-                                 in: tileRect(level: level, x: x, y: y))
+                    context.draw(context.resolve(Image(uiImage: image).interpolation(.high)),
+                                 in: layout.tileRect(x: x, y: y, origin: origin, scale: scale))
                 }
             }
         }
