@@ -59,10 +59,32 @@ jobs:
             -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/dd-device" \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
       - name: List built products
-        run: ls -la "$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator"
+        run: |
+          ls -la "$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator"
+          ls -la "$RUNNER_TEMP/dd-device/Build/Products/Release-iphoneos"
+      - name: Package a sideloadable IPA
+        run: |
+          set -euo pipefail
+          app="$RUNNER_TEMP/dd-device/Build/Products/Release-iphoneos/EQLAtlas.app"
+          test -d "$app"
+          stage="$RUNNER_TEMP/ipa"
+          mkdir -p "$stage/Payload"
+          ditto "$app" "$stage/Payload/EQLAtlas.app"
+          # Plain zip with Payload/ at its root: the standard IPA layout. The bundle is
+          # intentionally unsigned so a sideloading tool can apply its own identity and
+          # provisioning profile.
+          (cd "$stage" && zip -qry "$RUNNER_TEMP/EQLAtlas-sideload.ipa" Payload)
+          unzip -l "$RUNNER_TEMP/EQLAtlas-sideload.ipa" | head -20
+          test "$(unzip -l "$RUNNER_TEMP/EQLAtlas-sideload.ipa" | grep -c 'Payload/EQLAtlas.app/Info.plist')" -eq 1
       - uses: actions/upload-artifact@v4
         with:
           name: EQLAtlas-iphonesimulator
           path: ${{ runner.temp }}/dd/Build/Products/Release-iphonesimulator/*.app
+          if-no-files-found: error
+          compression-level: 6
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EQLAtlas-sideload-ipa
+          path: ${{ runner.temp }}/EQLAtlas-sideload.ipa
           if-no-files-found: error
           compression-level: 6

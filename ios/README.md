@@ -37,21 +37,36 @@ regenerate it from `web/icons/icon-512.png` if you change the icon.
 
 ## Running on a device
 
-CI (`.github/workflows/ios.yml`) verifies the app compiles for both the iOS
-Simulator and a generic iOS device, and uploads the simulator `.app` as an
-artifact. That artifact runs in a simulator but is **not** installable on
-hardware.
+CI (`.github/workflows/ios.yml`) builds for the iOS Simulator and a generic iOS device
+and uploads two artifacts:
 
-To put it on an iPad you need to sign it once:
+- `EQLAtlas-iphonesimulator` — the simulator `.app`, for running in a simulator only.
+- `EQLAtlas-sideload-ipa` — `EQLAtlas-sideload.ipa`, the device bundle in a standard
+  `Payload/EQLAtlas.app` layout.
 
-1. **Xcode to your device** — open `ios/EQLAtlas.xcodeproj`, select your team under
-   *Signing & Capabilities*, and Run on the paired iPad. Fastest for development.
-2. **TestFlight / App Store** — archive with a Distribution certificate and upload
-   with Xcode Organizer or `xcodebuild -exportArchive`. Needs the Apple Developer
-   membership and an App Store Connect app record.
-3. **CI-signed IPA** — add the certificate, provisioning profile and keychain
-   password as secrets and run `xcodebuild archive` + `-exportArchive` in the
-   workflow, the same pattern the macOS notarization job uses.
+The IPA is deliberately **unsigned**. Re-sign it with your own identity and profile —
+AltStore, Sideloadly, `pymobiledevice3`, `ideviceinstaller`, or Xcode all handle that:
+
+```sh
+codesign --force --sign "Apple Development: …" \
+  --entitlements entitlements.plist \
+  --timestamp=none Payload/EQLAtlas.app
+```
+
+The app needs no special entitlements (no push, no keychain groups), so the profile's
+defaults are enough. The Info.plist declares the camera prompt, the local-network
+prompt and `NSAllowsLocalNetworking`, which is what the Direct Connect companion needs.
+
+For a signed build CI produces itself, add these secrets and an `exportArchive` step:
+
+| Secret | Value |
+| --- | --- |
+| `IOS_CERTIFICATE_BASE64` | Base64 of a `.p12` with an **Apple Development** or **Ad Hoc** certificate and private key |
+| `IOS_CERTIFICATE_PASSWORD` | Password for the `.p12` |
+| `IOS_PROVISIONING_PROFILE_BASE64` | Base64 of the `.mobileprovision` for `io.github.andrewfblack.EQLMapTools.iOS` |
+
+The profile must include the iPad's UDID for development/ad-hoc distribution. That is
+the same signing pattern the macOS notarization job already uses.
 
 ## Direct Connect companion
 
