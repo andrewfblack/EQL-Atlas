@@ -6,7 +6,6 @@ struct RoutePlannerView: View {
 
     @State private var from = ""
     @State private var to = ""
-    @State private var plotted: [String]?
 
     var body: some View {
         NavigationStack {
@@ -26,14 +25,17 @@ struct RoutePlannerView: View {
                     }
                     HStack {
                         Button("Show route") {
-                            plotted = model.plotRoute(from: from, to: to)
+                            if model.plotRoute(from: from, to: to) != nil {
+                                model.selectedTab = .atlas
+                            }
                         }
                         .disabled(from.isEmpty || to.isEmpty || from == to)
                         Button("Clear", role: .destructive) {
-                            model.clearRoute(); plotted = nil
+                            model.clearRoute()
                         }
                         .disabled(model.routeSteps.isEmpty)
                     }
+                    .buttonStyle(.borderless)
                 }
 
                 if !model.routeMessage.isEmpty {

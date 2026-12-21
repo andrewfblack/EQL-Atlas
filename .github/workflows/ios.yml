@@ -13,8 +13,7 @@ on:
       - 'web/norrath-atlas-32k_files/**'
       - 'web/norrath-atlas-labels.json'
       - 'web/zone-exits.json'
-      - 'pages-maps/*-overview.png'
-      - 'pages-maps/*-overview.json'
+      - 'line-maps/*.gz'
       - '.github/workflows/ios.yml'
 permissions:
   contents: read
@@ -43,7 +42,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install XcodeGen
         run: brew install xcodegen
-      - name: Bundle Atlas tiles and zone overviews
+      - name: Bundle Atlas tiles and line maps
         run: ./ios/prepare-resources.sh
       - name: Verify bundled Atlas
         run: |
@@ -56,10 +55,11 @@ jobs:
           labels = json.loads((root/'labels.json').read_text())['labels']
           assert len(labels) >= 99, len(labels)
           zones = json.loads((root/'zones.json').read_text())
-          assert zones and all((root/'Overviews'/z['file']).exists() for z in zones)
+           assert zones and all((root/'LineMaps'/z['file']).is_file() for z in zones)
+           assert not (root/'Overviews').exists()
           exits = json.loads((root/'zone-exits.json').read_text())
           assert exits and all(set(e) <= (set(exits) | {z for d in exits.values() for z in d}) for e in exits.values())
-          print(f'OK: {len(labels)} labels, {len(zones)} zone overviews, {len(exits)} zones with exits.')
+           print(f'OK: {len(labels)} labels, {len(zones)} line maps, {len(exits)} zones with exits.')
           PY
           test -f ios/EQLAtlas/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png
       - name: Generate Xcode project
@@ -93,7 +93,6 @@ jobs:
           # intentionally unsigned so a sideloading tool can apply its own identity and
           # provisioning profile.
           (cd "$stage" && zip -qry "$RUNNER_TEMP/EQLAtlas-sideload.ipa" Payload)
-          unzip -l "$RUNNER_TEMP/EQLAtlas-sideload.ipa" | head -20
           test "$(unzip -l "$RUNNER_TEMP/EQLAtlas-sideload.ipa" | grep -c 'Payload/EQLAtlas.app/Info.plist')" -eq 1
       - uses: actions/upload-artifact@v4
         with:
@@ -137,7 +136,7 @@ jobs:
       - run: node --test desktop/*.test.cjs web/*.test.mjs
       - name: Install XcodeGen
         run: brew install xcodegen
-      - name: Bundle Atlas tiles and zone overviews
+      - name: Bundle Atlas tiles and line maps
         run: ./ios/prepare-resources.sh
       - name: Sync versions from package.json
         run: |

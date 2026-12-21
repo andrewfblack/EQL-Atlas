@@ -108,6 +108,16 @@ struct DirectJournal {
     let quests: [DirectQuest]
 }
 
+struct DirectMap: Decodable, Identifiable {
+    let id: String
+    let zone: String
+    let label: String?
+
+    var isOverview: Bool {
+        label?.lowercased() == "overview" || id.range(of: "(?:^|[:_-])overview$", options: [.regularExpression, .caseInsensitive]) != nil
+    }
+}
+
 /// Read-only Direct Connect client. Pairing is permanent until revoked on the PC.
 @MainActor
 final class DirectConnectModel: ObservableObject {
@@ -187,6 +197,20 @@ final class DirectConnectModel: ObservableObject {
         isPaired = false
         sessions = []
         journal = nil
+    }
+
+    func availableColoredMaps() async throws -> [DirectMap] {
+        guard let origin = PairingStore.origin else { throw DirectError.unreachable }
+        let data = try await call("\(origin)/api/maps")
+        return try JSONDecoder().decode([DirectMap].self, from: data)
+    }
+
+    func downloadColoredMap(id: String) async throws -> Data {
+        guard let origin = PairingStore.origin else { throw DirectError.unreachable }
+        guard var components = URLComponents(string: "\(origin)/api/map") else { throw DirectError.unreachable }
+        components.queryItems = [URLQueryItem(name: "id", value: id)]
+        guard let url = components.url else { throw DirectError.unreachable }
+        return try await call(url.absoluteString)
     }
 
     // MARK: - Transport

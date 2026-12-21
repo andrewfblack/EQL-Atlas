@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// Offline zone guide: bundled 2048px overview renders generated on the PC.
+/// Offline zone guide: bundled line maps, with optional colored maps downloaded from a linked PC.
 struct ZoneGuideView: View {
     @EnvironmentObject private var model: AppModel
     @State private var query = ""
@@ -20,9 +20,9 @@ struct ZoneGuideView: View {
             Group {
                 if model.zones.isEmpty {
                     ContentUnavailableView(
-                        "No zone overviews",
+                        "No zone maps",
                         systemImage: "map",
-                        description: Text(model.loadError ?? "Run ios/prepare-resources.sh to bundle the generated maps.")
+                        description: Text(model.loadError ?? "Run ios/prepare-resources.sh to bundle the line maps.")
                     )
                 } else {
                     List(matches) { zone in
@@ -45,24 +45,102 @@ struct ZoneGuideView: View {
 }
 
 struct ZoneDetailView: View {
+    @EnvironmentObject private var direct: DirectConnectModel
     let zone: ZoneOverview
 
+    @State private var showColored = false
+    @State private var coloredImage: UIImage?
+    @State private var status = ""
+    @State private var busy = false
+
     var body: some View {
-        Group {
-            if let image = TileStore.shared.overview(named: zone.file) {
-                ScrollView([.horizontal, .vertical]) {
-                    Image(uiImage: image)
-                        .resizable()
-                        .interpolation(.high)
-                        .scaledToFit()
-                        .frame(minWidth: 320, minHeight: 320)
-                        .padding()
-                }
-            } else {
-                ContentUnavailableView("Overview unavailable", systemImage: "photo")
-            }
+        VStack(spacing: 0) {
+            mapContent
+            controlBar
         }
         .navigationTitle(zone.name)
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear { loadColoredIfAvailable() }
+    }
+
+    @ViewBuilder
+    private var mapContent: some View {
+        if showColored, let image = coloredImage {
+            ScrollView([.horizontal, .vertical]) {
+                Image(uiImage: image)
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+                    .frame(minWidth: 320, minHeight: 320)
+                    .padding()
+            }
+        } else if let text = TileStore.shared.lineMapText(named: zone.file) {
+            LineMapView(text: text)
+        } else {
+            ContentUnavailableView("Map unavailable", systemImage: "photo")
+        }
+    }
+
+    private var controlBar: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if !status.isEmpty {
+                Text(status).font(.caption).foregroundStyle(.secondary)
+            }
+            HStack {
+                if coloredImage != nil {
+                    Button(showColored ? "Show line map" : "Show colored map") {
+                        showColored.toggle()
+                    }
+                    .buttonStyle(.bordered)
+                }
+                if direct.isPaired {
+                    Button(busy ? "Downloading…" : (coloredImage == nil ? "Download colored map from PC" : "Refresh colored map")) {
+                        Task { await downloadColored() }
+                    }
+                    .buttonStyle(.bordered)
+                    .disabled(busy)
+                } else if coloredImage == nil {
+                    Text("Pair a PC in Companion to download colored maps.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+            }
+        }
+        .padding(10)
+        .background(.ultraThinMaterial)
+    }
+
+    private func loadColoredIfAvailable() {
+        if TileStore.shared.hasColoredOverview(zone: zone.id),
+           let image = TileStore.shared.overview(named: "\(zone.id).png") {
+            coloredImage = image
+        }
+    }
+
+    private func downloadColored() async {
+        busy = true
+        status = ""
+        defer { busy = false }
+        do {
+            let maps = try await direct.availableColoredMaps().filter { $0.zone == zone.id }
+            guard let match = maps.first(where: \.isOverview) ?? maps.first else {
+                status = "No colored map for this zone was found on the linked PC."
+                return
+            }
+            let data = try await direct.downloadColoredMap(id: match.id)
+            guard let image = UIImage(data: data) else {
+                status = "The linked PC returned an unreadable map image."
+                return
+            }
+            _ = try TileStore.shared.saveColoredOverview(zone: zone.id, data: data)
+            coloredImage = image
+            showColored = true
+            status = "Colored map downloaded from PC."
+        } catch let error as DirectError {
+            status = error.description
+        } catch {
+            status = "Could not download colored map: \(error.localizedDescription)"
+        }
     }
 }

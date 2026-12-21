@@ -20,7 +20,7 @@ targets:
       - path: EQLAtlas/Resources/labels.json
       - path: EQLAtlas/Resources/zone-exits.json
       - path: EQLAtlas/Resources/zones.json
-      - path: EQLAtlas/Resources/Overviews
+      - path: EQLAtlas/Resources/LineMaps
         type: folder
     settings:
       base:

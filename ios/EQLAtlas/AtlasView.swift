@@ -59,8 +59,28 @@ struct AtlasView: View {
 
     private func fit() {
         withAnimation(.easeInOut(duration: 0.25)) {
-            scale = fitScale(in: viewport)
-            offset = .zero
+            fitMap()
+        }
+    }
+
+    private func fitMap() {
+        guard viewport.width > 0, viewport.height > 0 else { return }
+        scale = fitScale(in: viewport)
+        offset = CGSize(width: -TileStore.imageWidth * scale / 2, height: -TileStore.imageHeight * scale / 2)
+    }
+
+    private func fitRoute() {
+        guard viewport.width > 0, viewport.height > 0 else { return }
+        let points = model.routeSegments.flatMap(\.points).map(imagePoint)
+        guard let first = points.first else { return }
+        let bounds = points.dropFirst().reduce(CGRect(origin: first, size: .zero)) { bounds, point in
+            bounds.union(CGRect(origin: point, size: .zero))
+        }
+        let fit = fitScale(in: viewport)
+        let target = min(fit * 9, 0.8 * min(viewport.width / max(1, bounds.width), viewport.height / max(1, bounds.height)))
+        withAnimation(.easeInOut(duration: 0.25)) {
+            scale = target
+            offset = CGSize(width: -bounds.midX * target, height: -bounds.midY * target)
         }
     }
 
@@ -183,23 +203,65 @@ struct AtlasView: View {
             .padding()
         }
         .safeAreaInset(edge: .bottom) {
-            if let selected = model.selectedLabel {
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(selected.name).font(.headline)
-                        Text(selected.type ?? "label").font(.caption).foregroundStyle(.secondary)
+            VStack(spacing: 8) {
+                if !model.routeSteps.isEmpty || !model.routeMessage.isEmpty {
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack {
+                            Text(model.routeMessage.isEmpty ? "Route" : model.routeMessage)
+                                .font(.subheadline.weight(.semibold))
+                            Spacer()
+                            Button("Clear") { model.clearRoute() }
+                                .font(.caption)
+                        }
+                        if !model.routeSteps.isEmpty {
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack(spacing: 6) {
+                                    ForEach(Array(model.routeSteps.enumerated()), id: \.element.id) { index, step in
+                                        if index > 0 {
+                                            Image(systemName: "chevron.right")
+                                                .font(.caption2)
+                                                .foregroundStyle(.secondary)
+                                        }
+                                        VStack(alignment: .leading, spacing: 2) {
+                                            Text(model.displayName(step.zone))
+                                            if !step.stop.isEmpty {
+                                                Text(step.stop).foregroundStyle(.secondary)
+                                            }
+                                        }
+                                        .font(.caption)
+                                        .lineLimit(1)
+                                    }
+                                }
+                            }
+                        }
                     }
-                    Spacer()
-                    Button("Close") { model.selectedLabel = nil }
+                    .padding(10)
+                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
+                    .padding(.horizontal)
                 }
-                .padding(12)
-                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
-                .padding(.horizontal)
-                .padding(.bottom, 4)
+
+                if let selected = model.selectedLabel {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(selected.name).font(.headline)
+                            Text(selected.type ?? "label").font(.caption).foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Button("Close") { model.selectedLabel = nil }
+                    }
+                    .padding(12)
+                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
+                    .padding(.horizontal)
+                }
             }
+            .padding(.bottom, 4)
         }
-        .onAppear {
-            if viewport.width > 0, scale == 0 { scale = fitScale(in: viewport) }
+        .onChange(of: viewport, initial: true) { _, _ in
+            if scale == 0 { fitMap() }
+            if model.selectedTab == .atlas, !model.routeSegments.isEmpty { fitRoute() }
+        }
+        .onChange(of: model.selectedTab, initial: true) { _, tab in
+            if tab == .atlas { fitRoute() }
         }
     }
 

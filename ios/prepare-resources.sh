@@ -5,27 +5,29 @@
 set -eu
 cd "$(dirname "$0")/.."
 resources=ios/EQLAtlas/Resources
-mkdir -p "$resources/AtlasTiles" "$resources/Overviews"
+mkdir -p "$resources/AtlasTiles" "$resources/LineMaps"
+rm -rf "$resources/Overviews"
 rsync -a --delete web/norrath-atlas-32k_files/ "$resources/AtlasTiles/"
 cp web/norrath-atlas-labels.json "$resources/labels.json"
 cp web/zone-exits.json "$resources/zone-exits.json"
 
 python3 - <<'PY'
-import json
+import gzip, json
 from pathlib import Path
 root = Path('.')
 resources = root/'ios/EQLAtlas/Resources'
 labels = {l['id']: l['name'] for l in json.loads((root/'web/norrath-atlas-labels.json').read_text())['labels']}
 zones = []
-for meta in sorted((root/'pages-maps').glob('*-overview.json')):
-    data = json.loads(meta.read_text())
-    zone, png = data.get('zone'), meta.with_suffix('.png')
-    if not zone or not png.exists():
+for gz_path in sorted((root/'line-maps').glob('*.gz')):
+    zone = gz_path.stem
+    if not zone:
         continue
-    (resources/'Overviews'/f'{zone}.png').write_bytes(png.read_bytes())
-    zones.append({'id': zone, 'name': labels.get(zone, zone), 'file': f'{zone}.png'})
+    data = gzip.decompress(gz_path.read_bytes())
+    out = resources/'LineMaps'/f'{zone}.json'
+    out.write_bytes(data)
+    zones.append({'id': zone, 'name': labels.get(zone, zone), 'file': out.name})
 (resources/'zones.json').write_text(json.dumps(zones, indent=1) + '\n')
-print(f'Prepared {len(list((resources/"AtlasTiles").glob("*/**/*.jpeg")))} Atlas tiles and {len(zones)} zone overviews.')
+print(f'Prepared {len(list((resources/"AtlasTiles").glob("*/**/*.jpeg")))} Atlas tiles and {len(zones)} line maps.')
 PY
 
 # The committed 1024px marketing icon is regenerated here when a resizer is available.

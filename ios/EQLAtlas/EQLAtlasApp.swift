@@ -19,18 +19,22 @@ struct ContentView: View {
     @EnvironmentObject private var direct: DirectConnectModel
 
     var body: some View {
-        TabView {
+        TabView(selection: $model.selectedTab) {
             AtlasView()
                 .tabItem { Label("Atlas", systemImage: "map") }
+                .tag(AppTab.atlas)
 
             ZoneGuideView()
                 .tabItem { Label("Zones", systemImage: "book.pages") }
+                .tag(AppTab.zones)
 
             RoutePlannerView()
                 .tabItem { Label("Routes", systemImage: "point.topleft.down.curvedto.point.bottomright.up") }
+                .tag(AppTab.routes)
 
             DirectConnectView()
                 .tabItem { Label("Companion", systemImage: "desktopcomputer") }
+                .tag(AppTab.companion)
         }
         .tint(.cyan)
         .task {

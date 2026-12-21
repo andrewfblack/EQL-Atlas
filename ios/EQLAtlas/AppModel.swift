@@ -18,6 +18,10 @@ struct ZoneOverview: Codable, Identifiable, Hashable {
     let file: String
 }
 
+enum AppTab: Hashable {
+    case atlas, zones, routes, companion
+}
+
 enum TravelStyle: String, CaseIterable, Identifiable {
     case land, boat, teleport, mixed
 
@@ -73,6 +77,7 @@ final class AppModel: ObservableObject {
     @Published var selectedLabel: AtlasLabel?
     @Published var focusRequest = 0
     @Published private(set) var loadError: String?
+    @Published var selectedTab: AppTab = .atlas
 
     private var exits: [String: [String]] = [:]
     private var travel: [String: (style: TravelStyle, stop: String)] = [:]
@@ -280,7 +285,10 @@ final class AppModel: ObservableObject {
             if let start = previousPoint, let from = previousZone, start != point {
                 let style: TravelStyle = styles.count == 1 ? styles.first! : .mixed
                 if (style == .boat || style == .mixed), let way = sailingWaypoints(from: from, to: zone) {
-                    segments.append(RouteSegment(points: way.map { CGPoint(x: $0[0], y: $0[1]) }, style: style))
+                    var points = [start]
+                    points += way.map { CGPoint(x: $0[0], y: $0[1]) }
+                    if points.last != point { points.append(point) }
+                    segments.append(RouteSegment(points: points, style: style))
                 } else if !styles.contains(.boat) {
                     // Never guess a straight boat line across land.
                     segments.append(RouteSegment(points: [start, point], style: style))
