@@ -39,7 +39,7 @@ function installDirectConnect(win) {
     store: path.join(data, 'direct-connect-pairs.json'),
     approve: async ({ label, address, signal }) => {
       const result = await dialog.showMessageBox(win, { type: 'question', title: 'Pair mobile device?',
-        message: `Allow ${label} to connect?`, detail: `${address} can review exports, sessions, maps, your latest logged location, live stats and gameplay alerts, and edit your journal, routes, spell plans, loot wishlist and camp timers.`,
+        message: `Allow ${label} to connect?`, detail: `${address} can review exports, faction changes, sessions, maps, your latest logged location, live stats and gameplay alerts, and edit your journal, routes, spell plans, loot wishlist and camp timers.`,
         buttons: ['Deny', 'Allow'], defaultId: 0, cancelId: 0, signal });
       return result.response === 1;
     },

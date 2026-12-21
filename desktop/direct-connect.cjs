@@ -59,7 +59,7 @@ function createDirectConnect({ request, approve, interfaces = lanInterfaces, sto
     ['/mobile.css', ['mobile.css', 'text/css; charset=utf-8']],
     ['/mobile.js', ['mobile.js', 'text/javascript; charset=utf-8']],
   ].map(([url, [file, type]]) => [url, { bytes: readFileSync(path.join(__dirname, file)), type }]));
-  const reads = new Set(['home','exports','export','sessions','maps','map','routes','shopping','quests','location','dashboard','wishlist','wishlist-drops','camp-timers','alerts']);
+  const reads = new Set(['home','exports','export','sessions','maps','map','routes','shopping','quests','location','dashboard','wishlist','wishlist-drops','camp-timers','alerts','factions','zone-guide']);
   const writes = new Set(['route-preview','route-save','route-remove','shopping-add','shopping-check','shopping-remove','quest-update','wishlist-add','wishlist-remove','camp-timer-update']);
   const devices = new Map(), sockets = new Set();
   let server, origin, code, pairUntil = 0, attemptTimes = [], pending;

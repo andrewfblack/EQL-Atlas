@@ -19,6 +19,10 @@ targets:
         type: folder
       - path: EQLAtlas/Resources/labels.json
       - path: EQLAtlas/Resources/zone-exits.json
+      - path: zone-landmarks.json
+        buildPhase: resources
+      - path: zone-npcs.json
+        buildPhase: resources
       - path: EQLAtlas/Resources/zones.json
       - path: EQLAtlas/Resources/LineMaps
         type: folder

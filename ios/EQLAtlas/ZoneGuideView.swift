@@ -46,12 +46,25 @@ struct ZoneGuideView: View {
 
 struct ZoneDetailView: View {
     @EnvironmentObject private var direct: DirectConnectModel
+    @EnvironmentObject private var model: AppModel
     let zone: ZoneOverview
 
     @State private var showColored = false
     @State private var coloredImage: UIImage?
     @State private var status = ""
     @State private var busy = false
+    @State private var showingPlaces = false
+    @State private var selectedPlace: ZonePlace?
+    @AppStorage("zoneMapShowExits") private var showExits = true
+    @AppStorage("zoneMapShowNPCs") private var showNPCs = false
+
+    private var mapText: String? { TileStore.shared.lineMapText(named: zone.file) }
+    private var exits: [ZonePlace] { model.places(in: zone.id).filter { $0.kind == .exit } }
+    private var npcs: [ZonePlace] { model.bundledNPCs(in: zone.id) }
+
+    private var overlayPlaces: [ZonePlace] {
+        (showExits ? exits : []) + (showNPCs ? npcs : [])
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -61,6 +74,26 @@ struct ZoneDetailView: View {
         .navigationTitle(zone.name)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { loadColoredIfAvailable() }
+        .toolbar {
+            Menu("Map overlays", systemImage: "square.3.layers.3d") {
+                Toggle("Exits", isOn: $showExits).disabled(exits.isEmpty)
+                Toggle("NPCs", isOn: $showNPCs).disabled(npcs.isEmpty)
+            }
+            .disabled(showColored || mapText == nil)
+            Button("Find places", systemImage: "magnifyingglass") { showingPlaces = true }
+        }
+        .onChange(of: showExits) { _, shown in
+            if !shown, selectedPlace?.kind == .exit { selectedPlace = nil }
+        }
+        .onChange(of: showNPCs) { _, shown in
+            if !shown, selectedPlace?.kind == .npc { selectedPlace = nil }
+        }
+        .sheet(isPresented: $showingPlaces) {
+            ZonePlacesView(zone: zone.id, mapText: mapText, bundledNPCs: npcs) { place in
+                selectedPlace = place
+                showColored = false
+            }
+        }
     }
 
     @ViewBuilder
@@ -74,8 +107,9 @@ struct ZoneDetailView: View {
                     .frame(minWidth: 320, minHeight: 320)
                     .padding()
             }
-        } else if let text = TileStore.shared.lineMapText(named: zone.file) {
-            LineMapView(text: text)
+        } else if let text = mapText {
+            LineMapView(text: text, selection: selectedPlace, overlayPlaces: overlayPlaces,
+                        selectOverlayPlace: { selectedPlace = $0 })
         } else {
             ContentUnavailableView("Map unavailable", systemImage: "photo")
         }
@@ -83,6 +117,18 @@ struct ZoneDetailView: View {
 
     private var controlBar: some View {
         VStack(alignment: .leading, spacing: 8) {
+            if let place = selectedPlace, !showColored {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Label(place.name, systemImage: "mappin.circle").font(.subheadline)
+                        let detail = [place.detail, place.location.map { "/loc \($0)" }].compactMap { $0 }
+                        if !detail.isEmpty { Text(detail.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary) }
+                    }
+                    Spacer()
+                    Button("Clear selection", systemImage: "xmark.circle") { selectedPlace = nil }
+                        .labelStyle(.iconOnly)
+                }
+            }
             if !status.isEmpty {
                 Text(status).font(.caption).foregroundStyle(.secondary)
             }

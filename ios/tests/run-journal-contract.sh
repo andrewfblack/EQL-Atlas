@@ -7,6 +7,7 @@ trap 'rm -f "$build/journal-contract-tests"; rmdir "$build"' EXIT
   ios/EQLAtlas/DirectPlanning.swift ios/EQLAtlas/DirectLocation.swift \
   ios/EQLAtlas/DirectExports.swift ios/EQLAtlas/DirectSession.swift \
   ios/EQLAtlas/DirectDashboard.swift ios/EQLAtlas/DirectWishlist.swift \
-  ios/EQLAtlas/DirectCampTools.swift \
+  ios/EQLAtlas/DirectCampTools.swift ios/EQLAtlas/DirectFactions.swift \
+  ios/EQLAtlas/AtlasRouting.swift ios/EQLAtlas/AtlasLabelLayout.swift ios/EQLAtlas/ZonePlaces.swift \
   ios/tests/JournalContractTests.swift -o "$build/journal-contract-tests"
 "$build/journal-contract-tests"

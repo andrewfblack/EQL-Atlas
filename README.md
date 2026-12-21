@@ -2,7 +2,7 @@
 
 Maps, quest tracking, and character tools for **EverQuest Legends**.
 
-[Open the web app](https://andrewfblack.github.io/EQL-Map-Tools/) · [Download the desktop app](https://github.com/andrewfblack/EQL-Map-Tools/releases/latest)
+[Open the web app](https://andrewfblack.github.io/EQL-Map-Tools/) · [Download the desktop app](https://github.com/andrewfblack/EQL-Map-Tools/releases/latest) · [Roadmap](ROADMAP.md)
 
 ## Web
 
@@ -29,8 +29,21 @@ Enable `/log on` in EverQuest Legends to track:
 - **Factions:** Recorded gains and losses by faction, with totals for each character.
 - **Quests:** NPC dialogue, suggested replies, item progress, and possible turn-ins for you to confirm in the Quest Journal.
 - **Timers and alerts:** Respawn estimates after kills, fading buffs, broken charms, and custom log phrases.
+- **Chat:** Search the watched character's messages by channel, player, or text. Use **Chat → Alerts & Read Aloud** to pick notification sounds and enable speech for private tells, party chat, guild chat, name mentions, or custom keywords. To hear incoming tells, turn on **Read aloud** under **Private messages** and use **Test voice** to check your local voice.
 
 Review recorded sessions or import older logs to explore past activity.
+
+Chat history starts with the most recent part of the selected log. **Load older chat** expands the searchable history up to 4,000 messages. Older messages never trigger alerts. The app doesn't save a separate chat archive or send messages to a speech service; read-aloud requires a local voice provided by your device.
+
+**Chat → Tells** groups incoming and outgoing private messages by player. New incoming tells earn unread badges even if notifications are off; opening a conversation clears its badge. Unread counts reset when you reopen or change the watched log. Use **Open conversation** on a tell notification to jump to that thread, or **Copy reply command** to paste a `/tell` into the game and finish your message yourself.
+
+Choose **Bookmark** on a message to save it to **Chat → Bookmarks**. Up to 100 saved messages per character stay in this app's local storage across restarts; they aren't shared or included in backups. **Show context** opens nearby messages from the same channel or tell thread without changing your search. Context comes from loaded log history, not from the bookmark itself, so use **Load older chat** if needed.
+
+The **Norrath-inspired** sound choices include Freeport Harbor Bell, Kelethin Lute, Rivervale Flute, Felwithe Spell Chime, and Kaladim Forge. These are original cues generated in the app, not audio from the game. Preview them with **Test sound**.
+
+Use **Chat mode** to switch between **Normal** (your saved rules), **Camp** (pause the guild rule, but keep name and keyword alerts), **Raid** (read incoming tells aloud and make other matching alerts silent), and **AFK** (mute chat alerts and automatic speech). Leaving AFK opens **While you were away** if any tells or name mentions arrived. The recap keeps up to 200 messages from the current watched log until cleared; it isn't saved, and switching modes doesn't change your saved rules or gameplay alerts.
+
+Under **Chat → Alerts & Read Aloud**, keyword rules can watch a single channel (including a named custom channel), require a second phrase, and wait between alerts. For example, choose **Auction**, enter `WTS` and `Flowing Black Silk Sash`, and set a 60-second cooldown. Both phrases must appear in the same message, in either order. The cooldown applies only to that rule; matching messages still appear in chat history.
 
 ### Character exports
 
@@ -58,10 +71,10 @@ Native builds target **Apple Silicon** (`arm64`) and **Intel** (`x64`). They inc
 
 ### Linux Flatpak
 
-Install the `.flatpak` bundle from a release that provides one, or build it locally. For version 0.6.0:
+Install the `.flatpak` bundle from a release that provides one, or build it locally. For example, with version 0.6.1:
 
 ```sh
-flatpak install --user ./EQLMapTools-linux-x64-0.6.0.flatpak
+flatpak install --user ./EQLMapTools-linux-x64-0.6.1.flatpak
 flatpak run io.github.andrewfblack.EQLMapTools
 ```
 

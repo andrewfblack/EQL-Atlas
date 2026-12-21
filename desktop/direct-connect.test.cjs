@@ -66,12 +66,22 @@ test('Direct Connect requires approval and revokes access without restarting', a
   assert.equal((await post('camp-timer-update', timerEdit, { cookie })).status, 200);
   assert.deepEqual(actions.at(-1), { action: 'camp-timer-update', args: timerEdit });
 
+  assert.equal((await fetch(`${origin}/api/factions`)).status, 401);
+  assert.equal((await post('factions', { id: character }, { cookie })).status, 404);
+  assert.equal((await fetch(`${origin}/api/factions?id=${character}`, { headers: { cookie } })).status, 200);
+  assert.deepEqual(actions.at(-1), { action: 'factions', args: { id: character } });
+  assert.equal((await fetch(`${origin}/api/zone-guide?id=qeynos`)).status, 401);
+  assert.equal((await post('zone-guide', { id: 'qeynos' }, { cookie })).status, 404);
+  assert.equal((await fetch(`${origin}/api/zone-guide?id=qeynos`, { headers: { cookie } })).status, 200);
+  assert.deepEqual(actions.at(-1), { action: 'zone-guide', args: { id: 'qeynos' } });
+
   lan.revoke(lan.status().devices[0].id);
   assert.equal((await fetch(`${origin}/api/location`, { headers: { cookie } })).status, 401);
   assert.equal((await fetch(`${origin}/api/dashboard`, { headers: { cookie } })).status, 401);
   assert.equal((await post('wishlist-remove', { id: 'ring+' }, { cookie })).status, 401);
   assert.equal((await post('camp-timer-update', timerEdit, { cookie })).status, 401);
   assert.equal((await fetch(`${origin}/api/alerts`, { headers: { cookie } })).status, 401);
+  assert.equal((await fetch(`${origin}/api/factions`, { headers: { cookie } })).status, 401);
   assert.equal((await post('quest-update', edit, { cookie })).status, 401);
   assert.equal((await fetch(`${origin}/api/sessions`, { headers: { cookie } })).status, 401);
   lan.stop();

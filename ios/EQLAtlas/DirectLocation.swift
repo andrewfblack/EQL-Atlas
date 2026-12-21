@@ -17,4 +17,10 @@ struct DirectLocation: Decodable {
     let zoneName: String?
     let position: Position?
     let logReadable: Bool
+
+    // Route progress requires a fresh zone snapshot, not a fresh /loc coordinate.
+    func routeZone(receivedAt: Date, now: Date) -> String? {
+        guard logReadable, character != nil, now.timeIntervalSince(receivedAt) < 8 else { return nil }
+        return zone
+    }
 }

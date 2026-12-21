@@ -1,12 +1,11 @@
 # Desktop features still missing from EQL Atlas for iOS
 
-This backlog compares the desktop app (`EQLogTools.html`) with the **native iOS source in the current checkout**. It includes the local Companion additions, which have not shipped in TestFlight build 18. The Direct Connect browser companion and hosted web app are separate clients; their features do not count as native iOS support.
+This backlog compares the desktop app (`EQLogTools.html`) with the **native iOS source in the current checkout**. It treats the existing Companion as the baseline rather than tracking TestFlight build numbers. The Direct Connect browser companion and hosted web app are separate clients; their features do not count as native iOS support.
 
 ## Not on native iOS yet
 
 | Desktop feature | What to bring to iPhone and iPad |
 | --- | --- |
-| Faction Tracker | View character faction exports, estimated NPC reactions, and gains/losses recorded in the PC's sessions. |
 | Quest Finder | Search by quest, reward, NPC, class, level, zone, or slot. See quests you can advance with items you already own and compare rewards against equipped gear. |
 | Farming Report | Filter by character, dates, and zone. Compare kills, loot, coin, and estimated active time; search recorded drops. The Wishlist only reports saved items. |
 | Camp Finder | Find camps near your level, optionally in neighboring zones or above your level. |
@@ -14,17 +13,19 @@ This backlog compares the desktop app (`EQLogTools.html`) with the **native iOS 
 | Spell Library | Explore spells by class and level without a character export, and see spell effects and details. |
 | Slash Commands | Search the command reference and save favorites. |
 | Character profiles and pet tracking | View or edit class and level slots and assign pet names used for combat attribution. Pet DPS is already displayed, but the names are managed on the PC. |
+| Chat (desktop work in progress) | No native view or Direct Connect chat API. Consider an opt-in view of recent tells and mentions once the desktop feature is stable. |
 
 ## On iOS, but less complete than desktop
 
 | Area | What iOS has | What's missing |
 | --- | --- | --- |
-| Live Map | Current zone and latest logged `/loc` | Breadcrumb trail, saved-session trails, follow-position camera, and height filtering that follows the character. |
-| Zone maps | Bundled line maps and one downloadable color map per zone | Line-map point labels, searchable map labels and custom pins, floor/elevation controls, and selection among the PC's available color-map variants. |
-| Zone Guide | Zone list and maps | NPCs, mobs and loot, landmarks, quest starters and objectives, and quests that use local drops. |
-| Routes | Offline Atlas routes and saved PC routes with exit coordinates | Follow the next exit as you zone, start from your current location, and avoid boats, portals, or translocators. |
+| Live Map | Current zone, latest logged `/loc`, and camera follow with manual pan and zoom | Breadcrumb trail, saved-session trails, and height filtering that follows the character. |
+| Zone maps | Bundled line maps, searchable place pins, and one downloadable color map per zone | Custom pins, floor/elevation controls, and selection among the PC's available color-map variants. |
+| Zone Guide | Offline exit and NPC overlays, curated landmark search, and additional NPCs and quest starters from the linked PC | Broader offline landmark coverage, mobs and loot links, quest objectives, and quests that use local drops. |
+| Routes | Offline Atlas routes with travel filters, live next-exit guidance and replanning, and saved PC routes | Using the player's exact starting coordinates or comparing distances between alternate exits. |
 | Quest Journal | Notes, status, walkthrough checkboxes, and recorded turn-ins | Item counts and shopping totals, multi-stop quest routing, history details, review of suggested quests and turn-ins, and NPC reply suggestions. |
-| Inventory & Spellbook | Search within one export, filter inventory by location, and edit missing-spell checklists | Search inventory across characters, item icons and details, quest-item flags and gear comparisons, spell details and level filters, and vendor lookup from the checklist. |
+| Inventory & Spellbook | Search inventory across characters, filter by storage location, and edit missing-spell checklists | Item icons and details, quest-item flags and gear comparisons, spell details and level filters, and vendor lookup from the checklist. |
+| Faction Tracker | Search the latest faction export and saved gains and losses by character/server | Estimated NPC reactions and selection among multiple exports for a character. |
 | Sessions & combat | Recent sessions, totals, zone time, and rolling player/pet DPS | Category-filtered event log, CSV export, top enemies, pet breakdowns, healing, XP, vendor purchases/sales, and past `/loc` trails. |
 | Camp Timers | View countdowns and estimates; add, edit, restart, clear, and remove timers; use the last kill and configure automatic matching | Manage the PC's sound preferences from mobile. |
 | Log Alerts | View active custom countdowns and search recent gameplay alerts, including buff fades and charm breaks | Create, test, or clear desktop rules, and deliver alerts outside the app. |
@@ -36,10 +37,8 @@ This backlog compares the desktop app (`EQLogTools.html`) with the **native iOS 
 - Install the in-game map pack and generate color maps from game archives. iOS consumes the generated maps.
 - Copy NPC replies into the PC clipboard, host Direct Connect, and manage PC backups and history retention.
 
-## Suggested next builds
+## Roadmap
 
-1. **Faction Tracker and cross-character inventory search.** Read-only views are a good fit for data the PC already keeps.
-2. **Zone Guide and route guidance.** Use the current Live Map zone to show nearby landmarks, quests, and the next exit.
-3. **Farming Report, Quest Finder, and vendor search.** Add the larger browsing and planning tools after the play-time screens.
+See the [iOS roadmap](ROADMAP.md) for release order, desktop dependencies, and what to verify before shipping each milestone.
 
 An iOS widget, Live Activities, and background notifications are **mobile enhancements**, not desktop parity gaps. The current app only refreshes live views in the foreground.

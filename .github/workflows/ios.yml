@@ -57,11 +57,11 @@ jobs:
           labels = json.loads((root/'labels.json').read_text())['labels']
           assert len(labels) >= 99, len(labels)
           zones = json.loads((root/'zones.json').read_text())
-           assert zones and all((root/'LineMaps'/z['file']).is_file() for z in zones)
-           assert not (root/'Overviews').exists()
+          assert zones and all((root/'LineMaps'/z['file']).is_file() for z in zones)
+          assert not (root/'Overviews').exists()
           exits = json.loads((root/'zone-exits.json').read_text())
           assert exits and all(set(e) <= (set(exits) | {z for d in exits.values() for z in d}) for e in exits.values())
-           print(f'OK: {len(labels)} labels, {len(zones)} line maps, {len(exits)} zones with exits.')
+          print(f'OK: {len(labels)} labels, {len(zones)} line maps, {len(exits)} zones with exits.')
           PY
           test -f ios/EQLAtlas/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png
       - name: Generate Xcode project

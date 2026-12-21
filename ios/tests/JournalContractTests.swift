@@ -55,11 +55,110 @@ enum JournalContractTests {
         try testPlanning(with: decoder)
         try testLocation(with: decoder)
         try testExports(with: decoder)
+        try testInventorySearch(with: decoder)
+        try testFactions(with: decoder)
         try testSessions(with: decoder)
         try testDashboard(with: decoder)
         try testWishlist(with: decoder)
         try testCampTools(with: decoder)
-        print("Direct Connect contracts passed: journal, routes, spells, location, exports, sessions, dashboard, wishlist, camp timers, alerts.")
+        try testAtlasRouting(with: decoder)
+        testAtlasLabelLayout()
+        try testZoneOverlays(with: decoder)
+        print("Direct Connect and Atlas contracts passed, including offline routing and zone places.")
+    }
+
+    private static func testZoneOverlays(with decoder: JSONDecoder) throws {
+        let data = try Data(contentsOf: URL(fileURLWithPath: "ios/zone-npcs.json"))
+        let zones = try decoder.decode([String: [ZonePlace]].self, from: data)
+        precondition(zones.count >= 100 && zones["akanon"]?.contains { $0.name == "Priest of Discord" } == true)
+        precondition(zones.values.flatMap { $0 }.allSatisfy { $0.kind == .npc && $0.point != nil })
+        let exit = ZonePlace(name: "To West Freeport", detail: nil, kind: .exit, x: 60, y: 60, z: 0)
+        let near = ZonePlace(name: "Trainer", detail: nil, kind: .npc, x: 65, y: 65, z: 0)
+        let far = ZonePlace(name: "Outside the viewport", detail: nil, kind: .npc, x: 400, y: 400, z: 0)
+        let frame = CGSize(width: 200, height: 200)
+        let fit = ZoneOverlayPin.visible([exit, near, far], in: frame) { $0 }
+        precondition(fit.map(\.place) == [exit] && fit[0].position == exit.point)
+        let zoom = ZoneOverlayPin.visible([exit, near], in: frame) { CGPoint(x: ($0.x - 60) * 8 + 60, y: ($0.y - 60) * 8 + 60) }
+        precondition(zoom.map(\.place) == [exit, near])
+    }
+
+    private static func testAtlasLabelLayout() {
+        let anchor = CGPoint(x: 100, y: 80)
+        let text = CGSize(width: 70, height: 18)
+        let left = AtlasLabelLayout.bounds(anchor: anchor, text: text, placement: .textLeft)
+        let right = AtlasLabelLayout.bounds(anchor: anchor, text: text, placement: .textRight)
+        let centered = AtlasLabelLayout.bounds(anchor: anchor, text: text, placement: .centered)
+        let radius = AtlasLabelLayout.dotDiameter / 2
+        precondition(left.maxX - radius == anchor.x && right.minX + radius == anchor.x)
+        precondition(left.midY == anchor.y && right.midY == anchor.y)
+        precondition(centered.midX == anchor.x && centered.midY == anchor.y)
+        precondition(AtlasLabelLayout.minimumZoom(tier: 3, compact: true) > AtlasLabelLayout.minimumZoom(tier: 3, compact: false))
+        precondition(AtlasLabelLayout.minimumZoom(tier: 4, compact: true) > AtlasLabelLayout.minimumZoom(tier: 3, compact: true))
+    }
+
+    private static func testAtlasRouting(with decoder: JSONDecoder) throws {
+        let graph = try decoder.decode(AtlasRouteGraph.self, from: Data(#"{"a":{"b":[[1,2,3,"boat"],[4,5,6,"translocator"]],"c":[7,8,9]},"c":{"b":[1,2,3,"portal"]},"b":{"d":[3,4,5,"boat or translocator"]}}"#.utf8))
+        precondition(graph.route(from: "a", to: "d", preferences: .init()) == ["a", "b", "d"])
+        precondition(graph.route(from: "d", to: "a", preferences: .init()) == nil)
+        let noBoats = TravelPreferences(avoidBoats: true)
+        precondition(graph.departure(from: "a", to: "b", preferences: noBoats)?.x == 4)
+        precondition(graph.departure(from: "b", to: "d", preferences: noBoats)?.mode == "translocator")
+        let landOrPortal = TravelPreferences(avoidBoats: true, avoidTranslocators: true)
+        precondition(graph.route(from: "a", to: "b", preferences: landOrPortal) == ["a", "c", "b"])
+        precondition(graph.route(from: "a", to: "b", preferences: .init(avoidBoats: true, avoidPortals: true, avoidTranslocators: true)) == nil)
+        let data = try Data(contentsOf: URL(fileURLWithPath: "web/zone-exits.json"))
+        let bundled = try decoder.decode(AtlasRouteGraph.self, from: data)
+        precondition(bundled.route(from: "freportw", to: "qeynos", preferences: .init()) != nil)
+        let fix = try decoder.decode(DirectLocation.self, from: Data(#"{"character":"Arin","zone":"b","logReadable":true}"#.utf8))
+        let now = Date(timeIntervalSince1970: 100)
+        let path = ["a", "b", "d"]
+        precondition(AtlasRouteProgress.status(path: path, liveZone: fix.routeZone(receivedAt: now, now: now)) == .next(1))
+        precondition(AtlasRouteProgress.status(path: path, liveZone: fix.routeZone(receivedAt: now, now: now + 9)) == .waiting)
+        precondition(AtlasRouteProgress.status(path: path, liveZone: "c") == .offRoute("c"))
+        precondition(AtlasRouteProgress.status(path: path, liveZone: "d") == .arrived)
+        let places = ZonePlace.labels(in: ["L 12,15,3,14,18,4,255,255,255\nP -2, 15, 3, 255, 255, 255, 2, Ogre_Bank, North Wing\nP bad,0,0,0,0,0,2,Bad"])
+        precondition(places.count == 1 && places[0].name == "Ogre Bank, North Wing" && places[0].point?.x == -2)
+        let landmarks = try decoder.decode([String: [ZonePlace]].self, from: Data(contentsOf: URL(fileURLWithPath: "ios/zone-landmarks.json")))
+        precondition(landmarks["freportn"]?.contains { $0.name == "Freeport Bank" && $0.point?.x == 216 } == true)
+        let guide = try decoder.decode(DirectZonePlaces.self, from: Data(#"{"zone":"a","places":[{"name":"Arin","kind":"Quest starter","detail":"Lost Boots","x":null,"y":null,"z":null}]}"#.utf8))
+        precondition(guide.zone == "a" && guide.places.first?.point == nil && guide.places.first?.kind == .quest)
+    }
+
+    private static func testInventorySearch(with decoder: JSONDecoder) throws {
+        let catalog = try decoder.decode([DirectExportSummary].self, from: Data("""
+        [{"id":"Arin_Test-inventory.txt","kind":"inventory","label":"Arin · Test","inventoryName":"Arin","inventoryServer":"Test"},
+         {"id":"Arin-inventory.txt","kind":"inventory","label":"Arin","inventoryName":"Arin","inventoryServer":"Test"},
+         {"id":"Sam-inventory.txt","kind":"inventory","label":"Sam","owner":"eqlog_sam_test.txt"},
+         {"id":"Arin_Other-inventory.txt","kind":"inventory","label":"Arin · Other"}]
+        """.utf8))
+        let personal = DirectInventoryItem(name: "Cloth Cap", slot: "Bank1", count: 3, location: "bank", exaltations: nil)
+        let shared = DirectInventoryItem(name: "Cloth Cap", slot: "SharedBank1", count: 2, location: "shared", exaltations: nil)
+        let oldShared = DirectInventoryItem(name: "Old Boots", slot: "SharedBank2", count: 1, location: "shared", exaltations: nil)
+        let result = DirectInventorySearch(snapshots: [
+            .init(source: catalog[0], modified: Date(timeIntervalSince1970: 300), items: [personal, shared]),
+            .init(source: catalog[1], modified: Date(timeIntervalSince1970: 100), items: [personal, shared]),
+            .init(source: catalog[2], modified: Date(timeIntervalSince1970: 200), items: [personal, shared, oldShared]),
+            .init(source: catalog[3], modified: Date(timeIntervalSince1970: 100), items: [shared]),
+        ], unreadable: ["Unreadable Export"])
+        precondition(result.snapshots.count == 3 && result.unreadable.count == 1)
+        precondition(result.matches("cloth cap", storage: .bank).count == 2)
+        precondition(result.matches("cloth cap", storage: .shared).map { $0.snapshot.source.id } == [catalog[0].id, catalog[3].id])
+        precondition(result.matches("Old Boots", storage: nil).isEmpty)
+    }
+
+    private static func testFactions(with decoder: JSONDecoder) throws {
+        let catalog = try decoder.decode(DirectFactionCatalog.self, from: Data("""
+        {"characters":[{"id":"eqlog_arin_test.txt","name":"Arin","server":"Test"}],"preferred":"eqlog_arin_test.txt"}
+        """.utf8))
+        precondition(catalog.characters.first?.id == catalog.preferred)
+        let report = try decoder.decode(DirectFactionReport.self, from: Data("""
+        {"id":"eqlog_arin_test.txt","snapshot":{"modified":1000,"rows":[{"name":"Guards","standing":-30,"pointsToMax":900}]},
+         "snapshotIssue":null,"changes":[{"name":"Guards","gain":20,"loss":30,"unknown":1}]}
+        """.utf8))
+        precondition(report.snapshot?.date == Date(timeIntervalSince1970: 1) && report.snapshot?.rows.first?.standing == -30)
+        precondition(report.changes?.first?.net == -10 && report.changes?.first?.unknown == 1)
+        let unavailable = try decoder.decode(DirectFactionReport.self, from: Data(#"{"id":"arin.txt","snapshot":null,"snapshotIssue":"No access","changes":null}"#.utf8))
+        precondition(unavailable.snapshot == nil && unavailable.changes == nil && unavailable.snapshotIssue == "No access")
     }
 
     private static func testLocation(with decoder: JSONDecoder) throws {

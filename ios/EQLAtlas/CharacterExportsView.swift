@@ -14,6 +14,11 @@ struct CharacterExportsView: View {
     var body: some View {
         List {
             DirectConnectFeedback()
+            NavigationLink {
+                InventorySearchView()
+            } label: {
+                Label("Search all inventories", systemImage: "magnifyingglass")
+            }
             let sections = DirectExportKind.allCases.map { (kind: $0, sources: sources(for: $0)) }
             if sections.allSatisfy({ $0.sources.isEmpty }) && direct.exportCatalog != nil {
                 if query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {

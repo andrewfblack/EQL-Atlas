@@ -128,6 +128,11 @@ struct DirectConnectView: View {
                 Label("Gear & spells", systemImage: "bag")
             }
             NavigationLink {
+                FactionTrackerView()
+            } label: {
+                Label("Faction tracker", systemImage: "flag")
+            }
+            NavigationLink {
                 LootWishlistView()
             } label: {
                 Label("Loot wishlist", systemImage: "star")

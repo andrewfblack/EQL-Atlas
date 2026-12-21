@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct LiveMapView: View {
+    var hostTab: AppTab = .companion
     @EnvironmentObject private var direct: DirectConnectModel
     @EnvironmentObject private var atlas: AppModel
     @Environment(\.scenePhase) private var scenePhase
@@ -9,22 +10,36 @@ struct LiveMapView: View {
     @State private var receivedAt = Date.now
     @State private var connectionError: String?
     @State private var mapResource: MapResource?
+    @State private var following = true
+    @State private var selectedPlace: ZonePlace?
+    @State private var guideZone: GuideZone?
+    @State private var showingItinerary = false
+    @State private var routeError: String?
 
     private struct MapResource {
         let zone: String
         let text: String
     }
 
+    private struct GuideZone: Identifiable { let id: String }
+
     private var shouldPoll: Bool {
-        direct.isPaired && atlas.selectedTab == .companion && scenePhase == .active
+        direct.isPaired && atlas.selectedTab == hostTab && scenePhase == .active
+    }
+
+    private func routeProgress(at now: Date) -> AtlasRouteProgress {
+        let zone = shouldPoll && connectionError == nil ? latest?.routeZone(receivedAt: receivedAt, now: now) : nil
+        return .status(path: atlas.routeSteps.map(\.zone), liveZone: zone)
     }
 
     var body: some View {
         VStack(spacing: 0) {
-            mapContent.frame(maxWidth: .infinity, maxHeight: .infinity)
-            if let latest {
-                TimelineView(.periodic(from: .now, by: 2)) { timeline in
-                    locationStatus(latest, now: timeline.date)
+            TimelineView(.periodic(from: .now, by: 2)) { timeline in
+                VStack(spacing: 0) {
+                    let progress = routeProgress(at: timeline.date)
+                    mapContent(now: timeline.date, progress: progress).frame(maxWidth: .infinity, maxHeight: .infinity)
+                    if !atlas.routeSteps.isEmpty { routeStatus(progress) }
+                    if let latest { locationStatus(latest, now: timeline.date) }
                 }
             }
             if let connectionError {
@@ -37,11 +52,30 @@ struct LiveMapView: View {
         }
         .navigationTitle("Live Map")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            Button(following ? "Pause following" : "Follow /loc", systemImage: following ? "location.fill" : "location") {
+                following.toggle()
+            }
+            .disabled(mapResource == nil)
+            Button("Find places", systemImage: "magnifyingglass") {
+                if let zone = latest?.zone { guideZone = GuideZone(id: zone) }
+            }
+            .disabled(latest?.zone == nil)
+        }
+        .sheet(item: $guideZone) { zone in
+            ZonePlacesView(zone: zone.id, mapText: mapResource?.zone == zone.id ? mapResource?.text : nil) { place in
+                guard latest?.zone == zone.id else { return }
+                focus(place)
+            }
+        }
+        .sheet(isPresented: $showingItinerary) { itinerary }
         .task(id: shouldPoll) {
             if shouldPoll { await poll() }
         }
         .task(id: latest?.zone) {
             mapResource = nil
+            selectedPlace = nil
+            routeError = nil
             guard let zone = latest?.zone,
                   let file = atlas.zones.first(where: { $0.id == zone })?.file,
                   let text = TileStore.shared.lineMapText(named: file) else { return }
@@ -56,7 +90,7 @@ struct LiveMapView: View {
     }
 
     @ViewBuilder
-    private var mapContent: some View {
+    private func mapContent(now: Date, progress: AtlasRouteProgress) -> some View {
         if !direct.isPaired {
             ContentUnavailableView("Link a PC to follow your character", systemImage: "desktopcomputer")
         } else if let latest {
@@ -66,9 +100,11 @@ struct LiveMapView: View {
             } else if let mapResource, latest.zone == mapResource.zone {
                 let marker = latest.position.map { position in
                     LineMapView.Marker(point: position.mapPoint, isStale: !shouldPoll || connectionError != nil ||
-                                       !latest.logReadable || age(of: position, at: .now) >= 30)
+                                        !latest.logReadable || age(of: position, at: now) >= 30)
                 }
-                LineMapView(text: mapResource.text, marker: marker).id(mapResource.zone)
+                let departure = routeStep(progress)?.departure
+                LineMapView(text: mapResource.text, marker: marker, follow: following, onPan: { following = false },
+                            selection: selectedPlace, nextExit: departure).id(mapResource.zone)
             } else if latest.zone != nil || latest.zoneName != nil {
                 ContentUnavailableView("No bundled line map for this zone", systemImage: "map",
                                        description: Text("Zone and logged coordinates still appear below."))
@@ -80,6 +116,78 @@ struct LiveMapView: View {
             ContentUnavailableView("Live map unavailable", systemImage: "wifi.exclamationmark")
         } else {
             ProgressView("Connecting to the PC…")
+        }
+    }
+
+    private func routeStep(_ progress: AtlasRouteProgress) -> RouteStep? {
+        if case let .next(index) = progress, atlas.routeSteps.indices.contains(index) { return atlas.routeSteps[index] }
+        return nil
+    }
+
+    private func focus(_ place: ZonePlace) {
+        following = false
+        selectedPlace = place
+    }
+
+    private func routeStatus(_ progress: AtlasRouteProgress) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text("Route guidance").font(.subheadline.weight(.semibold))
+                Spacer()
+                Button("Itinerary") { showingItinerary = true }.font(.caption)
+            }
+            switch progress {
+            case .waiting:
+                Text("Waiting for a current zone from the PC.").font(.caption)
+            case .arrived:
+                Text("Arrived at \(atlas.routeSteps.last.map { atlas.displayName($0.zone) } ?? "destination").").font(.caption)
+            case let .offRoute(zone):
+                Text("Off route in \(atlas.displayName(zone)).").font(.caption)
+                Button("Replan from here") { replan(from: zone) }.font(.caption)
+            case let .next(index):
+                if let step = routeStep(progress), atlas.routeSteps.indices.contains(index + 1) {
+                    let destination = atlas.displayName(atlas.routeSteps[index + 1].zone)
+                    let title = "To \(destination)"
+                    Label("Next exit: \(destination)", systemImage: "arrowshape.turn.up.right").font(.subheadline)
+                    if let exit = step.departure {
+                        let place = ZonePlace(name: title, detail: step.stop, kind: .exit, x: exit.x, y: exit.y, z: exit.z)
+                        Button([step.stop.isEmpty ? nil : step.stop, place.location.map { "/loc \($0)" }]
+                            .compactMap { $0 }.joined(separator: " · ")) {
+                                // A new polling result may have arrived since this panel was drawn.
+                                if routeProgress(at: .now) == progress { focus(place) }
+                            }
+                            .font(.caption).disabled(mapResource == nil)
+                    }
+                }
+            }
+            if let routeError { Text(routeError).font(.caption).foregroundStyle(.secondary) }
+        }
+        .padding(.horizontal)
+        .padding(.vertical, 8)
+        .background(.regularMaterial)
+    }
+
+    private func replan(from zone: String) {
+        guard routeProgress(at: .now) == .offRoute(zone), let destination = atlas.routeSteps.last?.zone else { return }
+        let preferences = atlas.routePreferences
+        guard atlas.findRoute(from: zone, to: destination, preferences: preferences) != nil else {
+            routeError = "No route from this zone with your current travel preferences."
+            return
+        }
+        routeError = nil
+        _ = atlas.plotRoute(from: zone, to: destination, preferences: preferences)
+    }
+
+    private var itinerary: some View {
+        NavigationStack {
+            List(atlas.routeSteps) { step in
+                VStack(alignment: .leading) {
+                    Text(atlas.displayName(step.zone))
+                    if !step.stop.isEmpty { Text(step.stop).font(.caption).foregroundStyle(.secondary) }
+                }
+            }
+            .navigationTitle("Offline Itinerary")
+            .toolbar { Button("Done") { showingItinerary = false } }
         }
     }
 

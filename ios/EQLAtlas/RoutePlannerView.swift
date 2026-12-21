@@ -3,9 +3,12 @@ import SwiftUI
 /// Offline zone router. Uses the same directed exit graph as the web Atlas.
 struct RoutePlannerView: View {
     @EnvironmentObject private var model: AppModel
+    @EnvironmentObject private var direct: DirectConnectModel
 
     @State private var from = ""
     @State private var to = ""
+    @State private var preferences = TravelPreferences()
+    @State private var showingLiveMap = false
 
     var body: some View {
         NavigationStack {
@@ -25,7 +28,7 @@ struct RoutePlannerView: View {
                     }
                     HStack {
                         Button("Show route") {
-                            if model.plotRoute(from: from, to: to) != nil {
+                            if model.plotRoute(from: from, to: to, preferences: preferences) != nil {
                                 model.selectedTab = .atlas
                             }
                         }
@@ -36,6 +39,18 @@ struct RoutePlannerView: View {
                         .disabled(model.routeSteps.isEmpty)
                     }
                     .buttonStyle(.borderless)
+                    if direct.isPaired {
+                        Button("Follow in Live Map") {
+                            showingLiveMap = model.plotRoute(from: from, to: to, preferences: preferences) != nil
+                        }
+                        .disabled(from.isEmpty || to.isEmpty || from == to)
+                    }
+                }
+
+                Section("Travel preferences") {
+                    Toggle("Avoid boats", isOn: $preferences.avoidBoats)
+                    Toggle("Avoid portals", isOn: $preferences.avoidPortals)
+                    Toggle("Avoid translocators", isOn: $preferences.avoidTranslocators)
                 }
 
                 if !model.routeMessage.isEmpty {
@@ -77,6 +92,7 @@ struct RoutePlannerView: View {
                 }
             }
             .navigationTitle("Routes")
+            .navigationDestination(isPresented: $showingLiveMap) { LiveMapView(hostTab: .routes) }
             .onAppear {
                 if from.isEmpty { from = "freportw" }
                 if to.isEmpty { to = "qeynos" }

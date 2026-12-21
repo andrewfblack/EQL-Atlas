@@ -1,8 +1,8 @@
-## Satellite Norrath Atlas
+## EQL Map Tools 0.6.1
 
-- New 32K satellite-style map with towns, landmarks, natural features, and revised labels.
-- **Find on Atlas** searches readable place names and zone IDs. Select a match to zoom to it.
-- Atlas routes appear in the resizable sidebar. Land, boat, and teleport legs have distinct colors and styles. Sailing lines follow the coast and are illustrative, not exact in-game tracks.
+- **Desktop and web:** searchable chat, private tell threads, bookmarks, configurable sounds and local read-aloud, and a recap of tells and mentions after AFK mode.
+- **iPhone and iPad:** offline exit and NPC map overlays, less crowded Atlas labels, and clearer route highlighting.
+- **iOS Companion:** cross-character inventory search, read-only Faction Tracker, and Live Map guidance with transport filters and off-route replanning. Faction Tracker and NPC/quest-starter lookups through the PC require the updated desktop app.
 
 ## Downloads
 

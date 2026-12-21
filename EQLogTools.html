@@ -167,6 +167,18 @@
   #sidebarEdge:hover,#sidebarEdge:focus-visible{border-color:var(--accent)}
   #sidebarEdge[aria-expanded=false] svg{transform:rotate(180deg)}
   .sidebarTabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px} .sidebarTabs button{flex:1;padding:6px 4px;font-size:12px;white-space:nowrap} .sidebarTabs [aria-selected=true]{border-color:var(--accent);color:var(--accent)}
+  #sideChat,#chatSettingsDialog{overflow-wrap:anywhere} #sideChat input,#sideChat select,#chatSettingsDialog :is(input,select){max-width:100%}
+  .tellBadge{display:inline-block;min-width:1.4em;margin-left:.3em;padding:0 .28em;border-radius:1em;background:var(--accent);color:#12191d;font-variant-numeric:tabular-nums;text-align:center}
+  .tellBadge[hidden]{display:none}
+  #chatViews [aria-pressed=true]{border-color:var(--accent);color:var(--accent)} #tellThreads{list-style:none;margin:8px 0;padding:0} #tellThreads button{width:100%;margin-bottom:4px;text-align:left;white-space:normal}
+  #tellThreads button small{display:block;margin-top:3px} #tellTitle{margin:8px 0} #tellControls input{width:100%;margin-top:4px}
+  #chatHistory{list-style:none;margin:8px 0;padding:0} #chatHistory li{border-top:1px solid var(--edge);padding:8px 0} #chatHistory p{margin:4px 0;white-space:pre-wrap} #chatHistory button{font-size:12px}
+  #chatSettingsDialog{width:min(620px,94vw);max-height:85dvh;overflow:auto;border:1px solid var(--edge);border-radius:10px;background:var(--theme-surface,#192228);color:inherit;padding:16px}
+  #chatSettingsDialog::backdrop{background:#000a} #chatSettingsDialog fieldset{margin:8px 0;border:1px solid var(--edge);min-width:0} #chatSettingsDialog label{display:inline-flex;align-items:center;gap:4px}
+  #chatHistory [aria-pressed=true]{border-color:var(--accent);color:var(--accent)} #chatBookmarkStatus:empty{display:none}
+  #chatContextDialog{width:min(640px,94vw);max-height:85dvh;overflow:auto;border:1px solid var(--edge);border-radius:10px;background:var(--theme-surface,#192228);color:inherit;padding:16px;overflow-wrap:anywhere}
+  #chatContextDialog::backdrop{background:#000a} #chatContextRows{list-style:none;margin:8px 0;padding:0} #chatContextRows li{padding:8px;border-bottom:1px solid var(--edge)} #chatContextRows p{margin:4px 0;white-space:pre-wrap}
+  #chatContextRows [aria-current=true]{border-inline-start:3px solid var(--accent);background:var(--theme-panel,#151e24)} #chatContextRows strong{display:block;color:var(--accent)}
   #mapSidebar[data-atlas-routes]>:not(#atlasRoutes){display:none}
   #atlasRoutes{overflow-wrap:anywhere} #atlasRoutes h2{margin-top:8px;color:var(--accent)}
   #atlasRoutes label{display:grid;gap:4px;margin-bottom:8px} #atlasRoutes select{width:100%;min-width:0}
@@ -341,6 +353,30 @@
       <button id="tabFind" type="button" role="tab" aria-selected="true" aria-controls="sideFind">Find</button>
       <button id="tabGuide" type="button" role="tab" aria-selected="false" aria-controls="sideGuide" tabindex="-1">Zone Guide</button>
       <button id="tabCharacter" type="button" role="tab" aria-selected="false" aria-controls="sideCharacter" tabindex="-1">Character</button>
+      <button id="tabChat" type="button" role="tab" aria-selected="false" aria-controls="sideChat" tabindex="-1">Chat<span id="chatUnread" class="tellBadge" aria-hidden="true" hidden></span></button>
+    </div>
+    <div id="sideChat" role="tabpanel" aria-labelledby="tabChat" hidden>
+      <div class="row"><h2>Chat</h2><button id="openChatSettings" type="button" aria-haspopup="dialog">Alerts &amp; Read Aloud</button></div>
+      <label>Chat mode <select id="chatMode" aria-describedby="chatModeHelp"><option value="normal">Normal</option><option value="camp">Camp</option><option value="raid">Raid</option><option value="afk">AFK</option></select></label>
+      <p><small id="chatModeHelp" role="status">Uses your saved chat rules as-is.</small></p>
+      <div id="chatViews" class="row" role="group" aria-label="Chat views"><button id="showAllChat" type="button" aria-pressed="true">All chat</button><button id="showTellInbox" type="button" aria-pressed="false">Tells<span id="tellUnread" class="tellBadge" aria-hidden="true" hidden></span></button><button id="showChatBookmarks" type="button" aria-pressed="false">Bookmarks</button><button id="showAwayChat" type="button" aria-pressed="false" hidden>While you were away<span id="awayChatCount" class="tellBadge" aria-hidden="true" hidden></span></button></div>
+      <button id="clearAwayChat" type="button" hidden>Clear recap</button>
+      <div id="chatBookmarkTools" class="row" hidden><input id="chatBookmarkQuery" type="search" aria-label="Search bookmarks" placeholder="Search bookmarks…"><button id="clearChatBookmarks" type="button">Clear bookmarks…</button></div>
+      <small id="chatBookmarkStatus" role="status"></small>
+      <div id="chatFilters"><div class="row"><input id="chatQuery" type="search" aria-label="Search chat by message or player" placeholder="Search messages or players…"><select id="chatChannel" aria-label="Chat channel"><option value="">All channels</option></select></div></div>
+      <div id="tellControls" hidden>
+        <button id="backToTells" type="button">Back to Tells</button>
+        <h3 id="tellTitle" tabindex="-1"></h3>
+        <div class="row"><button id="copyTell" type="button">Copy reply command</button><button id="markTellRead" type="button">Mark as read</button></div>
+        <input id="tellCommand" type="text" readonly aria-label="Reply command to copy manually" hidden>
+        <small id="tellCopyStatus" role="status"></small>
+        <input id="tellQuery" type="search" aria-label="Search this conversation" placeholder="Search this conversation…">
+      </div>
+      <button id="chooseChatLog" type="button">Choose a character log</button>
+      <p><small id="chatStatus" role="status"></small></p>
+      <ul id="tellThreads" aria-label="Private conversations, most recent first" hidden></ul>
+      <ul id="chatHistory" aria-label="Chat history, newest first"></ul>
+      <div class="row"><button id="showMoreChat" type="button" hidden>Show more matches</button><button id="loadOlderChat" type="button" hidden>Load older chat</button></div>
     </div>
     <div id="sideGuide" role="tabpanel" aria-labelledby="tabGuide" hidden>
     <details name="zoneGuide" id="mobPanel" hidden open>
@@ -744,6 +780,30 @@
   <p><small id="petStatus" role="status"></small></p>
   <ul id="trackedPets" aria-label="Tracked pets"></ul>
 </dialog>
+<dialog id="chatContextDialog" aria-labelledby="chatContextTitle" aria-describedby="chatContextStatus" closedby="any">
+  <div class="libraryHeader"><h2 id="chatContextTitle">Message context</h2><form method="dialog"><button autofocus>Close</button></form></div>
+  <p><small id="chatContextStatus"></small></p>
+  <ol id="chatContextRows" aria-label="Messages in chronological order"></ol>
+</dialog>
+
+<dialog id="chatSettingsDialog" aria-labelledby="chatSettingsTitle" closedby="any">
+  <div class="libraryHeader"><h2 id="chatSettingsTitle">Chat alerts &amp; read aloud</h2><form method="dialog"><button>Close</button></form></div>
+  <p>Rules apply to new incoming chat only. Notifications appear in the bell. A message matching several rules is announced just once.</p>
+  <div class="row"><button id="enableChatAudio" type="button">Enable audio in this window</button><label>Voice <select id="chatVoice" aria-label="Local speech voice"></select></label><button id="testChatSpeech" type="button">Test voice</button><button id="stopChatSpeech" type="button">Stop reading</button></div>
+  <p><small>Only voices installed on this device are used. Read aloud can make private messages audible to others.</small></p>
+  <div id="chatRules"></div>
+  <form id="addChatKeyword">
+    <fieldset><legend id="chatKeywordEditorTitle">Add keyword rule</legend>
+      <div class="row"><label>Keyword or phrase <input id="chatKeyword" required maxlength="80" placeholder="e.g. WTS"></label><label>Also contains <input id="chatKeywordAlso" maxlength="80" placeholder="e.g. Flowing Black Silk Sash"></label></div>
+      <div class="row"><label>Channel <select id="chatKeywordChannel"><option value="">Any channel</option></select></label><span id="chatKeywordDetailWrap" hidden><label>Channel name <input id="chatKeywordDetail" maxlength="64" pattern="[A-Za-z0-9_.\-]+" placeholder="Any custom channel"></label></span><label>Cooldown (seconds) <input id="chatKeywordCooldown" type="number" min="0" max="3600" step="1" value="0" required></label></div>
+      <p><small>Both phrases must appear in the same message, in any order. Use 0 for no cooldown. Matching ignores capitalization.</small></p>
+      <div class="row"><button id="saveChatKeyword">Add keyword</button><button id="cancelChatKeywordEdit" type="button" hidden>Cancel edit</button><small id="chatKeywordStatus" role="status"></small></div>
+    </fieldset>
+  </form>
+  <p><small>Character name mentions match whole words. Keyword phrases match anywhere in the message.</small></p>
+  <p><small id="chatSettingsStatus" role="status"></small></p>
+</dialog>
+
 <dialog id="logAlertsDialog" aria-labelledby="logAlertsTitle" closedby="any">
   <div class="libraryHeader"><h2 id="logAlertsTitle">Log alerts</h2><form method="dialog"><button>Close</button></form></div>
   <fieldset><legend>Built-in alerts</legend>
@@ -1115,7 +1175,7 @@ for (const [id,art] of Object.entries(actionIcons)) {
   const label=document.createElement('span');label.textContent=button.textContent;
   button.replaceChildren(svg,...(id==='pinMode' || id==='locateCharacter'?[]:[label]));
 }
-const sidebarTabs=['tabFind','tabGuide','tabCharacter'].map($);
+const sidebarTabs=['tabFind','tabGuide','tabCharacter','tabChat'].map($);
 const sidebarKey='freeport-sidebar-hidden';
 const sidebarWidthKey='freeport-sidebar-width';
 const sidebarLayout=$('mapLayout'), sidebar=$('mapSidebar'), sidebarResize=$('sidebarResize');
@@ -1202,6 +1262,7 @@ function selectSidebarTab(id,{reveal=false,focus=false}={}) {
     if (active && focus) tab.focus();
   }
   $('mapSidebar').scrollTop=0;
+  if (id==='tabChat') renderChatHistory();
   if (id==='tabGuide' && map) {
     if (!questRequest) void refreshQuestOverlay();
     if (!mobData && !mobRequest) return refreshMobOverlay();
@@ -1211,7 +1272,7 @@ function selectSidebarTab(id,{reveal=false,focus=false}={}) {
 for (const tab of sidebarTabs) tab.onclick=()=>selectSidebarTab(tab.id);
 $('sidebarTabs').onkeydown=event=>{
   const i=sidebarTabs.indexOf(event.target);if (i<0) return;
-  const next={ArrowLeft:(i+2)%3,ArrowRight:(i+1)%3,Home:0,End:2}[event.key];
+  const n=sidebarTabs.length,next={ArrowLeft:(i+n-1)%n,ArrowRight:(i+1)%n,Home:0,End:n-1}[event.key];
   if (next===undefined) return;
   event.preventDefault();selectSidebarTab(sidebarTabs[next].id,{focus:true});
 };
@@ -15215,11 +15276,15 @@ const logChunkSize=128*1024;
 async function restoreRecentZone(watch,file) {
   // Only use recent zone context. Historical events still aren't imported into Sessions.
   const start=Math.max(0,file.size-logChunkSize);
-  const text=await file.slice(start).text();
+  const bytes=new Uint8Array(await file.slice(start).arrayBuffer());
   if (logWatch!==watch) return false;
-  const lines=text.split('\n');
+  const end=bytes.lastIndexOf(10)+1;
+  const lines=new TextDecoder().decode(bytes.subarray(0,end)).split('\n');
+  lines.pop();
   if (start) lines.shift();
-  watch.pending=lines.pop() || ''; // Save a partial line for the next read without importing old events.
+  watch.decoder=new TextDecoder();
+  watch.pending=end || !start?watch.decoder.decode(bytes.subarray(end),{stream:true}):'';
+  watch.skipPartialLine=Boolean(start && !end);
   const index=lines.findLastIndex(line=>{
     const message=/^\[[^\]]+\]\s*(.+)$/.exec(line.trim())?.[1] || '';
     return logEntered.test(message) || logLoading.test(message) || logWelcome.test(message) || logLogout.test(message);
@@ -15238,6 +15303,7 @@ async function readLog(watch) {
   if (!canUseLogs()) return;
   if (watch.busy) return;
   watch.busy=true;
+  const previousError=watch.error;
   try {
     const file=await watch.handle.getFile();
     if (logWatch!==watch) return;
@@ -15246,23 +15312,32 @@ async function readLog(watch) {
     if (watch.offset===null) {
       changed=await restoreRecentZone(watch,file);
       if (logWatch!==watch) return;
+      await seedChatHistory(watch,file);
+      if (logWatch!==watch) return;
       watch.offset=file.size;
     } else {
       if (file.size<watch.offset) {
         watch.offset=0;watch.pending='';watch.zone='';watch.zoneLabel='';watch.manual=false;watch.session=null;
+        watch.decoder=new TextDecoder();watch.skipPartialLine=false;stopChatSpeech();
+        await seedChatHistory(watch,file);
+        if (logWatch!==watch) return;
         lastPosition=null;changed=true;
       }
-      const end=Math.min(file.size,watch.offset+logChunkSize);
+      const replaying=watch.offset<watch.chatBoundary;
+      const end=Math.min(file.size,watch.offset+logChunkSize,replaying?watch.chatBoundary:Infinity);
       if (end>watch.offset) {
-        const text=await file.slice(watch.offset,end).text();
+        const bytes=await file.slice(watch.offset,end).arrayBuffer();
         if (logWatch!==watch) return;
+        const text=watch.decoder.decode(bytes,{stream:true});
         const lines=(watch.pending+text).split('\n');
         watch.pending=lines.pop().slice(-logChunkSize);watch.offset=end;
+        if (watch.skipPartialLine && lines.length) {lines.shift();watch.skipPartialLine=false;}
         const batch=new Map();
         for (const line of lines) {
           changed=applyLogLine(watch,line)||changed;
           trackSessionLine(watch,line,batch);
         }
+        if (!replaying) trackLiveChat(watch,lines);
         if (batch.size) saveSessionBatch(batch);
       }
     }
@@ -15281,7 +15356,7 @@ async function readLog(watch) {
     watch.error='Could not read the log. If it was moved or replaced, open it again.';
   } finally {
     watch.busy=false;
-    if (logWatch===watch) {renderLog();renderSessionHud();}
+    if (logWatch===watch) {renderLog();renderSessionHud();if (watch.error!==previousError) renderChatHistory();}
   }
 }
 
@@ -15373,7 +15448,8 @@ async function watchCharacterLog(handle,fromDropdown=false) {
   if (!canUseLogs()) return showWebLogNotice();
   if (fromDropdown && logWatch?.fromDropdown && logWatch.handle===handle) return;
   const watch={handle,fromDropdown,identity:profileIdentity(handle.name),zone:map?zone:'',zoneLabel:'',manual:Boolean(map),offset:null,pending:'',error:'',busy:false};
-  logWatch=watch;lastPosition=null;resetSpellSearch();showProfile(watch.identity);draw();await readLog(watch);
+  stopChatSpeech();logWatch=watch;resetTellView(chatView==='away'?'all':chatView);renderChatHistory();
+  lastPosition=null;resetSpellSearch();showProfile(watch.identity);draw();await readLog(watch);
   if (logWatch===watch && $('sessionDialog').open) refreshSessionTracker({follow:true});
   if (logWatch===watch && $('inventoryDialog').open) refreshInventoryExports(false,true);
   if (logWatch===watch && $('spellbookDialog').open && $('shoppingPanel').hidden) refreshSpellbookExports({follow:true,quiet:true});
@@ -15397,6 +15473,7 @@ $('openLog').onclick=async()=>{
 $('stopLog').onclick=()=>{
   rememberCharacterLog('');
   logWatch=null;lastPosition=null;$('characterLogs').value='';resetSpellSearch();showProfile(null);renderLog();draw();
+  stopChatSpeech();resetTellView(chatView==='away'?'all':chatView);renderChatHistory();
   $('logStatus').textContent='';
   if ($('sessionDialog').open) refreshSessionTracker();
 };
@@ -15955,6 +16032,588 @@ function trackSessionLine(watch,line,batch,historical=false) {
   return added;
 }
 
+const chatChannels={private:'Private',party:'Party',guild:'Guild',raid:'Raid',say:'Say',shout:'Shout',auction:'Auction',ooc:'OOC',channel:'Custom channel'};
+const chatTypes={private:'Private messages',party:'Party messages',guild:'Guild messages',mention:'Your character name'};
+const chatSounds={none:[],chime:[660,880],ping:[1046],bell:[880,660,880],low:[330,440]};
+// Original miniatures, synthesized locally rather than sampled from EverQuest.
+const norrathChatSounds={
+  'freeport-bell':{label:'Freeport Harbor Bell',voice:'bell',notes:[[392,0,.28],[523.25,.16,.22]]},
+  'kelethin-lute':{label:'Kelethin Lute',voice:'lute',notes:[[392,0,.15],[493.88,.07,.17],[587.33,.14,.23]]},
+  'rivervale-flute':{label:'Rivervale Flute',voice:'flute',notes:[[659.25,0,.095],[783.99,.105,.095],[659.25,.21,.17]]},
+  'felwithe-chime':{label:'Felwithe Spell Chime',voice:'sparkle',notes:[[587.33,0,.20],[880,.065,.22],[1174.66,.13,.25]]},
+  'kaladim-forge':{label:'Kaladim Forge',voice:'forge',notes:[[263,0,.20],[197,.15,.23]]},
+};
+// Attack in seconds; each partial is [frequency ratio, peak gain, release fraction].
+const norrathChatVoices={
+  bell:[.006,[[1,.095,1],[2.01,.042,.70],[3.57,.022,.48],[5.42,.013,.25]]],
+  lute:[.005,[[1,.085,1],[2,.043,.67],[3,.020,.45],[4.01,.013,.31]]],
+  flute:[.024,[[1,.105,1],[2,.024,.91],[3,.010,.78]]],
+  sparkle:[.008,[[1,.064,1],[2.75,.021,.72],[4.10,.012,.42]]],
+  forge:[.003,[[1,.082,1],[2.76,.054,.64],[4.21,.038,.36],[6.12,.019,.21]]],
+};
+const chatSettingsKey='eq-log-tools-chat-v1', chatPageSize=40, chatLimit=4000, chatChunk=1024*1024, chatKeywordLimit=25;
+const chatBookmarkPrefix='eq-log-tools-chat-bookmarks-v1:',chatBookmarkLimit=100;
+const awayChatLimit=200, chatModeHelp={
+  normal:'Uses your saved chat rules as-is.',
+  camp:'Pauses the guild message rule. Private, party, name mention, and keyword rules still work.',
+  raid:'Reads incoming tells aloud if a local voice is available. Other matching alerts appear silently in the bell.',
+  afk:'Mutes chat notifications and automatic speech. New tells and name mentions go into your recap.',
+};
+const newChatRule=()=>({notify:false,sound:'none',speech:false});
+let chatSettings={types:Object.fromEntries(Object.keys(chatTypes).map(key=>[key,newChatRule()])),keywords:[],voice:''};
+let chatDisplayLimit=chatPageSize,chatAudio=null,lastChatTone=-Infinity;
+let chatView='all',activeTell='',chatMode='normal';
+let editingChatKeyword=null;
+let chatContextSource=null;
+const chatUtterances=new Set();
+
+function validChatKeywordFilter(row) {
+  const phrase=(text,min)=>typeof text==='string' && text.trim()===text && text.length>=min && text.length<=80;
+  return Boolean(row && phrase(row.phrase,1) && (row.also===undefined || phrase(row.also,0)) &&
+    (row.channel===undefined || row.channel==='' || Object.hasOwn(chatChannels,row.channel)) &&
+    (row.detail===undefined || row.detail==='' || (row.channel==='channel' && typeof row.detail==='string' && /^[\w.-]{1,64}$/.test(row.detail))) &&
+    (row.cooldown===undefined || (Number.isInteger(row.cooldown) && row.cooldown>=0 && row.cooldown<=3600)));
+}
+
+function chatKeywordKey(rule) {
+  const terms=[rule.phrase,rule.also].filter(Boolean).map(phrase=>phrase.toLowerCase());
+  return JSON.stringify([rule.channel || '',(rule.detail || '').toLowerCase(),[...new Set(terms)].sort()]);
+}
+
+function validChatSettings(value) {
+  const rule=row=>row && typeof row.notify==='boolean' && typeof row.speech==='boolean' &&
+    (Object.hasOwn(chatSounds,row.sound) || Object.hasOwn(norrathChatSounds,row.sound));
+  return Boolean(value?.types && Object.keys(chatTypes).every(key=>rule(value.types[key])) && typeof value.voice==='string' && value.voice.length<=512 &&
+    Array.isArray(value.keywords) && value.keywords.length<=chatKeywordLimit && value.keywords.every(row=>rule(row) && validChatKeywordFilter(row)));
+}
+
+function parseChatLine(line) {
+  if (line.length>8192) return null;
+  const timestamp=/^\[([^\]]+)\]\s*/.exec(line);
+  if (!timestamp) return null;
+  const quoted=/^(.*?)(?:,\s*|\s+)(?:'([^\r\n]*)'|"([^\r\n]*)"|“([^\r\n]*)”|‘([^\r\n]*)’)\s*$/.exec(line.slice(timestamp[0].length));
+  if (!quoted) return null;
+  const body=(quoted[2]??quoted[3]??quoted[4]??quoted[5]).trim();
+  if (!body) return null;
+  const head=quoted[1].trim().replace(/, in an unknown tongue$/i,''), time=Date.parse(timestamp[1]);
+  const tell=/^(.+?) (tells?|told|says? to) (.+)$/i.exec(head);
+  if (tell) {
+    const [,from,verb,to]=tell, outgoing=/^you$/i.test(from), destination=to.toLowerCase();
+    // Legends uses "NPC told you" for vendor/quest dialogue, not incoming player tells.
+    if (!outgoing && verb.toLowerCase()==='told') return null;
+    let channel,detail='';
+    if (/^(?:your |the )?(?:group|party)$/.test(destination)) channel='party';
+    else if (/^(?:your |the )?guild$/.test(destination)) channel='guild';
+    else if (/^(?:your |the )?raid$/.test(destination)) channel='raid';
+    else if (/^[\w.-]+:\d+$/.test(destination)) {channel='channel';detail=to.replace(/:\d+$/,'');}
+    else if (destination==='you' || (outgoing && /^[\w'-]+(?:\.[\w'-]+)?$/.test(to))) channel='private';
+    else return null;
+    return {channel,from,to:channel==='private' && outgoing?to:'',detail,outgoing,body,time};
+  }
+  const say=/^(.+?) (says? out of character|oocs?|auctions?|shouts?|says?)$/i.exec(head);
+  if (!say) return null;
+  const verb=say[2].toLowerCase(),channel=verb.includes('out of character') || verb.startsWith('ooc')?'ooc':verb.startsWith('auction')?'auction':verb.startsWith('shout')?'shout':'say';
+  return {channel,from:say[1],to:'',detail:'',outgoing:/^you$/i.test(say[1]),body,time};
+}
+
+function chatDelivery(row,name,settings,mode='normal',cooldowns=null,now=0) {
+  if (row.outgoing) return null;
+  const rules=[], lower=row.body.toLowerCase();
+  const mention=Boolean(name && (lower.match(/[\p{L}\p{N}_]+/gu) || []).includes(name.toLowerCase()));
+  if (mode==='afk') return {notices:[],speech:false,recap:row.channel==='private' || mention};
+  if (Object.hasOwn(chatTypes,row.channel) && !(mode==='camp' && row.channel==='guild')) rules.push([chatTypes[row.channel],settings.types[row.channel]]);
+  if (mention) rules.push(['Name mention',settings.types.mention]);
+  for (const rule of settings.keywords) {
+    if ((!rule.notify && (!rule.speech || mode==='raid')) || (rule.channel && rule.channel!==row.channel) ||
+      (rule.detail && rule.detail.toLowerCase()!==row.detail.toLowerCase()) || !lower.includes(rule.phrase.toLowerCase()) ||
+      (rule.also && !lower.includes(rule.also.toLowerCase()))) continue;
+    if (cooldowns && rule.cooldown) {
+      if (now-(cooldowns.get(rule) ?? -Infinity)<rule.cooldown*1000) continue;
+      cooldowns.set(rule,now);
+    }
+    rules.push([`Keyword: ${rule.phrase}${rule.also?` + ${rule.also}`:''}`,rule]);
+  }
+  const notices=rules.filter(([,rule])=>rule.notify);
+  return {notices:notices.map(([label])=>label),sound:mode==='raid' && row.channel!=='private'?undefined:notices.find(([,rule])=>rule.sound!=='none')?.[1].sound,
+    speech:mode==='raid'?row.channel==='private':rules.some(([,rule])=>rule.speech)};
+}
+
+function chatMatches(row,query,channel) {
+  return (!channel || row.channel===channel) && (!query || [row.from,row.to,row.detail,row.body].some(text=>text.toLowerCase().includes(query)));
+}
+
+function tellPeer(row) {
+  return row.channel==='private'?(row.outgoing?row.to:row.from):'';
+}
+
+function groupTells(rows,unread) {
+  const groups=new Map();
+  for (const row of rows) {
+    const name=tellPeer(row);if (!name) continue;
+    const key=name.toLowerCase();
+    if (!groups.has(key)) groups.set(key,{key,name,rows:[],unread:0});
+    const group=groups.get(key);group.rows.push(row);
+    if (unread.has(row)) group.unread++;
+  }
+  return groups;
+}
+
+function markTellRead(chat,key) {
+  for (const row of chat.unreadTells) if (tellPeer(row).toLowerCase()===key) chat.unreadTells.delete(row);
+}
+
+function tellReplyCommand(name) {
+  if (!/^[a-z][a-z0-9_-]*(?:\.[a-z][a-z0-9_-]*)?$/i.test(name)) return '';
+  return `${name.includes('.')?';tell':'/tell'} ${name} `;
+}
+
+async function readChatHistoryPage(file,before,size=chatChunk) {
+  const start=Math.max(0,before-size), from=Math.max(0,start-1);
+  const bytes=new Uint8Array(await file.slice(from,before).arrayBuffer());
+  const first=start?bytes.indexOf(10)+1:0,last=bytes.lastIndexOf(10)+1;
+  // Keep complete records only. The next page ends where this one's first record begins.
+  if (start && !first) return {before:start,rows:[]};
+  const text=new TextDecoder().decode(bytes.subarray(first,last));
+  return {before:from+first,rows:text.split('\n').map(parseChatLine).filter(Boolean).reverse()};
+}
+
+async function seedChatHistory(watch,file) {
+  const chat=watch.chat={rows:[],before:0,busy:true,error:'',unreadTells:new Set(),tellScope:Symbol()};
+  watch.chatBoundary=file.size;
+  try {
+    const page=await readChatHistoryPage(file,file.size);
+    chat.rows=page.rows.slice(0,chatLimit);chat.before=page.before;
+  } catch {chat.error='Could not read earlier chat.';}
+  finally {chat.busy=false;if (logWatch===watch) renderChatHistory();}
+}
+
+function trackLiveChat(watch,lines) {
+  const chat=watch.chat,added=[],away=[];
+  const cooldowns=watch.chatKeywordCooldowns ||= new WeakMap(), now=globalThis.performance?.now() ?? Date.now();
+  for (const line of lines) {
+    const row=parseChatLine(line);if (!row) continue;
+    added.push(row);
+    const delivery=chatDelivery(row,watch.identity.name,chatSettings,chatMode,cooldowns,now);
+    if (!delivery) continue;
+    const peer=tellPeer(row).toLowerCase();
+    if (peer && (chatMode==='afk' || !isTellInView(peer))) chat.unreadTells.add(row);
+    if (delivery.recap) away.push(row);
+    if (delivery.notices.length) {
+      const notice=pushNotice(delivery.notices.join(' · '),`${row.from}: ${row.body}`,watch.identity.name,null,false);
+      if (peer) addTellNoticeLink(notice,chat.tellScope,peer);
+    }
+    if (delivery.sound && performance.now()-lastChatTone>=400 && chatAudio?.state==='running') {
+      lastChatTone=performance.now();playChatTone(delivery.sound);
+    }
+    if (delivery.speech) speakChat(`${row.from} says: ${row.body}`);
+  }
+  if (added.length) {
+    const rows=added.reverse().concat(chat.rows);
+    for (let i=chatLimit;i<rows.length;i++) chat.unreadTells.delete(rows[i]);
+    chat.rows=rows.slice(0,chatLimit);
+    if (away.length) watch.awayChat=away.reverse().concat(watch.awayChat || []).slice(0,awayChatLimit);
+    renderChatHistory();
+  }
+}
+
+function isTellInView(key) {
+  return chatView==='tells' && activeTell===key && !$('sideChat').hidden && !$('mapSidebar').hidden &&
+    $('mapSidebar').scrollTop===0 && !$('tellQuery').value.trim() && !document.hidden && document.hasFocus() &&
+    !document.querySelector('dialog[open], #noticeDrawer:popover-open');
+}
+
+function addTellNoticeLink(notice,scope,key) {
+  const button=document.createElement('button'),status=document.createElement('small');
+  button.type='button';button.textContent='Open conversation';status.setAttribute('role','status');notice.append(button,status);
+  button.onclick=()=>{
+    if (logWatch?.chat?.tellScope!==scope || !openTellThread(key,true)) {
+      status.textContent=' This conversation is no longer in the watched chat history.';
+    }
+  };
+}
+
+function resetTellView(view=chatView) {
+  chatView=view;activeTell='';chatDisplayLimit=chatPageSize;
+  $('tellQuery').value='';$('tellCommand').value='';$('tellCommand').hidden=true;$('tellCopyStatus').textContent='';
+  if ($('chatContextDialog').open) $('chatContextDialog').close();
+  $('chatBookmarkStatus').textContent='';
+}
+
+function openTellThread(key,fromNotice=false) {
+  const chat=logWatch?.chat;
+  if (!key || !chat?.rows.some(row=>tellPeer(row).toLowerCase()===key)) return false;
+  resetTellView('tells');activeTell=key;markTellRead(chat,key);
+  if (fromNotice) {$('noticeDrawer').hidePopover();selectSidebarTab('tabChat',{reveal:true});}
+  else {$('mapSidebar').scrollTop=0;renderChatHistory();}
+  $('tellTitle').focus({preventScroll:true});return true;
+}
+
+function chatMessageKey(row) {
+  return JSON.stringify([row.time,row.channel,row.from,row.to,row.detail,row.outgoing,row.body]);
+}
+
+function validChatBookmark(row) {
+  return row && typeof row.channel==='string' && Object.hasOwn(chatChannels,row.channel) &&
+    (row.time===null || Number.isFinite(row.time)) && typeof row.outgoing==='boolean' &&
+    ['from','to','detail','body'].every(key=>typeof row[key]==='string' && row[key].length<=8192) && row.from.length>0 && row.body.length>0;
+}
+
+function readChatBookmarks(key) {
+  try {
+    const rows=JSON.parse(localStorage.getItem(chatBookmarkPrefix+key) || '[]');
+    return Array.isArray(rows)?rows.slice(0,chatBookmarkLimit).filter(validChatBookmark):[];
+  } catch {return [];}
+}
+
+function saveChatBookmarks(watch,rows) {
+  try {
+    const key=chatBookmarkPrefix+watch.identity.key;
+    if (rows.length) localStorage.setItem(key,JSON.stringify(rows));
+    else localStorage.removeItem(key);
+    watch.bookmarks=rows;return true;
+  } catch {return false;}
+}
+
+function toggleChatBookmark(watch,row) {
+  if (logWatch!==watch) return;
+  const bookmarks=watch.bookmarks ||= readChatBookmarks(watch.identity.key),key=chatMessageKey(row),status=$('chatBookmarkStatus');
+  const remaining=bookmarks.filter(saved=>chatMessageKey(saved)!==key), removing=remaining.length!==bookmarks.length;
+  if (!removing && bookmarks.length>=chatBookmarkLimit) {status.textContent=`This character has ${chatBookmarkLimit} bookmarks. Remove one before adding another.`;return;}
+  const time=Number.isFinite(row.time)?row.time:null;
+  if (!saveChatBookmarks(watch,removing?remaining:[{...row,time},...bookmarks])) {
+    status.textContent='Could not save bookmarks to local storage.';return;
+  }
+  renderChatHistory();status.textContent=removing?'Bookmark removed.':'Message bookmarked on this device.';
+}
+
+function chatMessageContext(rows,target,radius=4) {
+  const key=chatMessageKey(target),exact=rows.indexOf(target);
+  const index=exact<0?rows.findIndex(row=>chatMessageKey(row)===key):exact;
+  if (index<0) return {found:false,target,rows:[target]};
+  const detail=target.detail.toLowerCase(),peer=tellPeer(target).toLowerCase();
+  const same=row=>row.channel===target.channel && (target.channel!=='channel' || row.detail.toLowerCase()===detail) &&
+    (target.channel!=='private' || tellPeer(row).toLowerCase()===peer);
+  const older=[],newer=[];
+  for (let i=index+1;i<rows.length && older.length<radius;i++) if (same(rows[i])) older.push(rows[i]);
+  for (let i=index-1;i>=0 && newer.length<radius;i--) if (same(rows[i])) newer.push(rows[i]);
+  return {found:true,target:rows[index],rows:[...older.reverse(),rows[index],...newer]};
+}
+
+function chatMessageLabel(row) {
+  return [Number.isFinite(row.time)?new Date(row.time).toLocaleString():'',row.detail || chatChannels[row.channel],row.to?`You → ${row.to}`:row.from].filter(Boolean).join(' · ');
+}
+
+function openChatContext(watch,row) {
+  if (logWatch!==watch) return;
+  const context=chatMessageContext(watch.chat?.rows || [],row),dialog=$('chatContextDialog');
+  $('chatContextStatus').textContent=context.found?
+    'Nearby messages from the same channel or tell conversation, oldest first. Only loaded history is shown.':
+    'The original message is not in the loaded history. Try Load older chat from All chat, if available.';
+  const fragment=document.createDocumentFragment();
+  for (const message of context.rows) {
+    const li=document.createElement('li'),label=document.createElement('small'),body=document.createElement('p');
+    if (message===context.target) {
+      const selected=document.createElement('strong');selected.textContent='Selected message';li.setAttribute('aria-current','true');li.append(selected);
+    }
+    label.textContent=chatMessageLabel(message);body.textContent=message.body;li.append(label,body);fragment.append(li);
+  }
+  chatContextSource={watch,row};$('chatContextRows').replaceChildren(fragment);dialog.showModal();
+}
+
+function renderChatHistory() {
+  const watch=logWatch,chat=watch?.chat,unread=chat?.unreadTells.size || 0;
+  for (const [badge,button,label] of [['chatUnread','tabChat','Chat'],['tellUnread','showTellInbox','Tells']]) {
+    $(badge).hidden=!unread;$(badge).textContent=unread>99?'99+':String(unread);
+    $(button).setAttribute('aria-label',unread?`${label}, ${unread} unread tells`:label);
+  }
+  if ($('sideChat').hidden) return;
+  const savedView=chatView==='bookmarks',bookmarks=watch?(watch.bookmarks ||= readChatBookmarks(watch.identity.key)):[];
+  const bookmarkKeys=new Set(bookmarks.map(chatMessageKey));
+  $('showChatBookmarks').setAttribute('aria-pressed',String(savedView));$('chatBookmarkTools').hidden=!savedView || !watch;
+  $('clearChatBookmarks').disabled=!bookmarks.length;
+  const away=chatView==='away',recap=watch?.awayChat || [],showAway=$('showAwayChat'),awayCount=$('awayChatCount');
+  showAway.hidden=!away && !recap.length && chatMode!=='afk';showAway.setAttribute('aria-pressed',String(away));
+  showAway.setAttribute('aria-label',recap.length?`While you were away, ${recap.length} messages`:'While you were away');
+  awayCount.hidden=!recap.length;awayCount.textContent=recap.length?String(recap.length):'';
+  $('clearAwayChat').hidden=!away || !recap.length;
+  const tells=chatView==='tells',groups=tells && chat?groupTells(chat.rows,chat.unreadTells):new Map();
+  const thread=tells?groups.get(activeTell):null,inbox=tells && !thread;
+  const showingTells=$('showTellInbox'),threads=$('tellThreads'),list=$('chatHistory'),focused=document.activeElement;
+  $('showAllChat').setAttribute('aria-pressed',String(!tells && !away && !savedView));showingTells.setAttribute('aria-pressed',String(tells));
+  $('chatFilters').hidden=tells || away || savedView;$('tellControls').hidden=!thread;threads.hidden=!inbox;list.hidden=inbox;
+  $('tellTitle').textContent=thread?`Tells with ${thread.name}`:'';
+  const reply=thread?tellReplyCommand(thread.name):'';
+  $('copyTell').disabled=!reply;$('markTellRead').disabled=!thread?.unread;
+  $('copyTell').onclick=()=>{if (reply) void copyCommand(reply,$('tellCopyStatus'),$('tellCommand'),
+    ()=>logWatch?.chat===chat && chatView==='tells' && activeTell===thread.key);};
+  const focusedRow=list.contains(focused)?focused.chatRow:null,focusedThread=threads.contains(focused)?focused.tellKey:null;
+  const queryInput=$(savedView?'chatBookmarkQuery':thread?'tellQuery':'chatQuery'),query=queryInput.value.trim().toLowerCase();
+  const matching=away?recap:inbox?Array.from(groups.values()):(savedView?bookmarks:thread?.rows || chat?.rows || [])
+    .filter(row=>chatMatches(row,query,savedView || thread?'':$('chatChannel').value));
+  const shown=matching.slice(0,chatDisplayLimit),fragment=document.createDocumentFragment();
+  let restoredFocus;
+  if (inbox) for (const group of shown) {
+    const li=document.createElement('li'),button=document.createElement('button'),preview=document.createElement('small');
+    button.type='button';button.textContent=group.name;button.tellKey=group.key;button.onclick=()=>openTellThread(group.key);
+    if (group.unread) {
+      const badge=document.createElement('span');badge.className='tellBadge';badge.textContent=String(group.unread);button.append(badge);
+    }
+    button.setAttribute('aria-label',`${group.name}${group.unread?`, ${group.unread} unread`:''}`);
+    const latest=group.rows[0];preview.textContent=`${latest.outgoing?'You: ':''}${latest.body.slice(0,120)}${latest.body.length>120?'…':''}`;
+    if (group.key===focusedThread) restoredFocus=button;
+    button.append(preview);li.append(button);fragment.append(li);
+  }
+  else for (const row of shown) {
+    const li=document.createElement('li'),label=document.createElement('small'),body=document.createElement('p'),actions=document.createElement('div');
+    actions.className='row';label.textContent=chatMessageLabel(row);body.textContent=row.body;
+    const action=(id,text,callback)=>{
+      const button=document.createElement('button');button.type='button';button.textContent=text;button.chatRow=row;button.chatAction=id;button.onclick=callback;
+      if (row===focusedRow && id===focused.chatAction) restoredFocus=button;
+      actions.append(button);return button;
+    };
+    action('play','Read aloud',()=>{
+      if (!speakChat(`${row.from} says: ${row.body}`,true)) $('chatStatus').textContent=$('chatSettingsStatus').textContent;
+    });
+    action('context','Show context',()=>openChatContext(watch,row)).setAttribute('aria-haspopup','dialog');
+    action('bookmark','Bookmark',()=>toggleChatBookmark(watch,row)).setAttribute('aria-pressed',String(bookmarkKeys.has(chatMessageKey(row))));
+    li.append(label,body,actions);fragment.append(li);
+  }
+  (inbox?threads:list).replaceChildren(fragment);(inbox?list:threads).replaceChildren();
+  if (focusedRow || focusedThread) (restoredFocus || (away?showAway:inbox?showingTells:queryInput)).focus({preventScroll:true});
+  $('chooseChatLog').hidden=Boolean(watch);
+  const older=$('loadOlderChat');older.hidden=away || savedView || !chat?.before || chat.rows.length>=chatLimit;older.disabled=Boolean(chat?.busy);
+  $('showMoreChat').hidden=matching.length<=shown.length;$('showMoreChat').textContent=savedView?'Show more bookmarks':away?'Show more messages':inbox?'Show more conversations':'Show more matches';
+  const count=savedView?(matching.length?`Showing ${shown.length} of ${matching.length} bookmarks`:bookmarks.length?'No matching bookmarks':'No bookmarks for this character'):
+    away?(recap.length?`Showing ${shown.length} of ${recap.length} ${recap.length>=awayChatLimit?'most recent ':''}tells and mentions from AFK mode`:'No tells or name mentions collected in AFK mode'):
+    inbox?(matching.length?`Showing ${shown.length} of ${matching.length} conversations`:'No private conversations in the loaded history'):
+    matching.length?`Showing ${shown.length} of ${matching.length} ${thread && !query?'tells':'matches'}`:'No matching chat in the loaded history';
+  $('chatStatus').textContent=!watch?'Choose a character log and enable /log on in game.':
+    [watch.identity.name,savedView?count:watch.error || (!chat || (chat.busy && !chat.rows.length)?'Loading chat…':count),thread?.unread?`${thread.unread} unread`:null,!savedView && chat?.error,
+      !savedView && !away && chat?.rows.length>=chatLimit?`History limit: ${chatLimit} messages`:null].filter(Boolean).join(' · ');
+}
+
+async function loadOlderChat() {
+  const watch=logWatch,chat=watch?.chat;
+  if (!chat?.before || chat.busy || chat.rows.length>=chatLimit) return;
+  chat.busy=true;chat.error='';renderChatHistory();
+  try {
+    const file=await watch.handle.getFile();
+    if (file.size<watch.offset) throw Error('Log replaced');
+    const page=await readChatHistoryPage(file,chat.before);
+    if (logWatch!==watch || watch.chat!==chat) return;
+    chat.before=page.before;chat.rows=chat.rows.concat(page.rows).slice(0,chatLimit);
+  } catch {chat.error='Could not load older chat. Try again or reopen the log.';}
+  finally {chat.busy=false;if (logWatch===watch && watch.chat===chat) renderChatHistory();}
+}
+
+function localChatVoices() {
+  return (window.speechSynthesis?.getVoices() || []).filter(voice=>voice.localService);
+}
+
+function speakChat(text,feedback=false) {
+  const voices=localChatVoices(),voice=voices.find(v=>v.voiceURI===chatSettings.voice) || voices.find(v=>v.default) || voices[0];
+  if (!voice || !window.SpeechSynthesisUtterance || chatUtterances.size>=20) {
+    if (feedback) $('chatSettingsStatus').textContent=voice?'Speech queue is full. Use Stop reading to clear it.':'No local speech voice is available on this device.';
+    return false;
+  }
+  const message=new SpeechSynthesisUtterance(text.slice(0,1000));message.voice=voice;message.lang=voice.lang;
+  message.onend=()=>chatUtterances.delete(message);
+  message.onerror=()=>{
+    if (chatUtterances.delete(message)) $('chatSettingsStatus').textContent='Could not play speech. Try Test voice or check your device’s speech settings.';
+  };
+  chatUtterances.add(message);
+  try {window.speechSynthesis.speak(message);return true;}
+  catch {message.onerror();return false;}
+}
+
+function stopChatSpeech() {
+  if (!chatUtterances.size) return;
+  chatUtterances.clear();window.speechSynthesis?.cancel();
+}
+
+async function enableChatAudio(tone) {
+  const status=$('chatSettingsStatus');
+  try {
+    chatAudio ||= new AudioContext();
+    if (chatAudio.state!=='running') await chatAudio.resume();
+    status.textContent='Alert sounds enabled in this window.';
+    if (typeof tone==='string') playChatTone(tone);
+  } catch {status.textContent='Audio is unavailable. Bell notifications still work.';}
+}
+
+function playChatTone(tone) {
+  if (chatAudio?.state!=='running') return;
+  if (Object.hasOwn(chatSounds,tone)) playAlertNotes(chatAudio,chatSounds[tone]);
+  else if (Object.hasOwn(norrathChatSounds,tone)) playNorrathChatCue(chatAudio,norrathChatSounds[tone]);
+}
+
+function playNorrathChatCue(ctx,{voice,notes}) {
+  const start=ctx.currentTime+.01,[attack,partials]=norrathChatVoices[voice];
+  for (const [pitch,offset,duration] of notes) {
+    const at=start+offset;
+    for (const [ratio,level,release] of partials) {
+      const end=at+attack+(duration-attack)*release,node=ctx.createOscillator(),gain=ctx.createGain();
+      node.frequency.value=pitch*ratio;node.connect(gain);gain.connect(ctx.destination);
+      gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(level,at+attack);gain.gain.exponentialRampToValueAtTime(.0001,end);
+      node.onended=()=>{node.disconnect();gain.disconnect();};node.start(at);node.stop(end+.005);
+    }
+  }
+}
+
+function saveChatSettings() {
+  try {localStorage.setItem(chatSettingsKey,JSON.stringify(chatSettings));$('chatSettingsStatus').textContent='Chat preferences saved locally.';}
+  catch {$('chatSettingsStatus').textContent='Preferences are active but could not be saved.';}
+}
+
+function renderChatVoices() {
+  const select=$('chatVoice'),voices=localChatVoices();
+  select.replaceChildren(new Option(voices.length?'Default local voice':'No local voices available',''));
+  for (const voice of voices) select.add(new Option(`${voice.name} (${voice.lang})`,voice.voiceURI));
+  select.value=voices.some(voice=>voice.voiceURI===chatSettings.voice)?chatSettings.voice:'';
+  $('testChatSpeech').disabled=select.disabled=!voices.length;
+}
+
+function syncChatKeywordChannel() {
+  const custom=$('chatKeywordChannel').value==='channel';
+  $('chatKeywordDetailWrap').hidden=!custom;$('chatKeywordDetail').disabled=!custom;
+}
+
+function setChatKeywordEditor(rule=null) {
+  editingChatKeyword=rule;
+  $('chatKeyword').value=rule?.phrase || '';$('chatKeywordAlso').value=rule?.also || '';
+  $('chatKeywordChannel').value=rule?.channel || '';$('chatKeywordDetail').value=rule?.detail || '';
+  $('chatKeywordCooldown').value=rule?.cooldown ?? 0;
+  $('chatKeywordEditorTitle').textContent=rule?'Edit keyword rule':'Add keyword rule';
+  $('saveChatKeyword').textContent=rule?'Save changes':'Add keyword';$('cancelChatKeywordEdit').hidden=!rule;
+  $('chatKeywordStatus').textContent='';syncChatKeywordChannel();
+}
+
+function renderChatRules() {
+  const makeRule=(label,rule,custom)=>{
+    const field=document.createElement('fieldset'),legend=document.createElement('legend'), controls=document.createElement('div');
+    legend.textContent=label;controls.className='row';field.append(legend,controls);
+    const check=(key,text)=>{
+      const wrapper=document.createElement('label'),input=document.createElement('input');
+      input.type='checkbox';input.checked=rule[key];input.onchange=()=>{
+        rule[key]=input.checked;saveChatSettings();
+        if (key==='notify' && rule.notify && rule.sound!=='none') void enableChatAudio();
+        if (key==='speech' && !rule.speech) stopChatSpeech();
+        if (key==='speech' && rule.speech && !localChatVoices().length) $('chatSettingsStatus').textContent='Read aloud is saved, but no local speech voice is available.';
+      };
+      wrapper.append(input,text);controls.append(wrapper);
+    };
+    check('notify','Notify');check('speech','Read aloud');
+    const soundLabel=document.createElement('label'),sound=document.createElement('select'),preview=document.createElement('button');
+    for (const key of Object.keys(chatSounds)) sound.add(new Option(key[0].toUpperCase()+key.slice(1),key));
+    const themed=document.createElement('optgroup');themed.label='Norrath-inspired';
+    for (const [key,cue] of Object.entries(norrathChatSounds)) themed.append(new Option(cue.label,key));
+    sound.append(themed);
+    sound.value=rule.sound;sound.onchange=()=>{rule.sound=sound.value;preview.disabled=rule.sound==='none';saveChatSettings();if (rule.notify && rule.sound!=='none') void enableChatAudio();};
+    soundLabel.append('Sound',sound);controls.append(soundLabel);
+    preview.type='button';preview.textContent='Test sound';preview.disabled=rule.sound==='none';preview.onclick=()=>enableChatAudio(rule.sound);controls.append(preview);
+    if (custom) {
+      const scope=document.createElement('small');
+      scope.textContent=[rule.detail || chatChannels[rule.channel] || 'Any channel',rule.cooldown?`${rule.cooldown}s cooldown`:'No cooldown'].join(' · ');
+      field.insertBefore(scope,controls);
+      const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';edit.setAttribute('aria-label',`Edit ${label}`);
+      edit.onclick=()=>{setChatKeywordEditor(rule);$('chatKeyword').focus();};
+      const remove=document.createElement('button');remove.type='button';remove.textContent='Remove';remove.setAttribute('aria-label',`Remove keyword: ${rule.phrase}`);
+      remove.onclick=()=>{
+        chatSettings.keywords=chatSettings.keywords.filter(item=>item!==rule);
+        if (editingChatKeyword===rule) setChatKeywordEditor();
+        stopChatSpeech();saveChatSettings();renderChatRules();$('chatKeyword').focus();
+      };
+      controls.append(edit,remove);
+    }
+    return field;
+  };
+  $('chatRules').replaceChildren(...Object.entries(chatTypes).map(([key,label])=>makeRule(label,chatSettings.types[key],false)),
+    ...chatSettings.keywords.map(rule=>makeRule(`Keyword: ${rule.phrase}${rule.also?` + ${rule.also}`:''}`,rule,true)));
+}
+
+try {const saved=JSON.parse(localStorage.getItem(chatSettingsKey)||'null');if (validChatSettings(saved)) chatSettings=saved;} catch {}
+for (const [id,label] of Object.entries(chatChannels)) {
+  $('chatChannel').add(new Option(label,id));$('chatKeywordChannel').add(new Option(label,id));
+}
+$('chatKeywordChannel').onchange=syncChatKeywordChannel;
+$('cancelChatKeywordEdit').onclick=()=>{setChatKeywordEditor();$('chatKeyword').focus();};
+$('chatQuery').oninput=$('tellQuery').oninput=$('chatBookmarkQuery').oninput=$('chatChannel').onchange=()=>{chatDisplayLimit=chatPageSize;renderChatHistory();};
+$('showAllChat').onclick=()=>{resetTellView('all');renderChatHistory();};
+$('showTellInbox').onclick=()=>{resetTellView('tells');renderChatHistory();};
+$('showChatBookmarks').onclick=()=>{resetTellView('bookmarks');renderChatHistory();};
+$('clearChatBookmarks').onclick=()=>{
+  const watch=logWatch;
+  if (!watch?.bookmarks?.length || !confirm(`Remove all chat bookmarks for ${watch.identity.name} from this app? This won't change the game log.`)) return;
+  const saved=saveChatBookmarks(watch,[]);
+  if (saved) {chatDisplayLimit=chatPageSize;renderChatHistory();$('showChatBookmarks').focus();}
+  $('chatBookmarkStatus').textContent=saved?'Bookmarks cleared.':'Could not clear bookmarks from local storage.';
+};
+$('chatContextDialog').addEventListener('close',()=>{
+  const source=chatContextSource;chatContextSource=null;$('chatContextRows').replaceChildren();
+  if (!source || source.watch!==logWatch || $('sideChat').hidden || $('mapSidebar').hidden) return;
+  const button=[...$('chatHistory').querySelectorAll('button')].find(node=>node.chatAction==='context' && node.chatRow===source.row);
+  (button || $(chatView==='bookmarks'?'showChatBookmarks':chatView==='tells'?'showTellInbox':chatView==='away'?'showAwayChat':'showAllChat')).focus({preventScroll:true});
+});
+window.addEventListener('storage',event=>{
+  const watch=logWatch;
+  if (watch && (event.key===null || event.key===chatBookmarkPrefix+watch.identity.key)) {
+    watch.bookmarks=readChatBookmarks(watch.identity.key);renderChatHistory();
+  }
+});
+$('showAwayChat').onclick=()=>{resetTellView('away');renderChatHistory();};
+$('clearAwayChat').onclick=()=>{
+  if (!logWatch) return;
+  logWatch.awayChat=[];chatDisplayLimit=chatPageSize;renderChatHistory();$('showAwayChat').focus();
+};
+$('chatMode').value=chatMode;
+$('chatMode').onchange=()=>{
+  const next=$('chatMode').value;
+  if (!Object.hasOwn(chatModeHelp,next) || next===chatMode) return;
+  const returning=chatMode==='afk';
+  chatMode=next;stopChatSpeech();
+  $('chatModeHelp').textContent=chatModeHelp[next];
+  if (returning && logWatch?.awayChat?.length) resetTellView('away');
+  else if (returning && chatView==='away') resetTellView('all');
+  renderChatHistory();
+};
+$('backToTells').onclick=()=>{resetTellView('tells');renderChatHistory();$('showTellInbox').focus();};
+$('markTellRead').onclick=()=>{
+  if (!logWatch?.chat || !activeTell) return;
+  markTellRead(logWatch.chat,activeTell);renderChatHistory();$('tellTitle').focus({preventScroll:true});
+};
+$('showMoreChat').onclick=()=>{chatDisplayLimit+=chatPageSize;renderChatHistory();};
+$('loadOlderChat').onclick=loadOlderChat;
+$('chooseChatLog').onclick=()=>canUseLogs()?openSettingsDialog($('settingsTabLogs')):showWebLogNotice();
+$('openChatSettings').onclick=()=>{setChatKeywordEditor();renderChatRules();renderChatVoices();$('chatSettingsDialog').showModal();};
+$('enableChatAudio').onclick=()=>enableChatAudio();
+$('chatVoice').onchange=()=>{stopChatSpeech();chatSettings.voice=$('chatVoice').value;saveChatSettings();};
+$('testChatSpeech').onclick=()=>{stopChatSpeech();speakChat('This is a test of chat read aloud.',true);};
+$('stopChatSpeech').onclick=stopChatSpeech;
+window.speechSynthesis?.addEventListener('voiceschanged',renderChatVoices);
+document.addEventListener('click',()=>{
+  if ([...Object.values(chatSettings.types),...chatSettings.keywords].some(rule=>rule.notify && rule.sound!=='none')) void enableChatAudio();
+},{once:true,capture:true});
+$('addChatKeyword').onsubmit=event=>{
+  event.preventDefault();
+  const input=$('chatKeyword'),status=$('chatKeywordStatus'),channel=$('chatKeywordChannel').value;
+  const filter={phrase:input.value.trim(),also:$('chatKeywordAlso').value.trim(),channel,
+    detail:channel==='channel'?$('chatKeywordDetail').value.trim():'',cooldown:$('chatKeywordCooldown').valueAsNumber};
+  if (!validChatKeywordFilter(filter)) {status.textContent='Enter a phrase and a whole-number cooldown from 0 to 3,600 seconds. Check the custom channel name if provided.';return;}
+  const key=chatKeywordKey(filter);
+  if (chatSettings.keywords.some(rule=>rule!==editingChatKeyword && chatKeywordKey(rule)===key)) {
+    status.textContent='A rule already matches these phrases in that channel.';return;
+  }
+  const edit=editingChatKeyword;
+  if (edit) {
+    Object.assign(edit,filter);logWatch?.chatKeywordCooldowns?.delete(edit);
+  } else {
+    if (chatSettings.keywords.length>=chatKeywordLimit) {status.textContent=`You can add up to ${chatKeywordLimit} keyword rules.`;return;}
+    chatSettings.keywords.push({...newChatRule(),notify:true,...filter});
+  }
+  const saved=saveChatSettings();setChatKeywordEditor();renderChatRules();input.focus();
+  status.textContent=saved?(edit?'Keyword rule updated.':'Keyword rule added.'):'Rule active, but preferences could not be saved.';
+};
+
 const logAlertsKey='eq-log-tools-alerts-v1', logAlertActions=new Set(['message','sound','timer']);
 let logAlerts={buff:false,charm:false,sound:false,scope:'player',names:'',rules:[]};
 function validLogAlerts(value) {
@@ -16001,8 +16660,11 @@ async function enableLogAlertAudio(test=false) {
 
 function playLogAlertTone(kind,force=false) {
   if ((!logAlerts.sound && !force) || logAlertAudio?.state!=='running') return;
-  const ctx=logAlertAudio;
-  for (const [i,freq] of (kind==='charm'?[880,440,880]:[660,880]).entries()) {
+  playAlertNotes(logAlertAudio,kind==='charm'?[880,440,880]:[660,880]);
+}
+
+function playAlertNotes(ctx,notes) {
+  for (const [i,freq] of notes.entries()) {
     const t=ctx.currentTime+i*.14,node=ctx.createOscillator(),gain=ctx.createGain();
     node.frequency.value=freq;node.connect(gain);gain.connect(ctx.destination);
     gain.gain.setValueAtTime(.001,t);gain.gain.exponentialRampToValueAtTime(.16,t+.02);gain.gain.exponentialRampToValueAtTime(.001,t+.12);
@@ -16313,12 +16975,16 @@ async function scanFactionExports(requestAccess) {
     const stem=handle.name.replace(factionExportSuffix,''), {classTag}=spellbookExportIdentity(stem);
     const character=classTag?stem.slice(0,-classTag.length-1).trim():stem;
     const file=await handle.getFile().catch(()=>null);
-    if (file) files.push({file,classTag,identity:profileIdentity(`eqlog_${character}.txt`)});
+    if (file) files.push({file,classTag,identity:exportCharacterIdentity(character)});
   }
   return {files:files.sort((a,b)=>b.file.lastModified-a.file.lastModified || a.file.name.localeCompare(b.file.name))};
 }
 
-function matchFactionExports(files,characters) {
+function exportCharacterIdentity(character) {
+  return profileIdentity(character.includes('_')?`eqlog_${character}.txt`:`${character}.txt`);
+}
+
+function matchCharacterExports(files,characters) {
   // A serverless export can only be attached automatically if its character name is unique.
   for (const {identity} of files) if (identity.server) characters.set(identity.key,identity);
   return files.map(entry=>{
@@ -16329,6 +16995,15 @@ function matchFactionExports(files,characters) {
     characters.set(identity.key,identity);
     return {...entry,key:identity.key};
   });
+}
+
+function addFactionChanges(totals,events) {
+  for (const event of events) {
+    const change=factionChange(event.text);if (!change) continue;
+    const id=change.name.toLowerCase(), row=totals.get(id) || {name:change.name,gain:0,loss:0,unknown:0};
+    if (!Number.isFinite(change.delta)) row.unknown++;else if (change.delta>0) row.gain+=change.delta;else row.loss-=change.delta;
+    totals.set(id,row);
+  }
 }
 
 async function loadFactionSnapshot(file,manual=false) {
@@ -16368,7 +17043,7 @@ async function refreshFactions(requestAccess=false,preferWatch=false) {
     const characters=new Map([...characterLogs.keys()].map(name=>{const identity=profileIdentity(name);return [identity.key,identity];}));
     for (const s of sessions) characters.set(s.key,{key:s.key,name:s.name,server:s.server});
     if (logWatch?.identity) characters.set(logWatch.identity.key,logWatch.identity);
-    const matches=matchFactionExports(files,characters);
+    const matches=matchCharacterExports(files,characters);
     options(picker,[...characters].map(([key,{name,server}])=>[key,`${name} · ${server || 'Server not specified'}`]).sort((a,b)=>a[1].localeCompare(b[1])));
     const preferred=preferWatch && logWatch?.identity?.key || prior;
     if (characters.has(preferred)) picker.value=preferred;
@@ -16385,12 +17060,7 @@ async function refreshFactions(requestAccess=false,preferWatch=false) {
     if (!db) {status.textContent='Could not read saved faction events.';return;}
     for (const session of sessions) if (session.key===key) {
       const events=await categoryEvents(db,session.id,'faction');if (!current()) return;
-      for (const event of events) {
-        const change=factionChange(event.text);if (!change) continue;
-        const id=change.name.toLowerCase(), row=totals.get(id) || {name:change.name,gain:0,loss:0,unknown:0};
-        if (!Number.isFinite(change.delta)) row.unknown++;else if (change.delta>0) row.gain+=change.delta;else row.loss-=change.delta;
-        totals.set(id,row);
-      }
+      addFactionChanges(totals,events);
     }
     factionTotals=[...totals.values()].sort((a,b)=>a.name.localeCompare(b.name));renderFactions();
   } catch {if (current()) status.textContent='Could not read saved faction events.';}
@@ -16798,7 +17468,7 @@ function backupPreferences() {
     [hudStatsKey,json(value=>backupMap(value,v=>typeof v==='boolean'))],
     [commandFavoritesKey,json(backupArray(v=>typeof v==='string'))],
     [wishlistKey,json(backupArray(v=>typeof v==='string' && v.length<=120))],[wishlistAlertsKey,backupBool],
-    [logAlertsKey,json(validLogAlerts)],
+    [logAlertsKey,json(validLogAlerts)],[chatSettingsKey,json(validChatSettings)],
     [sidebarKey,backupBool],[followZoneKey,backupBool],[followPositionKey,backupBool],[followHeightKey,backupBool],[autoIconKey,backupBool],[campSoundKey,backupBool],
     [themeChoiceKey,value=>value.length<=255],
   ]);
@@ -17190,10 +17860,11 @@ function commandToggleChoices(row) {
   return [];
 }
 
-async function copyCommand(text, feedback, manual) {
+async function copyCommand(text, feedback, manual, stillActive=()=>true) {
   const template=/[<>{}\[\]|]/.test(text);
-  const copied=()=>{manual.hidden=true;feedback.textContent=`Copied ${text}.${template?' Replace placeholders and choose any needed options before pasting.':''}`;};
-  try {await navigator.clipboard.writeText(text);copied();return;} catch {}
+  const copied=()=>{manual.hidden=true;feedback.textContent=`Copied ${text.trimEnd()}.${template?' Replace placeholders and choose any needed options before pasting.':''}`;};
+  try {await navigator.clipboard.writeText(text);if (stillActive()) copied();return;} catch {}
+  if (!stillActive()) return;
   const focus=document.activeElement;
   manual.hidden=false;manual.value=text;manual.focus();manual.select();
   try {
@@ -20944,6 +21615,17 @@ function mobileExportInfo(name) {
   return {id:name,kind:suffix[1].toLowerCase(),label:classTag?`${label} (${classTag})`:label,
     character:classTag?stem.slice(0,-classTag.length-1).trim():stem};
 }
+function mobileExportCatalog(infos,known) {
+  const characters=new Map(known.map(identity=>[identity.key,identity]));
+  const inventories=matchCharacterExports(infos.filter(info=>info.kind==='inventory').map(info=>({info,
+    identity:exportCharacterIdentity(info.character)})),characters);
+  const byID=new Map(inventories.map(({info,key})=>[info.id,characters.get(key)]));
+  return infos.map(info=>{
+    const inventory=byID.get(info.id);
+    return {...info,owner:mobileShoppingIdentity(info.character,known),
+      ...(inventory?{inventoryName:inventory.name,inventoryServer:inventory.server || null}:{})};
+  });
+}
 function mobileShoppingIdentity(character, known) {
   const exact=`eqlog_${character}.txt`.toLowerCase();
   if (character.includes('_')) return exact;
@@ -20959,6 +21641,45 @@ async function mobileReadExport(handle,info) {
   return {...info,modified:file.lastModified,rows};
 }
 const mobileFailure=error=>({error});
+
+async function mobileFactions(id) {
+  const [{files,note},history]=await Promise.all([
+    scanFactionExports(false).catch(()=>({files:[],note:'Could not read the game folder on the PC.'})),
+    openSessionDb().then(async db=>({db,sessions:await sessionHistory(db)})).catch(()=>null),
+  ]);
+  const characters=new Map([...characterLogs.keys()].map(name=>{const identity=profileIdentity(name);return [identity.key,identity];}));
+  for (const {key,name,server} of history?.sessions || []) characters.set(key,{key,name,server});
+  if (logWatch?.identity) characters.set(logWatch.identity.key,logWatch.identity);
+  const matches=matchCharacterExports(files,characters);
+  if (!id) return {characters:[...characters.values()].map(({key,name,server})=>({id:key,name,server:server || null}))
+    .sort((a,b)=>a.name.localeCompare(b.name) || (a.server || '').localeCompare(b.server || '')),preferred:logWatch?.identity?.key || null};
+  if (!characters.has(id)) return mobileFailure('Character no longer available. Refresh to choose a character.');
+
+  const selected=matches.find(entry=>entry.key===id);
+  let snapshot=null, snapshotIssue=note || null, changes=null;
+  await Promise.all([
+    (async()=>{
+      if (!selected) return;
+      try {
+        const {file}=selected;
+        if (file.size>8*1024*1024) throw Error('Faction export exceeds 8 MiB.');
+        const rows=parseFactionExport(await file.arrayBuffer()).map(([name,standing,pointsToMax])=>({name,standing,pointsToMax}));
+        snapshot={modified:file.lastModified,rows};
+      } catch (error) {snapshotIssue=error.message || 'Could not read the PC faction export.';}
+    })(),
+    (async()=>{
+      if (!history) return;
+      try {
+        const totals=new Map();
+        for (const session of history.sessions) if (session.key===id) {
+          addFactionChanges(totals,await categoryEvents(history.db,session.id,'faction'));
+        }
+        changes=[...totals.values()].sort((a,b)=>a.name.localeCompare(b.name));
+      } catch { /* Leave changes unavailable without discarding exported standings. */ }
+    })(),
+  ]);
+  return {id,snapshot,snapshotIssue,changes};
+}
 // Scope write tokens to the current watch. An old phone screen must not
 // overwrite desktop edits or submit the same turn-in twice.
 function mobileQuestRevision(q) {
@@ -21116,6 +21837,17 @@ function mobileCampUpdate({change,id,revision,name,seconds,automatic,scopeID},no
   return mobileCampTimers(now);
 }
 
+async function mobileZonePlaces(id) {
+  if (!/^[a-z][a-z0-9]*$/.test(id) || !(knownZoneName(id) || mapPackFor(id))) return mobileFailure('Unknown zone.');
+  const {starts,mobs}=await questDirectoryFor(id,AbortSignal.timeout(12000)).catch(()=>({}));
+  if (!starts || !mobs) return mobileFailure('The PC could not load this zone from the EQL Wiki.');
+  const place=(name,detail,kind,point)=>({name,detail:detail || null,kind,
+    x:Number.isFinite(point?.x)?point.x:null,y:Number.isFinite(point?.y)?point.y:null,z:Number.isFinite(point?.z)?point.z:null});
+  const quests=starts.flatMap(q=>q.starters.filter(s=>s.name).map(s=>place(s.name,q.label,'Quest starter',s.point)));
+  const npcs=mobs.allNpcs.flatMap(n=>(n.points.length?n.points:[null]).map(point=>place(n.label,n.role || n.location,'NPC',point)));
+  return {zone:id,places:[...quests,...npcs].slice(0,1500)};
+}
+
 async function mobileRequest(action,args={}) {
   const {id='',start,end,character,spell,bought}=args;
   if (action==='home') return {ok:true};
@@ -21124,6 +21856,8 @@ async function mobileRequest(action,args={}) {
   if (action==='camp-timers') return mobileCampTimers();
   if (action==='camp-timer-update') return mobileCampUpdate(args);
   if (action==='alerts') return mobileAlerts.map(alert=>({...alert}));
+  if (action==='factions') return mobileFactions(id);
+  if (action==='zone-guide') return mobileZonePlaces(id);
   if (['wishlist','wishlist-drops','wishlist-add','wishlist-remove'].includes(action)) return mobileWishlist(action,args);
   if (action==='quests') return mobileJournal(id);
   if (action==='quest-update') return mobileQuestUpdate(args);
@@ -21154,7 +21888,7 @@ async function mobileRequest(action,args={}) {
   if (logWatch?.identity) known.push(logWatch.identity);
   const infos=[...files.keys()].map(mobileExportInfo).sort((a,b)=>a.label.localeCompare(b.label));
   const owner=info=>mobileShoppingIdentity(info.character,known);
-  if (action==='exports') return infos.map(info=>({...info,owner:owner(info)}));
+  if (action==='exports') return mobileExportCatalog(infos,known);
   if (action==='export') return files.has(id)?mobileReadExport(files.get(id),mobileExportInfo(id)):mobileFailure('Export not found.');
   const owners=new Map(known.map(i=>[i.key,characterLogLabel(`eqlog_${i.name}_${i.server}.txt`)]));
   for (const info of infos) {const key=owner(info);if (key && !owners.has(key)) owners.set(key,inventoryCharacterLabel(`${info.character}-inventory.txt`));}

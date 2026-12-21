@@ -33,6 +33,8 @@ struct AtlasView: View {
         return min(size.width / TileStore.imageWidth, size.height / TileStore.imageHeight)
     }
 
+    private var compactMap: Bool { min(viewport.width, viewport.height) < 500 }
+
     private var center: CGPoint {
         CGPoint(x: viewport.width / 2, y: viewport.height / 2)
     }
@@ -143,14 +145,61 @@ struct AtlasView: View {
         .allowsHitTesting(false)
     }
 
-    private func visibleLabels(fit: Double) -> [AtlasLabel] {
-        let ratio = fit > 0 ? scale / fit : 1
-        return model.labels.filter { label in
-            let threshold = [0.0, 1.2, 1.5, 3.0, 3.8][min(max(label.tier, 0), 4)]
-            guard ratio >= threshold else { return false }
-            let point = screenPoint(labelImagePoint(label))
-            return point.x > -260 && point.x < viewport.width + 260 && point.y > -90 && point.y < viewport.height + 90
+    private struct PlacedLabel: Identifiable {
+        let label: AtlasLabel
+        let style: AtlasLabelStyle
+        let position: CGPoint
+        let showName: Bool
+        let opacity: Double
+        var id: String { label.id }
+    }
+
+    private func visibleLabels() -> [PlacedLabel] {
+        guard scale > 0, viewport.width > 0, viewport.height > 0 else { return [] }
+        let ratio = scale / fitScale(in: viewport)
+        let route = model.routeSteps.compactMap { model.routeLabel(for: $0.zone)?.id }
+        let routeIDs = Set(route)
+        let endpointIDs = Set([route.first, route.last].compactMap { $0 })
+        let selectedID = model.selectedLabel?.id
+        func priority(_ label: AtlasLabel) -> Int {
+            if label.id == selectedID { return 0 }
+            if endpointIDs.contains(label.id) { return 1 }
+            if routeIDs.contains(label.id) { return 2 }
+            return 3
         }
+        let viewportRect = CGRect(origin: .zero, size: viewport)
+        let candidates = model.labels.filter {
+            priority($0) < 3 || ratio >= AtlasLabelLayout.minimumZoom(tier: $0.tier, compact: compactMap)
+        }.sorted { lhs, rhs in
+            let left = priority(lhs), right = priority(rhs)
+            if left != right { return left < right }
+            if lhs.tier != rhs.tier { return lhs.tier < rhs.tier }
+            return lhs.id < rhs.id
+        }
+
+        var occupied: [CGRect] = []
+        var placed: [PlacedLabel] = []
+        for label in candidates {
+            let anchor = screenPoint(labelImagePoint(label))
+            // Skip offscreen points before measuring text during gestures.
+            guard viewportRect.insetBy(dx: -280, dy: -40).contains(anchor) else { continue }
+            let style = AtlasLabelStyle(label: label, compact: compactMap)
+            let bounds = AtlasLabelLayout.bounds(anchor: anchor, text: style.size, placement: style.placement)
+            guard viewportRect.intersects(bounds) else { continue }
+            let padded = bounds.insetBy(dx: -4, dy: -2)
+            if occupied.contains(where: { $0.intersects(padded) }) {
+                // Keep the route dot even when there isn't room for its name.
+                if routeIDs.contains(label.id), style.placement != .centered, viewportRect.contains(anchor) {
+                    placed.append(.init(label: label, style: style, position: anchor, showName: false, opacity: 1))
+                }
+                continue
+            }
+            occupied.append(padded)
+            let emphasis = model.routeSteps.isEmpty || priority(label) < 3
+            placed.append(.init(label: label, style: style, position: CGPoint(x: bounds.midX, y: bounds.midY),
+                                showName: true, opacity: emphasis ? 1 : 0.30))
+        }
+        return placed.reversed()
     }
 
     // MARK: - Body
@@ -161,10 +210,13 @@ struct AtlasView: View {
             atlasCanvas
             routeCanvas
 
-            ForEach(visibleLabels(fit: fitScale(in: viewport))) { label in
-                LabelView(label: label)
-                    .position(screenPoint(labelImagePoint(label)))
-                    .onTapGesture { model.selectedLabel = label }
+            ForEach(visibleLabels()) { placed in
+                LabelView(label: placed.label, style: placed.style, showName: placed.showName)
+                    .opacity(placed.opacity)
+                    .position(placed.position)
+                    .onTapGesture { model.selectedLabel = placed.label }
+                    .accessibilityLabel(placed.label.name)
+                    .accessibilityAddTraits(.isButton)
             }
 
             if let selected = model.selectedLabel {
@@ -367,43 +419,66 @@ private struct BackgroundReader: View {
     }
 }
 
+private struct AtlasLabelStyle {
+    let text: String
+    let font: Font
+    let size: CGSize
+    let placement: AtlasLabelLayout.Placement
+
+    init(label: AtlasLabel, compact: Bool) {
+        let water = label.type == "water"
+        let sizes: [CGFloat] = compact ? [18, 15, 14, 12] : [24, 19, 16, 12]
+        let pointSize = water ? (compact ? 13 : 16) : sizes[min(max(label.tier, 0), 3)]
+        text = !water && label.tier == 0 ? label.name.uppercased() : label.name
+        let base = Font.system(size: pointSize, weight: water ? .regular : (label.tier <= 1 ? .bold : .semibold), design: .serif)
+        font = water ? base.italic() : base
+        placement = water ? .centered : (label.dotSide == "left" ? .textRight : .textLeft)
+
+        let systemFont = UIFont.systemFont(ofSize: pointSize, weight: water ? .regular : (label.tier <= 1 ? .bold : .semibold))
+        let serif = systemFont.fontDescriptor.withDesign(.serif) ?? systemFont.fontDescriptor
+        let descriptor = water ? (serif.withSymbolicTraits(.traitItalic) ?? serif) : serif
+        let measuredFont = UIFont(descriptor: descriptor, size: pointSize)
+        let measured = (text as NSString).size(withAttributes: [.font: measuredFont])
+        size = CGSize(width: ceil(measured.width) + 2, height: ceil(measured.height) + 2)
+    }
+}
+
 private struct LabelView: View {
     let label: AtlasLabel
+    let style: AtlasLabelStyle
+    let showName: Bool
 
-    private var fontSize: CGFloat {
-        switch label.tier {
-        case 0: return 24
-        case 1: return 19
-        case 2: return 16
-        default: return 12
+    var body: some View {
+        if !showName {
+            dot
+        } else if style.placement == .centered {
+            name
+        } else {
+            HStack(spacing: AtlasLabelLayout.gap) {
+                if style.placement == .textRight { dot }
+                name
+                if style.placement == .textLeft { dot }
+            }
+            .environment(\.layoutDirection, .leftToRight)
+            .fixedSize()
         }
     }
 
-    var body: some View {
-        if label.type == "water" {
-            Text(label.name)
-                .font(.system(size: 16, design: .serif).italic())
-                .foregroundStyle(Color(red: 0.76, green: 0.86, blue: 0.89))
-                .shadow(color: .black, radius: 2)
-                .fixedSize()
-        } else {
-            HStack(spacing: 5) {
-                if label.dotSide == "left" { dot }
-                Text(label.name)
-                    .font(.system(size: fontSize, weight: label.tier <= 1 ? .bold : .semibold, design: .serif))
-                    .foregroundStyle(label.tier == 0 ? Color(red: 1, green: 0.90, blue: 0.66) : .white)
-                    .shadow(color: .black, radius: 2)
-                    .textCase(label.tier == 0 ? .uppercase : nil)
-                    .fixedSize()
-                if label.dotSide != "left" { dot }
-            }
-        }
+    private var name: some View {
+        Text(style.text)
+            .font(style.font)
+            .foregroundStyle(style.placement == .centered ? Color(red: 0.76, green: 0.86, blue: 0.89)
+                             : (label.tier == 0 ? Color(red: 1, green: 0.90, blue: 0.66) : .white))
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .frame(width: style.size.width, height: style.size.height)
+            .shadow(color: .black, radius: 2)
     }
 
     private var dot: some View {
         Circle()
             .fill(label.tier >= 4 ? Color.purple : Color.orange)
-            .frame(width: 8, height: 8)
+            .frame(width: AtlasLabelLayout.dotDiameter, height: AtlasLabelLayout.dotDiameter)
             .overlay(Circle().stroke(Color.black, lineWidth: 1))
     }
 }

@@ -12,10 +12,12 @@ folder — that stays on the PC.
 | Deep Zoom Norrath Atlas | 4,454 JPEG tiles from `web/norrath-atlas-32k_files` |
 | Place search | `web/norrath-atlas-labels.json` (readable names *and* short zone IDs) |
 | Route planner | `web/zone-exits.json`; boat / translocator / portal legs get distinct lines |
-| Zone guide | Custom line maps from `line-maps/` |
+| Zone guide | Custom line maps, known exits, bundled NPC pins, and curated Freeport landmarks |
 
 Show route opens the Atlas with the itinerary. Boat lines connect the city pins
 through offshore waypoints and are illustrative, not exact in-game ship tracks.
+The Atlas dims labels outside the route. On smaller screens, zone and dungeon
+names appear at higher zoom levels, and overlapping names are hidden.
 
 ## Build
 
@@ -125,7 +127,7 @@ over the LAN. The **Companion** tab is a native client for it:
 `route-save`, `route-remove`, `shopping`, `shopping-add`, `shopping-check`,
 `shopping-remove`, `quests`, `quest-update`, `location`, `dashboard`, `wishlist`,
 `wishlist-drops`, `wishlist-add`, `wishlist-remove`, `camp-timers`,
-`camp-timer-update`, `alerts`, `disconnect`
+`camp-timer-update`, `alerts`, `factions`, `zone-guide`, `disconnect`
 
 **Pairing.** On the PC, open *Settings → Direct Connect*, start the service and show a
 pairing code. On the device, use **Scan QR code** or paste the pairing link
@@ -153,6 +155,16 @@ log on the PC and refresh.
 exports. Search by name or slot, filter inventory by storage location, and see
 stack counts and exaltations. Missing spells can be added to the same PC checklist.
 
+Under **Gear & Spells → Search all inventories**, search by item, slot, or effect
+across the latest PC inventory exports. Results show the character, server when
+known, storage location, quantity, and export date. Shared bank results use the
+newest snapshot per known server; characters without an export aren’t searched.
+
+**Faction Tracker** requires an updated desktop build. Pick a character and server
+to search the latest standing snapshot from `/outputfile faction` or the gains and
+losses from saved sessions. Logged changes are not current standings. The tracker
+is read-only and doesn’t send raw logs to the device.
+
 **Session History** filters recent sessions by character and server. Open a
 session to see its duration, kills, looted items and coin, and time by zone.
 
@@ -163,6 +175,13 @@ new zone clears the old marker; type `/loc` again to place a new one. Older or
 disconnected markers are shown in orange. This needs an updated desktop build
 and shares only the latest location snapshot on the paired local connection,
 not raw logs or continuous movement data.
+
+Pinch to zoom and drag to pan. Dragging or selecting a place pauses camera
+follow; tap **Follow /loc** to resume centering on fresh logged coordinates.
+In **Routes**, set any boat, portal, or translocator restrictions, then tap
+**Follow in Live Map**. Guidance uses fresh zone updates to show the next exit
+and its `/loc`. If you go off route, you can replan with the same restrictions.
+The itinerary remains available offline when live updates stop.
 
 **Live Dashboard** shows the PC's rolling player and pet DPS, session kills and
 loot, camp respawn estimates, and active custom log-alert countdowns. It refreshes
@@ -186,8 +205,25 @@ counts are not drop rates. This also requires an updated desktop build.
 In **Zones**, open a zone and choose **Download colored map from PC** to save an
 available PC map for offline viewing. Colored zone maps are not bundled with the app.
 
-See the [desktop-to-iOS feature backlog](FEATURE-PARITY.md) for missing features,
-partial ports, and suggested next builds.
+On the bundled line map, open **Map overlays** to toggle **Exits** and **NPCs**.
+Exits are on by default; NPCs are off by default to keep the map readable.
+Tap a pin to see its name and `/loc`, or zoom in to separate nearby pins. Both
+layers work offline with no paired PC. The NPC layer is a snapshot of known
+positions, not a complete or live spawn list.
+
+Use **Find places** in a zone or in **Live Map** to search known exits, available
+line-map labels, and curated Freeport landmarks. In **Zones** it also searches
+bundled NPCs, even if their layer is off. Tap a located result to center its pin.
+**Load NPCs & quest starters from PC** uses the read-only `zone-guide`
+endpoint on an updated desktop build, with directory data from the EQL Wiki.
+Entries without a fixed location remain searchable but don’t add a pin.
+
+The offline NPC snapshot comes from the [v0.3.0 EQL In-Game POI release asset](https://github.com/andrewfblack/EQL-Map-Tools/releases/tag/v0.3.0).
+To regenerate it from that archive, run `python3 ios/build-zone-npcs.py EQL-InGame-POI.zip`.
+App builds use the checked-in snapshot and do not download the archive.
+
+See the [iOS roadmap](ROADMAP.md) for the proposed build order and release gates,
+and the [desktop-to-iOS feature backlog](FEATURE-PARITY.md) for missing features and partial ports.
 
 `NSCameraUsageDescription`, `NSLocalNetworkUsageDescription` and
 `NSAppTransportSecurity/NSAllowsLocalNetworking` are set for the camera QR scan and

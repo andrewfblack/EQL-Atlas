@@ -227,11 +227,58 @@ final class DirectConnectModel: ObservableObject {
     func loadExport(_ source: DirectExportSummary) async -> DirectCharacterExport? {
         var result: DirectCharacterExport?
         await perform { origin in
-            let export = try await fetch(DirectCharacterExport.self, endpoint: "export", origin: origin, id: source.id)
-            guard export.id == source.id, export.category == source.category else {
-                throw DirectError.rejected("This export is no longer available on the PC.")
+            result = try await fetchExport(source, origin: origin)
+        }
+        return result
+    }
+
+    private func fetchExport(_ source: DirectExportSummary, origin: String) async throws -> DirectCharacterExport {
+        let export = try await fetch(DirectCharacterExport.self, endpoint: "export", origin: origin, id: source.id)
+        guard export.id == source.id, export.category == source.category else {
+            throw DirectError.rejected("This export is no longer available on the PC.")
+        }
+        return export
+    }
+
+    func loadInventorySearch() async -> DirectInventorySearch? {
+        var result: DirectInventorySearch?
+        await perform { origin in
+            let catalog = try await fetch([DirectExportSummary].self, endpoint: "exports", origin: origin)
+            var snapshots: [DirectInventorySearch.Snapshot] = [], unreadable: [String] = []
+            for source in catalog where source.category == .inventory {
+                try Task.checkCancellation()
+                do {
+                    let export = try await fetchExport(source, origin: origin)
+                    if case let .inventory(items) = export.rows {
+                        snapshots.append(.init(source: source, modified: export.modified, items: items))
+                    }
+                } catch DirectError.unauthorized {
+                    throw DirectError.unauthorized
+                } catch {
+                    try Task.checkCancellation()
+                    unreadable.append(source.label)
+                }
             }
-            result = export
+            result = DirectInventorySearch(snapshots: snapshots, unreadable: unreadable)
+        }
+        return result
+    }
+
+    func loadFactionCharacters() async -> DirectFactionCatalog? {
+        var result: DirectFactionCatalog?
+        await perform { origin in
+            result = try await fetch(DirectFactionCatalog.self, endpoint: "factions", origin: origin, notFound: .factionsUnavailable)
+        }
+        return result
+    }
+
+    func loadFactions(for character: DirectFactionCharacter) async -> DirectFactionReport? {
+        var result: DirectFactionReport?
+        await perform { origin in
+            let report = try await fetch(DirectFactionReport.self, endpoint: "factions", origin: origin,
+                                         id: character.id, notFound: .factionsUnavailable)
+            guard report.id == character.id else { throw DirectError.rejected("The PC returned a different character’s factions.") }
+            result = report
         }
         return result
     }
@@ -297,6 +344,8 @@ final class DirectConnectModel: ObservableObject {
         } catch DirectError.unauthorized {
             clearPairing()
             lastError = "This pairing is no longer valid. Pair again from the PC."
+        } catch is CancellationError {
+            return false
         } catch let error as URLError where error.code == .cancelled {
             return false
         } catch let error as DirectError {
@@ -342,6 +391,14 @@ final class DirectConnectModel: ObservableObject {
         let url = try Self.endpoint("location", origin: origin)
         let data = try await call(url, timeout: 8, notFound: .locationUnavailable)
         return try JSONDecoder().decode(DirectLocation.self, from: data)
+    }
+
+    func zonePlaces(zone: String) async throws -> [ZonePlace] {
+        guard let origin = PairingStore.origin else { throw DirectError.unreachable }
+        let report = try await fetch(DirectZonePlaces.self, endpoint: "zone-guide", origin: origin,
+                                     id: zone, notFound: .zoneGuideUnavailable)
+        guard report.zone == zone else { throw DirectError.rejected("The PC returned a guide for a different zone.") }
+        return report.places
     }
 
     func liveDashboard() async throws -> DirectDashboard {

@@ -64,6 +64,7 @@ struct RouteStep: Identifiable {
     let id = UUID()
     let zone: String
     let stop: String
+    let departure: AtlasExit?
 }
 
 @MainActor
@@ -74,13 +75,15 @@ final class AppModel: ObservableObject {
     @Published private(set) var routeSegments: [RouteSegment] = []
     @Published private(set) var routeSteps: [RouteStep] = []
     @Published private(set) var routeMessage = ""
+    @Published private(set) var routePreferences = TravelPreferences()
     @Published var selectedLabel: AtlasLabel?
     @Published var focusRequest = 0
     @Published private(set) var loadError: String?
     @Published var selectedTab: AppTab = .atlas
 
-    private var exits: [String: [String]] = [:]
-    private var travel: [String: (style: TravelStyle, stop: String)] = [:]
+    private var graph = AtlasRouteGraph()
+    private var landmarks: [String: [ZonePlace]] = [:]
+    private lazy var offlineNPCs = (try? decodeBundled([String: [ZonePlace]].self, "zone-npcs")) ?? [:]
     private var loaded = false
 
     static let routeCity: [String: String] = [
@@ -121,8 +124,9 @@ final class AppModel: ObservableObject {
         do {
             labels = (try decodeBundled(LabelsFile.self, "labels"))?.labels ?? []
             zones = try decodeBundled([ZoneOverview].self, "zones") ?? []
-            try loadExits()
-            routeNames = Set(exits.keys).sorted { displayName($0).localizedCaseInsensitiveCompare(displayName($1)) == .orderedAscending }
+            graph = try decodeBundled(AtlasRouteGraph.self, "zone-exits") ?? AtlasRouteGraph()
+            landmarks = (try? decodeBundled([String: [ZonePlace]].self, "zone-landmarks")) ?? [:]
+            routeNames = graph.exits.keys.sorted { displayName($0).localizedCaseInsensitiveCompare(displayName($1)) == .orderedAscending }
             if labels.isEmpty { loadError = "Atlas labels are missing from the bundle." }
         } catch {
             loadError = "Atlas data could not be loaded."
@@ -134,25 +138,6 @@ final class AppModel: ObservableObject {
     private func decodeBundled<T: Decodable>(_ type: T.Type, _ name: String) throws -> T? {
         guard let url = Bundle.main.url(forResource: name, withExtension: "json") else { return nil }
         return try JSONDecoder().decode(type, from: Data(contentsOf: url))
-    }
-
-    private func loadExits() throws {
-        guard let url = Bundle.main.url(forResource: "zone-exits", withExtension: "json") else { return }
-        let object = try JSONSerialization.jsonObject(with: Data(contentsOf: url))
-        guard let raw = object as? [String: [String: Any]] else { return }
-        for (from, destinations) in raw {
-            exits[from] = Array(destinations.keys)
-            for (to, value) in destinations {
-                let rows: [[Any]] = (value as? [[Any]]) ?? (value as? [Any]).map { [$0] } ?? []
-                let modes = rows.compactMap { row -> String? in
-                    guard row.count > 3 else { return nil }
-                    return row[3] as? String
-                }
-                let classified = Self.classify(modes)
-                if !classified.stop.isEmpty { travel["\(from):\(to)"] = classified }
-            }
-            for to in destinations.keys where exits[to] == nil { exits[to] = [] }
-        }
     }
 
     static func classify(_ modes: [String]) -> (style: TravelStyle, stop: String) {
@@ -172,18 +157,34 @@ final class AppModel: ObservableObject {
     func displayName(_ zone: String) -> String {
         if let split = Self.splitZoneNames[zone] { return split }
         if let label = labels.first(where: { $0.id == zone }) { return label.name }
-        return "Unknown zone"
+        return zones.first { $0.id == zone }?.name ?? zone
     }
+
+    func places(in zone: String) -> [ZonePlace] {
+        let exits = (graph.exits[zone] ?? [:]).flatMap { destination, departures in
+            departures.map { exit in
+                ZonePlace(name: "To \(displayName(destination))", detail: exit.mode.isEmpty ? nil : exit.mode,
+                          kind: .exit, x: exit.x, y: exit.y, z: exit.z)
+            }
+        }
+        return exits.sorted { $0.id < $1.id } + (landmarks[zone] ?? [])
+    }
+
+    func bundledNPCs(in zone: String) -> [ZonePlace] { offlineNPCs[zone] ?? [] }
 
     /// Atlas label-space point (1476×1188) for a route zone, or nil when it has no pin.
     func labelSpacePoint(_ zone: String) -> CGPoint? {
+        routeLabel(for: zone).map { CGPoint(x: $0.x, y: $0.y) }
+    }
+
+    func routeLabel(for zone: String) -> AtlasLabel? {
         if let label = labels.first(where: { $0.id == zone }) {
-            return CGPoint(x: label.x, y: label.y)
+            return label
         }
         if let city = Self.routeCity[zone], let label = labels.first(where: { $0.id == city }) {
-            return CGPoint(x: label.x, y: label.y)
+            return label
         }
-        return labels.first(where: { $0.mapZone == zone }).map { CGPoint(x: $0.x, y: $0.y) }
+        return labels.first { $0.mapZone == zone }
     }
 
     func zoneDestination(_ label: AtlasLabel) -> String? {
@@ -231,44 +232,21 @@ final class AppModel: ObservableObject {
         return Self.sailingRoutes["\(to):\(from)"]?.reversed().map { $0 }
     }
 
-    private func travelLeg(_ from: String, _ to: String) -> (style: TravelStyle, stop: String) {
-        travel["\(from):\(to)"] ?? (.land, "")
-    }
-
-    /// Breadth-first route over the web Atlas's directed zone graph.
-    func findRoute(from: String, to: String) -> [String]? {
-        guard exits[from] != nil, exits[to] != nil else { return nil }
-        if from == to { return [from] }
-        var queue = [from], previous: [String: String] = [:], seen: Set<String> = [from]
-        var index = 0
-        while index < queue.count {
-            let current = queue[index]; index += 1
-            for next in exits[current] ?? [] where !seen.contains(next) {
-                seen.insert(next); previous[next] = current
-                if next == to {
-                    var path = [next], step = current
-                    while true {
-                        path.append(step)
-                        if step == from { break }
-                        step = previous[step]!
-                    }
-                    return path.reversed()
-                }
-                queue.append(next)
-            }
-        }
-        return nil
+    func findRoute(from: String, to: String, preferences: TravelPreferences = .init()) -> [String]? {
+        graph.route(from: from, to: to, preferences: preferences)
     }
 
     /// Computes the itinerary and colored segments. Returns the zone path, or nil when unroutable.
-    func plotRoute(from: String, to: String) -> [String]? {
-        guard let path = findRoute(from: from, to: to) else {
+    func plotRoute(from: String, to: String, preferences: TravelPreferences = .init()) -> [String]? {
+        guard let path = findRoute(from: from, to: to, preferences: preferences) else {
             clearRoute()
             routeMessage = "No route found between \(displayName(from)) and \(displayName(to))."
             return nil
         }
+        routePreferences = preferences
         routeSteps = path.indices.map { i in
-            RouteStep(zone: path[i], stop: i + 1 < path.count ? travelLeg(path[i], path[i + 1]).stop : "")
+            let departure = i + 1 < path.count ? graph.departure(from: path[i], to: path[i + 1], preferences: preferences) : nil
+            return RouteStep(zone: path[i], stop: Self.classify(departure.map { [$0.mode] } ?? []).stop, departure: departure)
         }
         routeMessage = path.count == 1
             ? "You're already in the destination zone."
@@ -280,7 +258,7 @@ final class AppModel: ObservableObject {
         var styles: Set<TravelStyle> = []
 
         for (index, zone) in path.enumerated() {
-            if index > 0 { styles.insert(travelLeg(path[index - 1], zone).style) }
+            if index > 0 { styles.insert(Self.classify(routeSteps[index - 1].departure.map { [$0.mode] } ?? []).style) }
             guard let point = labelSpacePoint(zone) else { continue }
             if let start = previousPoint, let from = previousZone, start != point {
                 let style: TravelStyle = styles.count == 1 ? styles.first! : .mixed
