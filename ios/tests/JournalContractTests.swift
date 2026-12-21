@@ -68,7 +68,7 @@ enum JournalContractTests {
         "position":{"north":125.5,"west":-30,"z":4,"ageSeconds":12}}
         """.utf8))
         precondition(fix.zone == "qeynos" && fix.position?.ageSeconds == 12)
-        precondition(fix.position?.mapPoint == CGPoint(x: 30, y: -125.5))
+        precondition(fix.position?.mapPoint.x == 30 && fix.position?.mapPoint.y == -125.5)
         let waiting = try decoder.decode(DirectLocation.self, from: Data("""
         {"character":"Player","server":"Test","zone":"freporte","zoneName":"East Freeport","logReadable":true,"position":null}
         """.utf8))
