@@ -129,11 +129,13 @@ jobs:
           IOS_DISTRIBUTION_CERTIFICATE_BASE64: ${{ secrets.IOS_DISTRIBUTION_CERTIFICATE_BASE64 }}
           IOS_DISTRIBUTION_CERTIFICATE_PASSWORD: ${{ secrets.IOS_DISTRIBUTION_CERTIFICATE_PASSWORD }}
           IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+          IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
         run: |
           set -euo pipefail
           : "${IOS_DISTRIBUTION_CERTIFICATE_BASE64:?Set IOS_DISTRIBUTION_CERTIFICATE_BASE64 in the ios-release environment}"
           : "${IOS_DISTRIBUTION_CERTIFICATE_PASSWORD:?Set IOS_DISTRIBUTION_CERTIFICATE_PASSWORD in the ios-release environment}"
           : "${IOS_PROVISIONING_PROFILE_BASE64:?Set IOS_PROVISIONING_PROFILE_BASE64 in the ios-release environment}"
+          : "${IOS_TEAM_ID:?Set IOS_TEAM_ID in the ios-release environment}"
           umask 077
           work="$RUNNER_TEMP/ios-sign"; mkdir -p "$work"
           keychain="$work/signing.keychain-db"
@@ -158,8 +160,9 @@ jobs:
           fi
           security list-keychains -d user -s "$keychain" "$HOME/Library/Keychains/login.keychain-db"
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$keychain" > /dev/null
-          security find-identity -v -p codesigning "$keychain" | grep -q 'Apple Distribution:'
-          identity=$(security find-identity -v -p codesigning "$keychain" | sed -n 's/.*"\(Apple Distribution: .*\)"/\1/p' | head -1)
+          security find-identity -v -p codesigning "$keychain" | grep -q ' Distribution:'
+          # "Apple Distribution" (unified) and "iPhone Distribution" (legacy iOS) both ship to TestFlight.
+          identity=$(security find-identity -v -p codesigning "$keychain" | awk -F'"' '/ Distribution: /{print $2; exit}')
           test -n "$identity"
           /usr/libexec/PlistBuddy -c 'Print :UUID' <(security cms -D -i "$profile") > /dev/null 2>&1 || true
           security cms -D -i "$profile" > "$work/profile.plist"
@@ -167,6 +170,7 @@ jobs:
           name=$(/usr/libexec/PlistBuddy -c 'Print :Name' "$work/profile.plist")
           bundle=$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:application-identifier' "$work/profile.plist")
           test "${bundle#*.}" = "io.github.andrewfblack.EQLMapTools.iOS"
+          test "${bundle%%.*}" = "$IOS_TEAM_ID"
           mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
           cp "$profile" "$HOME/Library/MobileDevice/Provisioning Profiles/$uuid.mobileprovision"
           echo "SIGNING_IDENTITY=$identity" >> "$GITHUB_ENV"
@@ -174,7 +178,6 @@ jobs:
           echo "SIGNING_WORK=$work" >> "$GITHUB_ENV"
           echo "profile: $name ($uuid) for $bundle"
           unset IOS_DISTRIBUTION_CERTIFICATE_BASE64 IOS_DISTRIBUTION_CERTIFICATE_PASSWORD IOS_PROVISIONING_PROFILE_BASE64
-          rm -f "$work/signing.p12"
       - name: Archive and export an App Store IPA
         env:
           IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
@@ -194,7 +197,7 @@ jobs:
             <key>method</key><string>app-store</string>
             <key>teamID</key><string>$IOS_TEAM_ID</string>
             <key>signingStyle</key><string>manual</string>
-            <key>signingCertificate</key><string>Apple Distribution</string>
+            <key>signingCertificate</key><string>$SIGNING_IDENTITY</string>
             <key>uploadSymbols</key><true/>
             <key>provisioningProfiles</key>
             <dict><key>io.github.andrewfblack.EQLMapTools.iOS</key><string>$PROFILE_NAME</string></dict>
