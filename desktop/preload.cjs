@@ -2,8 +2,10 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('eqDesktop', {
   version: process.argv.find(arg => arg.startsWith('--eql-version='))?.split('=')[1],
+  installAppImage: process.argv.includes('--eql-appimage') ? () => ipcRenderer.invoke('appimage:install') : undefined,
   latestRelease: () => ipcRenderer.invoke('updates:latest'),
   copyQuestReply: phrase => ipcRenderer.invoke('quest:copy', phrase),
+  copyWaypoint: command => ipcRenderer.invoke('waypoint:copy', command),
   wikiImage: url => ipcRenderer.invoke('wiki:image', url),
   maps: {
     install: () => ipcRenderer.invoke('maps:install'),

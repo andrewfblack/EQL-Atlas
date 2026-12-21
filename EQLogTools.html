@@ -100,6 +100,8 @@
   #settingsDialog p:has(> small[role=status]:empty),#directDevices:empty{display:none}
   @media(max-width:480px){#settingsHead{padding:8px 10px} #settingsTabs{padding:8px 4px} #settingsTabs button{font-size:13px;padding-inline:6px} .settingsPanel{padding:10px 8px} #settingsDialog fieldset{padding:8px}}
   #sessionDialog{width:min(920px,94vw);max-height:85dvh;overflow:auto;border:1px solid var(--edge);border-radius:10px;background:#192228;color:inherit;padding:18px} #sessionDialog::backdrop{background:#000a}
+  #wikiContributionDialog{width:min(600px,94vw);max-height:85dvh;overflow:auto;border:1px solid var(--edge);border-radius:10px;background:#192228;color:inherit;padding:16px} #wikiContributionDialog::backdrop{background:#000a}
+  #wikiContributionDraft{display:block;width:100%;min-height:8em;box-sizing:border-box;margin:5px 0 10px} .wikiContributionAction{display:block;margin-top:5px}
   .sessionCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin:14px 0} .sessionCard{margin:0;min-width:0;text-align:left;display:grid;gap:5px;padding:10px 12px} .sessionCard strong{font-size:19px;color:var(--accent);overflow-wrap:anywhere} .sessionCard span{font-size:12px;color:#b8c7cf} button.sessionCard[aria-pressed=true]{border-color:var(--accent)}
   .sessionBreakdown{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:8px} .sessionBreakdown .detailCard{margin:0} .sessionBars{display:grid;gap:5px} .sessionBars button{position:relative;isolation:isolate;display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:4px 8px;font-size:13px;overflow:hidden} .sessionBars button::before{content:'';position:absolute;inset:0 auto 0 0;width:var(--bar);background:#584832;z-index:-1}
   #sessionZoneTimes,#sessionKillSummary,#sessionEvents{list-style:none;padding:0;margin:8px 0} :is(#sessionZoneTimes,#sessionKillSummary) li{display:flex;justify-content:space-between;gap:10px;margin:5px 0} #sessionZoneTimes li strong{white-space:nowrap} #sessionEvents li{border-top:1px solid var(--edge);padding:7px 0;overflow-wrap:anywhere} #sessionEvents li small{display:block;margin-bottom:3px}
@@ -560,9 +562,13 @@
         </div>
       </details>
     </div>
+    <section id="focusedWaypointHud" class="detailCard" aria-label="Selected map point" hidden>
+      <small id="focusedWaypointLabel"></small>
+      <button id="copyFocusedWaypoint" type="button">Copy /waypoint</button>
+    </section>
     <section id="routeHud" aria-label="Live route guidance" hidden>
       <strong id="routeHudTitle" role="status"></strong><small id="routeHudDetail"></small>
-      <div class="row"><button id="routeCenterNext" type="button">Show next exit</button><button id="routeReroute" type="button" hidden>Reroute</button><button id="routeStop" type="button">Stop guidance</button></div>
+      <div class="row"><button id="routeCenterNext" type="button">Show next exit</button><button id="copyNextWaypoint" type="button" hidden>Copy /waypoint</button><button id="routeReroute" type="button" hidden>Reroute</button><button id="routeStop" type="button">Stop guidance</button></div>
     </section>
     <details id="questHud" hidden open><summary id="questHudTitle">Quests</summary><div id="questHudList"></div></details>
     </div>
@@ -769,6 +775,22 @@
   <details class="sessionHelp"><summary>How tracking works</summary><p>Live tracking only counts new messages. Use Import old log for past activity. Estimated play time runs from the first to the last recognized activity; a gap of 30 minutes starts a new session. Zone time excludes loading screens, time without a logged zone name, and inactivity gaps of 30 minutes or more. /loc history records coordinates in north, west, elevation order when you use the command in game. Healing includes all healing recorded in the log, and kills by other players aren’t included in the personal count.</p></details>
   </div>
 </dialog>
+<dialog id="waypointCopyDialog" aria-labelledby="waypointCopyTitle" closedby="any">
+  <div class="libraryHeader"><h2 id="waypointCopyTitle">Copy waypoint</h2><form method="dialog"><button>Close</button></form></div>
+  <p>Copy this command and paste it into EverQuest chat while in the indicated zone.</p>
+  <label>Command <input id="waypointCopyText" type="text" readonly size="36"></label>
+  <small id="waypointCopyZone"></small>
+</dialog>
+<dialog id="wikiContributionDialog" aria-labelledby="wikiContributionTitle" closedby="any">
+  <div class="libraryHeader"><h2 id="wikiContributionTitle">Contribute to EQL Wiki</h2><form method="dialog"><button autofocus>Close</button></form></div>
+  <p id="wikiContributionStatus" role="status"></p>
+  <div id="wikiContributionReview" hidden>
+    <p>Review this observation before sharing it. The log does not prove which NPC dropped the item. Add a source only if you can verify it.</p>
+    <label>Discussion draft <textarea id="wikiContributionDraft" rows="6"></textarea></label>
+    <div class="row"><button id="wikiContributionCopy" type="button">Copy draft</button><a id="wikiContributionEditor" target="_blank" rel="noopener noreferrer">Open wiki discussion editor</a></div>
+    <p><small id="wikiContributionHelp" role="status">Copy the draft, then paste it into the editor and submit it there. You may need to sign in.</small></p>
+  </div>
+</dialog>
 <dialog id="petDialog" aria-labelledby="petTitle" closedby="any">
   <div class="libraryHeader"><h2 id="petTitle">Track pet names</h2><form method="dialog"><button>Close</button></form></div>
   <p><small>Enter the exact name shown in combat. A new pet replaces the previous pet from that class; only one charmed pet can be tracked.</small></p>
@@ -908,6 +930,10 @@
     <div class="row"><strong id="appVersion"></strong><button type="button" id="checkUpdates">Check for updates</button></div>
     <small id="updateStatus" role="status"></small>
     <div id="updateAction"></div>
+  </section>
+  <section id="appImageIntegration" class="detailCard" hidden>
+    <button type="button" id="installAppImage">Install AppImage to app menu</button>
+    <small id="appImageInstallStatus" role="status"></small>
   </section>
   <button id="helpGameSetup" type="button" aria-haspopup="dialog">In-game setup</button>
   <h3>Inventory &amp; Bank</h3>
@@ -17763,6 +17789,86 @@ async function showSessionTrail(id) {
 $('locBreadcrumbs').onchange=()=>{saveOverlaySettings();draw();};
 $('liveBreadcrumbs').onclick=()=>{savedBreadcrumbs=null;draw();};
 
+// Wiki contributions use only explicitly selected observations. Never upload a
+// session, attach a log excerpt, or turn a nearby kill into a drop source.
+function wikiLootObservation(row) {
+  if (row.kind!=='loot' || typeof row.name!=='string' || / to create .+\.(?:--)?$/i.test(row.text || '')) return null;
+  const title=itemPageCandidates(row.name)[0];
+  if (!validWikiContributionTitle(title)) return null;
+  const zone=typeof row.zone==='string' && !/\(selected manually\)/i.test(row.zone)?row.zone.trim().slice(0,120):'';
+  return {title,zone,quantity:Number.isSafeInteger(row.quantity) && row.quantity>0?row.quantity:null};
+}
+
+function validWikiContributionTitle(title) {
+  return typeof title==='string' && !!title.trim() && title.length<=150 && !/[:#<>\[\]{}|\x00-\x1f\x7f]/.test(title);
+}
+
+async function wikiContributionRead(params,signal) {
+  const url=new URL('/api.php',wiki);
+  url.search=new URLSearchParams({format:'json',formatversion:'2',origin:'*',...params});
+  const response=await fetch(url,{signal,credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'});
+  if (!response.ok) throw Error('Wiki lookup failed.');
+  const result=await response.json();
+  if (!result || result.error) throw Error('Wiki lookup failed.');
+  return result;
+}
+
+async function checkWikiLoot(title,signal) {
+  const result=await wikiContributionRead({action:'query',titles:title,redirects:'1',prop:'pageprops',ppprop:'disambiguation'},signal);
+  const page=result.query?.pages?.[0];
+  if (!page || page.invalid || page.ns!==0 || !validWikiContributionTitle(page.title)) return {state:'uncertain'};
+  if (page.missing===true) return {state:'missing-page',title:page.title};
+  if (Object.hasOwn(page.pageprops || {},'disambiguation') || !Number.isSafeInteger(page.pageid) || page.pageid<1) return {state:'uncertain'};
+  const {parse}=await wikiContributionRead({action:'parse',pageid:String(page.pageid),prop:'text'},signal);
+  if (!parse?.text || parse.pageid!==page.pageid || !validWikiContributionTitle(parse.title)) return {state:'uncertain'};
+  const content=wikiContent(parse.text);
+  if (!content.querySelector('.itemdata')) return {state:'uncertain'};
+  const heading=[...content.querySelectorAll('h2,h3,h4,h5,h6')].find(el=>/^drops? from$/i.test(el.textContent.trim()));
+  const populated=sectionElements(heading).some(el=>el.textContent.trim() || el.querySelector('a,img,table'));
+  return {state:populated?'listed':'missing-sources',title:parse.title};
+}
+
+function wikiLootDraft(observation) {
+  const plain=text=>text.replace(/[<>]/g,char=>char==='<'?'‹':'›').replace(/[\x00-\x1f\x7f]/g,' ');
+  const report=`Observed loot in EverQuest Legends: ${plain(observation.title)}${observation.quantity!==null?` ×${observation.quantity}`:''}.`;
+  const zone=observation.zone?` Zone recorded in the log: ${plain(observation.zone)}.`:'';
+  return `<nowiki>${report}${zone} The NPC or container that dropped it has not been verified.</nowiki>\n\n~~~~`;
+}
+
+let wikiContributionCheck=null;
+async function openWikiLootContribution(observation) {
+  const dialog=$('wikiContributionDialog'), status=$('wikiContributionStatus'), review=$('wikiContributionReview');
+  wikiContributionCheck?.abort();
+  const request=wikiContributionCheck=new AbortController();
+  const timer=setTimeout(()=>request.abort(),12000);
+  const current=()=>dialog.open && wikiContributionCheck===request;
+  review.hidden=true;
+  status.textContent=`Checking EQL Wiki for ${observation.title}…`;
+  if (!dialog.open) dialog.showModal();
+  try {
+    const result=await checkWikiLoot(observation.title,request.signal);
+    if (!current()) return;
+    if (result.state==='uncertain') {status.textContent='Could not verify an item page for this name. No contribution draft was created.';return;}
+    if (result.state==='listed') {status.textContent=`${result.title} already has content in its Drops From section. Check the wiki directly if you have a correction.`;return;}
+    status.textContent=result.state==='missing-page'?`No item page found for ${result.title}. You can report the observation on its discussion page.`:
+      `No populated Drops From section found for ${result.title}. Check the article before submitting a report.`;
+    $('wikiContributionDraft').value=wikiLootDraft({...observation,title:result.title});
+    $('wikiContributionEditor').href=`${wiki}/index.php?${new URLSearchParams({title:`Talk:${result.title}`,action:'edit',section:'new'})}`;
+    $('wikiContributionHelp').textContent='Use “Loot observation” as the topic. Paste the draft, review it, then submit on the wiki.';
+    review.hidden=false;
+  } catch {if (current()) status.textContent='Could not check EQL Wiki. No contribution draft was created; try again later.';}
+  finally {clearTimeout(timer);if (wikiContributionCheck===request) wikiContributionCheck=null;}
+}
+
+$('wikiContributionDialog').addEventListener('close',()=>{
+  if (!$('wikiContributionDialog').open) {wikiContributionCheck?.abort();wikiContributionCheck=null;}
+});
+$('wikiContributionCopy').onclick=async()=>{
+  const draft=$('wikiContributionDraft'),help=$('wikiContributionHelp');
+  try {await navigator.clipboard.writeText(draft.value);help.textContent='Draft copied. Paste it into the wiki discussion editor.';}
+  catch {draft.focus();draft.select();help.textContent='Draft selected. Copy it with your keyboard or device’s Copy command.';}
+};
+
 let pinnedSessionId='';
 async function refreshSessionTracker({follow=false,changeCharacter=false,focusLog=false,selectSession,characterKey}={}) {
   const version=++sessionViewVersion, status=$('sessionStatus'), byCharacter=$('sessionCharacter'), bySession=$('sessionChoice'), list=$('sessionEvents');
@@ -17798,7 +17904,13 @@ async function refreshSessionTracker({follow=false,changeCharacter=false,focusLo
       const pet=row.petName?`${row.petName}${row.petSlot?` (${row.petSlot})`:''}`:'Pet';
       const source=row.petKill?`${pet} kill`:row.damageSource && Number.isFinite(row.damage)?`${row.damageSource==='pet'?pet:'Player'}: ${row.damage.toLocaleString()} damage`:'';
       meta.textContent=[new Date(row.time).toLocaleTimeString(),row.zone || (row.kind==='loc'?'Unknown zone':''),sessionKinds[row.kind]+(row.observed && !row.petKill?' (observed)':''),source].filter(Boolean).join(' · ');
-      item.append(meta,row.text);entries.append(item);
+      item.append(meta,row.text);
+      const observation=wikiLootObservation(row);
+      if (observation) {
+        const check=document.createElement('button');check.type='button';check.className='wikiContributionAction';
+        check.textContent='Check EQL Wiki';check.onclick=()=>openWikiLootContribution(observation);item.append(check);
+      }
+      entries.append(item);
     }
     list.replaceChildren(entries);
   } catch {if (version===sessionViewVersion) status.textContent='Could not open local session storage in this browser.';}
@@ -18143,6 +18255,38 @@ function withTravelStops(plan) {
 }
 const routeLocation=p=>`/loc ${-p.y}, ${-p.x}, ${p.z}`;
 
+function waypointCommand(point) {
+  if (!Number.isFinite(point?.x) || !Number.isFinite(point?.y)) return '';
+  // Map X/Y increase east/south. In-game coordinates are north, west, then optional elevation.
+  const coords=[-point.y,-point.x];
+  if (Number.isFinite(point.z)) coords.push(point.z);
+  const decimal=n=>Number(n.toFixed(4)).toString();
+  if (coords.some(n=>Math.abs(n)>=1e10)) return '';
+  return `/waypoint ${coords.map(decimal).join(', ')}`;
+}
+
+const waypointFeedback=new WeakMap();
+async function copyWaypoint(point,zoneLabel,button) {
+  const command=waypointCommand(point);
+  if (!command) return;
+  try {
+    if (window.eqDesktop?.copyWaypoint) await window.eqDesktop.copyWaypoint(command);
+    else await navigator.clipboard.writeText(command);
+    if (!button.isConnected) return;
+    clearTimeout(waypointFeedback.get(button));
+    button.textContent='Copied /waypoint';
+    waypointFeedback.set(button,setTimeout(()=>{button.textContent='Copy /waypoint';},1700));
+  } catch {
+    const dialog=$('waypointCopyDialog'),field=$('waypointCopyText');
+    field.value=command;
+    $('waypointCopyZone').textContent=zoneLabel?`Zone: ${zoneLabel}`:'';
+    if (!dialog.open) dialog.showModal();
+    field.focus();field.select();
+  }
+}
+
+$('copyFocusedWaypoint').onclick=e=>{if (map) void copyWaypoint(focus,zoneName(zone),e.currentTarget);};
+
 function shortestZoneRoute(start,end,exits) {
   const queue=[start], previous=new Map([[start,null]]);
   for (let i=0;i<queue.length;i++) {
@@ -18218,9 +18362,13 @@ function renderZoneRoute(plan) {
       pick.value=String(choices.indexOf(edge));
       pick.onchange=()=>{steps[i]=choices[Number(pick.value)];if (liveRoute?.plan===plan) {const next=withTravelStops(plan);plan.stops=next.stops;draw();}};
     } else add(li,'small',describe(edge));
-    const button=add(add(li,'div'),'button','Show exit on map');button.type='button';
+    const actions=add(li,'div');actions.className='row';
+    const button=add(actions,'button','Show exit on map');button.type='button';
     button.setAttribute('aria-label',`Show exit for step ${i+1}: ${routeTargetName(target)}`);
     button.onclick=()=>showRouteExit(steps[i],source);
+    const copy=add(actions,'button','Copy /waypoint');copy.type='button';
+    copy.title=`Paste into game in ${routeZoneName(from)}`;
+    copy.onclick=()=>{if (source===catalog) void copyWaypoint(steps[i]?.point,routeZoneName(from),copy);};
   }
 }
 
@@ -18272,6 +18420,8 @@ function renderRouteGuidance() {
   const guidance=stop?`Here: ${stop} · ${detail}`:detail;
   if ($('routeHudDetail').textContent!==guidance) $('routeHudDetail').textContent=guidance;
   $('routeCenterNext').hidden=!edge;
+  $('copyNextWaypoint').hidden=!waypointCommand(edge?.point);
+  $('copyNextWaypoint').title=edge?`Paste into game in ${routeZoneName(edge.from)}`:'';
   $('routeReroute').hidden=!offRoute?.key || !matchingWatch || logWatch.zone!==offRoute.key;
   $('routeStop').textContent=arrived?'Dismiss':'Stop guidance';
 }
@@ -18285,6 +18435,7 @@ $('startRouteGuidance').onclick=()=>{
   if (edge) return showRouteExit(edge,liveRoute.plan.source,true);
 };
 $('routeCenterNext').onclick=()=>{const edge=activeRouteEdge();if (edge) return showRouteExit(edge,liveRoute.plan.source,true);};
+$('copyNextWaypoint').onclick=e=>{const edge=activeRouteEdge();if (edge) void copyWaypoint(edge.point,routeZoneName(edge.from),e.currentTarget);};
 $('routeStop').onclick=()=>{liveRoute=null;if (focus?.routeExit) focus=null;draw();};
 $('routeReroute').onclick=()=>{
   const route=liveRoute, start=route?.offRoute?.key;
@@ -20922,6 +21073,12 @@ function draw() {
   exitHits=[];vendorHits=[];landmarkHits=[];questHits=[];mobHits=[];
   ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,width,height);
   $('mapTools').hidden=$('mapViewControls').hidden=!map;
+  const hasWaypoint=Boolean(map && waypointCommand(focus));
+  $('focusedWaypointHud').hidden=!hasWaypoint;
+  if (hasWaypoint) {
+    const label=`${focus.label || 'Selected point'} · ${zoneName(zone)}`;
+    if ($('focusedWaypointLabel').textContent!==label) $('focusedWaypointLabel').textContent=label;
+  }
   $('liveBreadcrumbs').hidden=!savedBreadcrumbs;
   renderSessionHud();
   renderRouteGuidance();
@@ -21484,6 +21641,16 @@ function setupUpdates() {
   document.addEventListener('visibilitychange',()=>{if (!document.hidden) void checkLatest();});
 }
 setupUpdates();
+if (window.eqDesktop?.installAppImage) {
+  $('appImageIntegration').hidden=false;
+  $('installAppImage').onclick=async()=>{
+    const button=$('installAppImage'),status=$('appImageInstallStatus');
+    button.disabled=true;status.textContent='';
+    try {status.textContent=(await window.eqDesktop.installAppImage())?.message || '';}
+    catch {status.textContent='Could not add the AppImage to the app menu.';}
+    finally {button.disabled=false;}
+  };
+}
 function showWebLogNotice() {
   $('toolsMenu').open=false;
   if (!$('webLogDialog').open) $('webLogDialog').showModal();
@@ -21925,7 +22092,7 @@ if (direct) {
     network.disabled=directBusy || Boolean(state.origin) || !network.options.length;
     $('directStart').disabled=directBusy || !network.options.length;
     $('directStart').hidden=Boolean(state.origin);$('directStop').hidden=!state.origin;
-    $('directRotate').hidden=!state.origin || Boolean(state.pairingUrl);
+    $('directRotate').hidden=!state.origin;
     $('directPairing').hidden=!state.pairingUrl;
     if (state.pairingUrl) {
       $('directUrl').textContent=state.pairingUrl;

@@ -58,11 +58,12 @@ struct DirectConnectView: View {
                 .autocorrectionDisabled()
                 .keyboardType(.URL)
             Button("Scan QR code") { startScanning() }
-                .disabled(!QRScanner.isSupported)
+                .disabled(model.pairing || !QRScanner.isSupported)
             Button("Pair with the PC") {
                 Task { await model.pair(link) }
             }
             .disabled(model.pairing || link.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            if model.pairing { ProgressView("Approve the pairing on the PC…") }
         } footer: {
             if QRScanner.isSupported == false {
                 Text("QR scanning is not available on this device. Paste the pairing link instead.")
@@ -79,7 +80,7 @@ struct DirectConnectView: View {
             }
             Button("Refresh") { Task { await model.refresh() } }
                 .disabled(model.busy)
-            Button("Unpair", role: .destructive) { Task { await model.disconnect() } }
+            Button("Forget pairing", role: .destructive) { Task { await model.disconnect() } }
                 .disabled(model.busy)
         }
 

@@ -1,7 +1,7 @@
 {
   "name": "eq-log-tools",
   "productName": "EQL Map Tools",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "private": true,
   "description": "Portable desktop wrapper for EQL Map Tools",
   "main": "desktop/main.cjs",

@@ -1,8 +1,8 @@
-## EQL Map Tools 0.6.1
+## EQL Map Tools 0.6.2
 
-- **Desktop and web:** searchable chat, private tell threads, bookmarks, configurable sounds and local read-aloud, and a recap of tells and mentions after AFK mode.
-- **iPhone and iPad:** offline exit and NPC map overlays, less crowded Atlas labels, and clearer route highlighting.
-- **iOS Companion:** cross-character inventory search, read-only Faction Tracker, and Live Map guidance with transport filters and off-route replanning. Faction Tracker and NPC/quest-starter lookups through the PC require the updated desktop app.
+- **Desktop and web:** copy an in-game `/waypoint` from a selected zone-map point, a route exit, or live route guidance. Check recorded loot for missing EQL Wiki information and prepare a draft to submit on the wiki.
+- **Linux AppImage:** first launch of a new version offers to move it to `~/Applications` and add or update its app-menu launcher and icon. Keeping it portable is the default.
+- **iPhone and iPad:** fixes Atlas tile sharpness and pin alignment, accepts manual pairing with a private desktop address and code, and makes stale pairings easier to forget.
 
 ## Downloads
 

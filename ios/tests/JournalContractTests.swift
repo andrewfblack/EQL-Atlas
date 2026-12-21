@@ -6,6 +6,7 @@ import CoreGraphics
 @main
 enum JournalContractTests {
     static func main() throws {
+        testPairingTargets()
         let decoder = JSONDecoder()
         let empty = try decoder.decode(DirectJournal.self, from: Data(#"{"people":[],"live":false,"entries":[],"states":[]}"#.utf8))
         precondition(empty.character == nil && empty.quests.isEmpty)
@@ -69,6 +70,20 @@ enum JournalContractTests {
         testAtlasTileLayout()
         try testZoneOverlays(with: decoder)
         print("Direct Connect and Atlas contracts passed, including offline routing and zone places.")
+    }
+
+    private static func testPairingTargets() {
+        let target = PairingTarget(origin: "http://192.168.1.4:51234", code: "3f2a91b0c4")
+        for input in ["http://192.168.1.4:51234/#3f2a91b0c4", "192.168.1.4:51234 3F2A91B0C4", "  192.168.1.4:51234/#3f2a91b0c4\n"] {
+            precondition(PairingTarget.parse(input) == target)
+        }
+        precondition(PairingTarget.parse("10.0.0.10:88 3f2a91b0c4") != nil)
+        precondition(PairingTarget.parse("172.31.1.1:88 3f2a91b0c4") != nil)
+        for input in ["https://192.168.1.4:51234/#3f2a91b0c4", "http://example.com:51234/#3f2a91b0c4",
+                      "8.8.8.8:123 3f2a91b0c4", "172.32.0.1:51234 3f2a91b0c4", "192.168.1.4 3f2a91b0c4",
+                      "http://user@192.168.1.4:51234/#3f2a91b0c4", "192.168.1.4:65536 3f2a91b0c4"] {
+            precondition(PairingTarget.parse(input) == nil)
+        }
     }
 
     private static func testAtlasTileLayout() {

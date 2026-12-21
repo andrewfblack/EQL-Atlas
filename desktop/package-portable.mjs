@@ -170,7 +170,7 @@ try {
   await Promise.all([
     writeFile(join(source, 'EQLogTools.html'), await bundledHTML()),
     ...['desktop/icon.ico','web/favicon.ico','web/icons/apple-touch-icon.png','web/icons/icon-512.png'].map(file=>cp(join(root,file),join(source,file))),
-    ...['main.cjs','preload.cjs','direct-connect.cjs','mobile.html','mobile.css','mobile.js','map-generation.cjs','install-game-maps.cjs','map-renderer.html','map-renderer.js'].map(file=>cp(join(root, 'desktop', file), join(source, 'desktop', file))),
+    ...['main.cjs','preload.cjs','appimage-integration.cjs','direct-connect.cjs','mobile.html','mobile.css','mobile.js','map-generation.cjs','install-game-maps.cjs','map-renderer.html','map-renderer.js'].map(file=>cp(join(root, 'desktop', file), join(source, 'desktop', file))),
     ...['qrcode-generator','yauzl','pend'].map(name=>cp(join(root,'node_modules',name),join(source,'node_modules',name),{recursive:true})),
     // Atlas (deep-zoom) assets for offline/local desktop use.
     ...['norrath-atlas.html','norrath-atlas-labels.json','norrath-atlas-32k.dzi','zone-exits.json','norrath-atlas-32k_files','vendor/openseadragon']

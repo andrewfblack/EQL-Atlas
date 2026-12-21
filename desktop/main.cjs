@@ -5,6 +5,7 @@ const { pathToFileURL } = require('node:url');
 const { randomUUID } = require('node:crypto');
 const { createDirectConnect } = require('./direct-connect.cjs');
 const { installMapGeneration } = require('./map-generation.cjs');
+const { appImagePaths, readInstallProfile, claimAppImagePrompt, installAppImage } = require('./appimage-integration.cjs');
 protocol.registerSchemesAsPrivileged(['eql-map-render','eql-atlas'].map(scheme=>({scheme,privileges:{standard:true,secure:true,supportFetchAPI:true,corsEnabled:true}})));
 
 const appImage = process.platform === 'linux' && app.isPackaged && process.env.APPIMAGE && path.isAbsolute(process.env.APPIMAGE)
@@ -15,9 +16,15 @@ const macBundle = mac && app.isPackaged;
 const portableRoot = appImage ? path.dirname(appImage) : app.isPackaged ? path.dirname(app.getPath('exe')) : app.getAppPath();
 // Keep the portable profile path stable across the rebrand.
 const profileRoot = macBundle ? path.join(app.getPath('appData'), 'EQL Map Tools') : flatpak ? app.getPath('appData') : portableRoot;
-const data = path.join(profileRoot, 'EQLogTools-data');
+const integration = appImage ? appImagePaths(app.getPath('home'), process.env.XDG_DATA_HOME) : null;
+if (integration) app.commandLine.appendSwitch('class', integration.id);
+const data = (integration && appImage === integration.image && readInstallProfile(integration)) || path.join(profileRoot, 'EQLogTools-data');
 const appPage = path.join(app.getAppPath(), 'EQLogTools.html');
 const atlasUrl='eql-atlas://local/norrath-atlas.html?embedded=1';
+
+function isWaypointCommand(command) {
+  return /^\/waypoint -?\d{1,11}(?:\.\d{1,4})?(?:, -?\d{1,11}(?:\.\d{1,4})?){1,2}$/.test(command) && !/[\r\n]/.test(command);
+}
 
 function installAtlasProtocol() {
   protocol.handle('eql-atlas',request=>{
@@ -106,7 +113,7 @@ function createWindow() {
     webPreferences: {
       contextIsolation: true, sandbox: true, nodeIntegration: false,
       preload: path.join(__dirname, 'preload.cjs'),
-      additionalArguments: [`--eql-version=${app.getVersion()}`],
+      additionalArguments: [`--eql-version=${app.getVersion()}`, ...(integration ? ['--eql-appimage'] : [])],
       backgroundThrottling: false,
     },
   });
@@ -126,6 +133,7 @@ function createWindow() {
     dialog.showErrorBox(app.getName(), 'Could not open the bundled page. Try downloading a fresh copy.');
     app.quit();
   });
+  return win;
 }
 
 try {
@@ -154,6 +162,31 @@ else {
   app.whenReady().then(() => {
     if (mac) Menu.setApplicationMenu(Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }]));
     installAtlasProtocol();
+    let installingAppImage = false;
+    async function offerAppImageInstall(win, firstLaunch = false) {
+      if (installingAppImage) return null;
+      installingAppImage = true;
+      try {
+        const replace = appImage !== integration.image && !!readInstallProfile(integration);
+        const current = appImage === integration.image;
+        const action = firstLaunch ? (replace ? 'Move and replace' : 'Move and add to menu') : current ? 'Add launcher' : replace ? 'Replace installed copy' : 'Install AppImage';
+        const choice = await dialog.showMessageBox(win, {
+          type: 'question', title: 'Add EQL Map Tools to the app menu?', message: `${action}?`,
+          detail: `App: ${integration.image}\nAn app-menu icon will be added for this user. Your existing profile stays in place.${firstLaunch?' The downloaded AppImage is removed only after installation succeeds.':' The original download stays in place.'}`,
+          buttons: [firstLaunch?'Keep portable':'Cancel', action], defaultId: 0, cancelId: 0,
+        });
+        if (choice.response !== 1) return null;
+        const result = await installAppImage({ source: appImage, paths: integration, profile: data, replace, move: firstLaunch,
+          version: app.getVersion(), icon: path.join(__dirname, '../web/icons/icon-512.png') });
+        return { message: `Added EQL Map Tools to the app menu.${firstLaunch && !result.moved?' The original download was left in place.':''} Close this window before opening it from the menu.` };
+      } catch (error) {
+        return { message: `Could not add EQL Map Tools to the app menu: ${error.message}` };
+      } finally { installingAppImage = false; }
+    }
+    ipcMain.handle('appimage:install', async event => {
+      if (!integration || event.senderFrame !== event.sender.mainFrame || event.senderFrame.url !== pathToFileURL(appPage).href) throw Error('AppImage installation is unavailable.');
+      return offerAppImageInstall(BrowserWindow.fromWebContents(event.sender));
+    });
     ipcMain.handle('updates:latest', async event => {
       if (event.senderFrame !== event.sender.mainFrame || event.senderFrame.url !== pathToFileURL(appPage).href) throw Error('Invalid update request');
       const response = await fetch('https://api.github.com/repos/andrewfblack/EQL-Map-Tools/releases/latest', {
@@ -169,11 +202,21 @@ else {
           typeof phrase !== 'string' || !/^[\p{L}\d][\p{L}\d '’.,!?-]{0,119}$/u.test(phrase)) throw Error('Invalid quest reply');
       clipboard.writeText(phrase);
     });
+    ipcMain.handle('waypoint:copy', (event, command) => {
+      if (event.senderFrame !== event.sender.mainFrame || event.senderFrame.url !== pathToFileURL(appPage).href ||
+          typeof command !== 'string' || !isWaypointCommand(command)) throw Error('Invalid waypoint command');
+      clipboard.writeText(command);
+    });
     installWikiImageReader();
     session.defaultSession.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*'] }, (request, done) => {
       done({ cancel: !wikiUrl(request.url) });
     });
-    createWindow();
+    const win = createWindow();
+    if (integration) void claimAppImagePrompt({source:appImage, paths:integration, version:app.getVersion()}).then(async show => {
+      if (!show || win.isDestroyed()) return;
+      const result = await offerAppImageInstall(win, true);
+      if (result && !win.isDestroyed()) await dialog.showMessageBox(win, {message:result.message, buttons:['OK']});
+    }).catch(error => console.warn('Could not offer AppImage installation:', error.message));
   });
   app.on('window-all-closed', () => app.quit());
 }

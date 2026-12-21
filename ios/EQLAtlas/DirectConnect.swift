@@ -1,37 +1,6 @@
 import Foundation
 import Security
 
-/// A parsed desktop pairing link, e.g. `http://192.168.1.5:51234/#3f2a91b0c4`.
-struct PairingTarget: Equatable {
-    let origin: String
-    let code: String
-
-    static func parse(_ text: String) -> PairingTarget? {
-        let parts = text.split(whereSeparator: { $0.isWhitespace }).map(String.init)
-        if parts.count == 2, let code = Self.code(from: parts[1]) {
-            return Self.hosted(parts[0]).map { PairingTarget(origin: $0, code: code) }
-        }
-        guard let code = Self.code(from: text) else { return nil }
-        return Self.hosted(text).map { PairingTarget(origin: $0, code: code) }
-    }
-
-    private static func code(from text: String) -> String? {
-        let candidate = text.split(separator: "#").last.map(String.init) ?? text
-        let trimmed = candidate.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        return trimmed.range(of: "^[0-9a-f]{10}$", options: .regularExpression) != nil ? trimmed : nil
-    }
-
-    private static func hosted(_ text: String) -> String? {
-        let raw = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        let url = URL(string: raw) ?? URL(string: "http://\(raw)")
-        guard let url, let scheme = url.scheme, scheme == "http" || scheme == "https",
-              let host = url.host, !host.isEmpty, url.user == nil, url.password == nil else { return nil }
-        var origin = "\(scheme)://\(host)"
-        if let port = url.port { origin += ":\(port)" }
-        return origin
-    }
-}
-
 /// Stores the bearer token in the Keychain and the desktop origin beside it.
 enum PairingStore {
     private static let service = "io.github.andrewfblack.EQLMapTools.direct-connect"
@@ -61,9 +30,10 @@ enum PairingStore {
             kSecMatchLimit as String: kSecMatchLimitOne
         ]
         var item: CFTypeRef?
-        guard SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess,
-              let data = item as? Data else { return nil }
-        return String(data: data, encoding: .utf8)
+        if SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess, let data = item as? Data {
+            return String(data: data, encoding: .utf8)
+        }
+        return nil
     }
 
     private static func write(_ account: String, _ value: String?) {
@@ -76,11 +46,11 @@ enum PairingStore {
             var fields = base
             fields[kSecValueData as String] = data
             fields[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
-            var status = SecItemAdd(fields as CFDictionary, nil)
-            if status == errSecDuplicateItem {
-                status = SecItemUpdate(base as CFDictionary, [kSecValueData as String: data] as CFDictionary)
+            if SecItemAdd(fields as CFDictionary, nil) == errSecDuplicateItem {
+                SecItemUpdate(base as CFDictionary, [kSecValueData as String: data] as CFDictionary)
             }
-            if status != errSecSuccess { UserDefaults.standard.set(value, forKey: "\(originKey).\(account)") }
+            // Never claim a pairing succeeded if the bearer token couldn't be saved securely.
+            UserDefaults.standard.removeObject(forKey: "\(originKey).\(account)")
         } else {
             SecItemDelete(base as CFDictionary)
             UserDefaults.standard.removeObject(forKey: "\(originKey).\(account)")
@@ -101,7 +71,7 @@ struct DirectMap: Decodable, Identifiable {
 /// Direct Connect client. Pairing is permanent until revoked on the PC.
 @MainActor
 final class DirectConnectModel: ObservableObject {
-    @Published private(set) var isPaired = PairingStore.token != nil
+    @Published private(set) var isPaired = PairingStore.origin != nil && PairingStore.token != nil
     @Published private(set) var pairing = false
     @Published private(set) var busy = false
     @Published private(set) var sessions: [DirectSession] = []
@@ -119,6 +89,7 @@ final class DirectConnectModel: ObservableObject {
     var missingSpellExports: [DirectExportSummary] { (exportCatalog ?? []).filter { $0.category == .missingSpells } }
 
     func pair(_ text: String) async {
+        guard !pairing else { return }
         guard let target = PairingTarget.parse(text) else {
             lastError = "Enter the pairing link shown on the PC, or its address and code."
             return
@@ -136,20 +107,23 @@ final class DirectConnectModel: ObservableObject {
             guard let token = payload?["token"] as? String, token.range(of: "^[a-f0-9]{64}$", options: .regularExpression) != nil else {
                 throw DirectError.rejected("The desktop returned an unexpected pairing response.")
             }
-            PairingStore.origin = target.origin
             PairingStore.token = token
+            guard PairingStore.token == token else {
+                throw DirectError.rejected("The pairing couldn’t be saved on this device. Revoke this attempt on the PC and try again.")
+            }
+            PairingStore.origin = target.origin
             isPaired = true
             await refresh()
         } catch let error as DirectError {
             lastError = error.description
         } catch {
-            lastError = "Could not reach the desktop: \(error.localizedDescription)"
+            lastError = "Could not reach the desktop. Keep Direct Connect open, check that both devices are on the same network, and allow Local Network access for EQL Atlas in iOS Settings. (\(error.localizedDescription))"
         }
     }
 
     func refresh() async {
         await perform { origin in
-            _ = try await call("\(origin)/api/home")
+            _ = try await call("\(origin)/api/home", timeout: 8)
             sessions = try await fetch([DirectSession].self, endpoint: "sessions", origin: origin)
             journal = try await fetchJournal(origin: origin, character: journal?.character)
         }
@@ -363,7 +337,7 @@ final class DirectConnectModel: ObservableObject {
         busy = true
         defer { busy = false }
         if let origin = PairingStore.origin, PairingStore.token != nil {
-            _ = try? await call("\(origin)/api/disconnect", method: "POST")
+            _ = try? await call("\(origin)/api/disconnect", method: "POST", timeout: 3)
         }
         clearPairing()
         lastError = nil

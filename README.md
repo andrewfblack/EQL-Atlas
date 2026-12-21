@@ -33,6 +33,21 @@ Enable `/log on` in EverQuest Legends to track:
 
 Review recorded sessions or import older logs to explore past activity.
 
+### Contribute loot observations to EQL Wiki
+
+In **Session Dashboard → Event log**, select **Loot** and choose **Check EQL Wiki**
+on a recorded item. The tool checks whether the item page is missing or its
+**Drops From** section has no content. If it finds a gap, review and copy the
+draft, then open the item's wiki discussion editor and submit it there under
+your own account. A lookup sends the item title, not your log. The draft may
+include the logged zone and quantity but does not infer which NPC dropped the item.
+
+### Copy an in-game waypoint
+
+Select a point on a zone map or choose an exit in a route and click **Copy /waypoint**.
+Paste the command into EverQuest Legends chat while in the indicated zone. Use a
+user pin for an arbitrary spot. The tool copies the command but never sends it to the game.
+
 Chat history starts with the most recent part of the selected log. **Load older chat** expands the searchable history up to 4,000 messages. Older messages never trigger alerts. The app doesn't save a separate chat archive or send messages to a speech service; read-aloud requires a local voice provided by your device.
 
 **Chat → Tells** groups incoming and outgoing private messages by player. New incoming tells earn unread badges even if notifications are off; opening a conversation clears its badge. Unread counts reset when you reopen or change the watched log. Use **Open conversation** on a tell notification to jump to that thread, or **Copy reply command** to paste a `/tell` into the game and finish your message yourself.
@@ -71,10 +86,10 @@ Native builds target **Apple Silicon** (`arm64`) and **Intel** (`x64`). They inc
 
 ### Linux Flatpak
 
-Install the `.flatpak` bundle from a release that provides one, or build it locally. For example, with version 0.6.1:
+Install the `.flatpak` bundle from a release that provides one, or build it locally. For example, with version 0.6.2:
 
 ```sh
-flatpak install --user ./EQLMapTools-linux-x64-0.6.1.flatpak
+flatpak install --user ./EQLMapTools-linux-x64-0.6.2.flatpak
 flatpak run io.github.andrewfblack.EQLMapTools
 ```
 

@@ -76,6 +76,15 @@ chmod +x EQLMapTools-linux-x64.AppImage
 
 If FUSE is unavailable, use `./EQLMapTools-linux-x64.AppImage --appimage-extract-and-run` or the Linux ZIP. The AppImage copies the example themes to `EQLogTools-data/themes` on its first run. Select that folder in **Settings → Appearance** to use or customize them.
 
+When you first open a downloaded AppImage version, choose **Move and add to menu**
+or **Keep portable**. A confirmed move removes the downloaded file only after
+the installed copy and launcher are ready. In **Help**, choose **Install AppImage to app menu** to copy the file to
+`~/Applications/EQLMapTools.AppImage` and add a launcher and icon for your Linux
+user. Close the original window before relaunching from the menu. The original
+profile stays where it is; keep the `EQLogTools-data` folder even if you move
+the downloaded AppImage. To update, open a newer AppImage and choose **Move and
+replace**, or use the action in Help to keep an extra copy of the download.
+
 ## ZIP (Windows or Linux)
 
 1. Extract the entire ZIP to a writable folder. Don’t launch it from inside the archive.

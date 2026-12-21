@@ -135,6 +135,11 @@ pairing code. On the device, use **Scan QR code** or paste the pairing link
 paired until you revoke it — pairing does not expire, and it survives a restart of the
 desktop app (pairs are stored in `EQLogTools-data/direct-connect-pairs.json`).
 
+If the PC shows a different address or port after restarting Direct Connect,
+choose **Forget pairing** in Companion and scan a new code. Check both devices
+are on the same network and **Local Network** access is enabled for EQL Atlas
+in iOS Settings. The app permits local HTTP only for Direct Connect's private IPv4 ranges.
+
 **Working now:** QR/manual pairing, session history, and the quest journal.
 In **Companion → Quest Journal**, pick a character to browse its journal. For the
 character whose log is active on the PC, you can add quests, change status, edit
