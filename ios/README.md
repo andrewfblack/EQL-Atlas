@@ -57,16 +57,63 @@ The app needs no special entitlements (no push, no keychain groups), so the prof
 defaults are enough. The Info.plist declares the camera prompt, the local-network
 prompt and `NSAllowsLocalNetworking`, which is what the Direct Connect companion needs.
 
-For a signed build CI produces itself, add these secrets and an `exportArchive` step:
+### TestFlight
+
+CI can build and upload a signed App Store IPA automatically.
+
+**Already set up:**
+
+- Signing key + CSR generated at `~/EQL iOS Signing/` (**outside the repo** — never
+  commit `ios-dist.key`). The CSR is `ios-dist.csr`; the key is unencrypted with `600`
+  perms, so add a passphrase (`openssl rsa -aes256 -in ios-dist.key`) before export if
+  you want one.
+- The `ios-release` GitHub environment exists and only `main` may use it.
+- The `TestFlight (signed)` job in `.github/workflows/ios.yml`: syncs versions from
+  `package.json`, runs the tests, signs with a manual Apple Distribution identity and
+  provisioning profile, archives, exports an `app-store` IPA, uploads it as the
+  `EQLAtlas-testflight-ipa` artifact, and pushes it to App Store Connect.
+
+**Still needs your Apple login** (developer.apple.com / appstoreconnect.apple.com):
+
+| # | Step | Where |
+| --- | --- | --- |
+| 1 | Register the App ID `io.github.andrewfblack.EQLMapTools.iOS`. No capabilities needed. | *Identifiers* → **+** → App IDs → App |
+| 2 | Create an **Apple Distribution** certificate (not "Apple Development") and upload `~/EQL iOS Signing/ios-dist.csr`. Download the `.cer`. | *Certificates* → **+** |
+| 3 | Export the cert + `ios-dist.key` as a `.p12` (see below). | your machine |
+| 4 | Create an **App Store** provisioning profile for that App ID and the cert from step 2. No device UDIDs needed. Download the `.mobileprovision`. | *Profiles* → **+** → *Distribution* → App Store |
+| 5 | Create the app record. Bundle ID from step 1, name **EQL Atlas**. | App Store Connect → *My Apps* → **+** |
+| 6 | Create an **App Store Connect API key** with **App Manager**. The notarization key is **Developer** role and cannot upload builds. Save the Key ID, Issuer ID and `.p8`. | App Store Connect → *Users and Access* → *Integrations* |
+| 7 | Fill in **Beta App Review** info and **App Privacy** (*Data not collected*). External testers need this; internal testers do not. | App Store Connect → *TestFlight* |
+
+```sh
+cd "$HOME/EQL iOS Signing"
+openssl x509 -inform DER -in ios-dist.cer -out ios-dist.pem
+openssl pkcs12 -export -inkey ios-dist.key -in ios-dist.pem -out ios-dist.p12 -name "Apple Distribution"
+base64 -w0 ios-dist.p12 | tr -d '\n'          # IOS_DISTRIBUTION_CERTIFICATE_BASE64
+base64 -w0 *.mobileprovision | tr -d '\n'     # IOS_PROVISIONING_PROFILE_BASE64
+```
+
+Add these to **Settings → Environments → `ios-release` → Environment secrets**:
 
 | Secret | Value |
 | --- | --- |
-| `IOS_CERTIFICATE_BASE64` | Base64 of a `.p12` with an **Apple Development** or **Ad Hoc** certificate and private key |
-| `IOS_CERTIFICATE_PASSWORD` | Password for the `.p12` |
-| `IOS_PROVISIONING_PROFILE_BASE64` | Base64 of the `.mobileprovision` for `io.github.andrewfblack.EQLMapTools.iOS` |
+| `IOS_DISTRIBUTION_CERTIFICATE_BASE64` | Base64 of the `.p12` |
+| `IOS_DISTRIBUTION_CERTIFICATE_PASSWORD` | the `.p12` export password |
+| `IOS_PROVISIONING_PROFILE_BASE64` | Base64 of the `.mobileprovision` |
+| `IOS_TEAM_ID` | 10-char Team ID (developer.apple.com → *Membership*) |
+| `ASC_KEY_ID` | App Store Connect API Key ID |
+| `ASC_ISSUER_ID` | the Issuer ID UUID |
+| `ASC_KEY_BASE64` | the `.p8` private key |
 
-The profile must include the iPad's UDID for development/ad-hoc distribution. That is
-the same signing pattern the macOS notarization job already uses.
+Then **Actions → Build EQL Atlas for iOS → Run workflow**, tick
+**Build a signed App Store IPA and upload it to TestFlight**. The job uses the same
+temporary-keychain pattern as the macOS notarization job and deletes its signing
+material afterwards. `ITSAppUsesNonExemptEncryption` is already `false`, so the export
+compliance question is answered automatically.
+
+`xcrun altool` does the upload. If that CLI is unavailable on the runner, the signed
+`EQLAtlas-testflight.ipa` is already uploaded as the `EQLAtlas-testflight-ipa` workflow
+artifact — drag it into **Transporter** on a Mac to finish the upload.
 
 ## Direct Connect companion
 

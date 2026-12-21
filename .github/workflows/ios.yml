@@ -1,6 +1,11 @@
 name: Build EQL Atlas for iOS
 on:
   workflow_dispatch:
+    inputs:
+      publish_testflight:
+        description: Build a signed App Store IPA and upload it to TestFlight
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -19,6 +24,7 @@ concurrency:
 jobs:
   build:
     name: iOS (compile check)
+    if: ${{ !inputs.publish_testflight }}
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
@@ -88,3 +94,148 @@ jobs:
           path: ${{ runner.temp }}/EQLAtlas-sideload.ipa
           if-no-files-found: error
           compression-level: 6
+  testflight:
+    name: TestFlight (signed)
+    if: ${{ inputs.publish_testflight && github.ref == 'refs/heads/main' }}
+    runs-on: macos-15
+    environment: ios-release
+    concurrency:
+      group: ios-release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - run: node --test desktop/*.test.cjs web/*.test.mjs
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Bundle Atlas tiles and zone overviews
+        run: ./ios/prepare-resources.sh
+      - name: Sync versions from package.json
+        run: |
+          set -euo pipefail
+          version=$(node -p 'require("./package.json").version')
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $version" ios/EQLAtlas/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $GITHUB_RUN_NUMBER" ios/EQLAtlas/Info.plist
+          echo "version=$version build=$GITHUB_RUN_NUMBER"
+      - name: Generate Xcode project
+        working-directory: ios
+        run: xcodegen generate
+      - name: Import signing material
+        env:
+          IOS_DISTRIBUTION_CERTIFICATE_BASE64: ${{ secrets.IOS_DISTRIBUTION_CERTIFICATE_BASE64 }}
+          IOS_DISTRIBUTION_CERTIFICATE_PASSWORD: ${{ secrets.IOS_DISTRIBUTION_CERTIFICATE_PASSWORD }}
+          IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+        run: |
+          set -euo pipefail
+          : "${IOS_DISTRIBUTION_CERTIFICATE_BASE64:?Set IOS_DISTRIBUTION_CERTIFICATE_BASE64 in the ios-release environment}"
+          : "${IOS_DISTRIBUTION_CERTIFICATE_PASSWORD:?Set IOS_DISTRIBUTION_CERTIFICATE_PASSWORD in the ios-release environment}"
+          : "${IOS_PROVISIONING_PROFILE_BASE64:?Set IOS_PROVISIONING_PROFILE_BASE64 in the ios-release environment}"
+          umask 077
+          work="$RUNNER_TEMP/ios-sign"; mkdir -p "$work"
+          keychain="$work/signing.keychain-db"
+          profile="$work/profile.mobileprovision"
+          printf '%s' "$IOS_DISTRIBUTION_CERTIFICATE_BASE64" | base64 -D > "$work/signing.p12"
+          printf '%s' "$IOS_PROVISIONING_PROFILE_BASE64" | base64 -D > "$profile"
+          password=$(openssl rand -hex 32)
+          printf '::add-mask::%s\n' "$password"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 3600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          if ! security import "$work/signing.p12" -k "$keychain" -P "$IOS_DISTRIBUTION_CERTIFICATE_PASSWORD" -T /usr/bin/codesign; then
+            # Some Keychain versions reject OpenSSL 3's PKCS#12 encoding; import the parts instead.
+            openssl_bin="$(brew --prefix openssl@3)/bin/openssl"
+            "$openssl_bin" pkcs12 -in "$work/signing.p12" -passin env:IOS_DISTRIBUTION_CERTIFICATE_PASSWORD -clcerts -nokeys -out "$work/cert.pem"
+            "$openssl_bin" x509 -in "$work/cert.pem" -outform DER -out "$work/cert.cer"
+            "$openssl_bin" pkcs12 -in "$work/signing.p12" -passin env:IOS_DISTRIBUTION_CERTIFICATE_PASSWORD -nocerts -noenc \
+              | "$openssl_bin" rsa -traditional -out "$work/key.pem"
+            security import "$work/cert.cer" -k "$keychain" -t cert -f x509
+            security import "$work/key.pem" -k "$keychain" -t priv -f openssl -T /usr/bin/codesign
+            rm -f "$work/key.pem"
+          fi
+          security list-keychains -d user -s "$keychain" "$HOME/Library/Keychains/login.keychain-db"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$keychain" > /dev/null
+          security find-identity -v -p codesigning "$keychain" | grep -q 'Apple Distribution:'
+          identity=$(security find-identity -v -p codesigning "$keychain" | sed -n 's/.*"\(Apple Distribution: .*\)"/\1/p' | head -1)
+          test -n "$identity"
+          /usr/libexec/PlistBuddy -c 'Print :UUID' <(security cms -D -i "$profile") > /dev/null 2>&1 || true
+          security cms -D -i "$profile" > "$work/profile.plist"
+          uuid=$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$work/profile.plist")
+          name=$(/usr/libexec/PlistBuddy -c 'Print :Name' "$work/profile.plist")
+          bundle=$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:application-identifier' "$work/profile.plist")
+          test "${bundle#*.}" = "io.github.andrewfblack.EQLMapTools.iOS"
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          cp "$profile" "$HOME/Library/MobileDevice/Provisioning Profiles/$uuid.mobileprovision"
+          echo "SIGNING_IDENTITY=$identity" >> "$GITHUB_ENV"
+          echo "PROFILE_NAME=$name" >> "$GITHUB_ENV"
+          echo "SIGNING_WORK=$work" >> "$GITHUB_ENV"
+          echo "profile: $name ($uuid) for $bundle"
+          unset IOS_DISTRIBUTION_CERTIFICATE_BASE64 IOS_DISTRIBUTION_CERTIFICATE_PASSWORD IOS_PROVISIONING_PROFILE_BASE64
+          rm -f "$work/signing.p12"
+      - name: Archive and export an App Store IPA
+        env:
+          IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          : "${IOS_TEAM_ID:?Set IOS_TEAM_ID in the ios-release environment}"
+          work="$SIGNING_WORK"
+          xcodebuild -project ios/EQLAtlas.xcodeproj -scheme EQLAtlas -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/EQLAtlas.xcarchive" \
+            DEVELOPMENT_TEAM="$IOS_TEAM_ID" CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY="$SIGNING_IDENTITY" PROVISIONING_PROFILE_SPECIFIER="$PROFILE_NAME" \
+            archive
+          cat > "$work/exportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store</string>
+            <key>teamID</key><string>$IOS_TEAM_ID</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>signingCertificate</key><string>Apple Distribution</string>
+            <key>uploadSymbols</key><true/>
+            <key>provisioningProfiles</key>
+            <dict><key>io.github.andrewfblack.EQLMapTools.iOS</key><string>$PROFILE_NAME</string></dict>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/EQLAtlas.xcarchive" \
+            -exportOptionsPlist "$work/exportOptions.plist" -exportPath "$RUNNER_TEMP/export"
+          ipa="$RUNNER_TEMP/export/EQLAtlas.ipa"
+          test -s "$ipa"
+          codesign -d --verbose=2 "$RUNNER_TEMP/EQLAtlas.xcarchive/Products/Applications/EQLAtlas.app" 2>&1 | grep -E 'Authority|TeamIdentifier'
+          echo "IPA=$(basename "$ipa")" >> "$GITHUB_ENV"
+          echo "IPA_PATH=$ipa" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EQLAtlas-testflight-ipa
+          path: ${{ runner.temp }}/export/EQLAtlas.ipa
+          if-no-files-found: error
+          compression-level: 6
+      - name: Upload to App Store Connect
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_BASE64: ${{ secrets.ASC_KEY_BASE64 }}
+        run: |
+          set -euo pipefail
+          : "${ASC_KEY_ID:?Set ASC_KEY_ID in the ios-release environment (App Manager role)}"
+          : "${ASC_ISSUER_ID:?Set ASC_ISSUER_ID in the ios-release environment}"
+          : "${ASC_KEY_BASE64:?Set ASC_KEY_BASE64 in the ios-release environment}"
+          umask 077
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          printf '%s' "$ASC_KEY_BASE64" | base64 -D > "$HOME/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8"
+          {
+            echo "### EQL Atlas for iOS"
+            echo
+            echo "- IPA artifact: \`EQLAtlas-testflight-ipa\` (\`$IPA\`)"
+            echo "- If the CLI upload is unavailable, drag that IPA into **Transporter** on a Mac."
+          } >> "$GITHUB_STEP_SUMMARY"
+          xcrun altool --upload-app -f "$IPA_PATH" -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+      - name: Clean up signing material
+        if: always()
+        run: |
+          security delete-keychain "$SIGNING_WORK/signing.keychain-db" 2>/dev/null || true
+          rm -rf -- "${SIGNING_WORK:-/nonexistent}"
+          rm -rf -- "$HOME/.appstoreconnect/private_keys"
