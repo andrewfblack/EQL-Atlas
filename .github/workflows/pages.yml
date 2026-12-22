@@ -1,4 +1,4 @@
-name: EQL Map Tools GitHub Pages
+name: EQL Atlas GitHub Pages
 on:
   workflow_dispatch:
 permissions:
@@ -20,7 +20,6 @@ jobs:
         with:
           node-version: '22'
       - uses: actions/configure-pages@v5
-      - run: npm ci --ignore-scripts
       - run: sudo apt-get update && sudo apt-get install -y imagemagick
       - id: build
         env:

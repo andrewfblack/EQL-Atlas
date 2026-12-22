@@ -1,9 +1,9 @@
 {
   "id": "./",
-  "name": "EQL Map Tools",
-  "short_name": "EQL Maps",
-  "description": "EverQuest Legends maps and local log tools",
-  "start_url": "./app.html",
+  "name": "EQL Atlas",
+  "short_name": "EQL Atlas",
+  "description": "EverQuest Legends maps and travel routes",
+  "start_url": "./maps/world/norrath-atlas.html",
   "scope": "./",
   "display": "standalone",
   "theme_color": "#192228",

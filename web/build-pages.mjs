@@ -1,12 +1,11 @@
 import { copyFile, mkdir, mkdtemp, readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import {createHash} from 'node:crypto';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {readZoneExits} from './zone-exits.mjs';
-import {bundledHTML} from './line-pack.mjs';
-import {buildPaintedAtlas} from './painted-atlas.mjs';
+import {writeWebLineMaps} from './line-pack.mjs';
+import {buildPaintedAtlas,readZoneNames} from './painted-atlas.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
 const [destination=join(root,'dist/pages'),source=join(root,'pages-maps')]=process.argv.slice(2);
@@ -44,26 +43,7 @@ if (process.env.REQUIRE_PAGES_MAPS==='1' && !records.length) throw Error('No app
 // Never copy game folders, installed profiles, raw logs, or entire dist directories.
 await mkdir(out,{recursive:true});
 const target=await mkdtemp(join(out,'.build-'));
-const repo=process.env.GITHUB_REPOSITORY || '';
-// Embed the two shipped themes so the installed app can restore them offline.
-const themePackages={};
-for (const [id,image] of [['moonlit','assets/moonrise.svg'],['sunlit','assets/sunrise.svg']]) {
-  const dir=join(root,'themes',id);
-  themePackages[id]={'theme.json':await readFile(join(dir,'theme.json'),'utf8'),[image]:await readFile(join(dir,image),'utf8')};
-}
-const releases=/^[\w.-]+\/[\w.-]+$/.test(repo)?`<meta name="portable-releases" content="https://github.com/${repo}/releases">`:'';
-const template=(await bundledHTML(join(target,'maps','lines'))).replace(/<link rel="icon" href="data:[^"]+">/,`<link rel="icon" href="./favicon.ico">
-${[16,32,48,64].map(size=>`<link rel="icon" type="image/png" sizes="${size}x${size}" href="./icons/favicon-${size}.png">`).join('\n')}
-<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">`).replace('<!-- pages-install-metadata -->',()=>`<link rel="manifest" href="./manifest.webmanifest">
-<meta name="theme-color" content="#192228">
-<script type="application/json" id="builtInThemes">${JSON.stringify(themePackages).replaceAll('<','\\u003c')}</script>
-${releases}`);
-const {version}=JSON.parse(await readFile(join(root,'package.json'),'utf8'));
-// Pages can ship fixes between numbered desktop releases.
-const build=createHash('sha256').update(template).update(await readFile(join(root,'web/sw.js'))).digest('hex').slice(0,12);
-const app=template.replace('<meta name="theme-color"',`<meta name="app-version" content="${version}">\n<meta name="app-build" content="${build}">\n<meta name="theme-color"`)
-  .replace('<!-- outdoor-atlas-link -->',records.length?'<a href="./maps/world/" target="_blank" rel="noopener">Norrath Atlas</a>':'');
-if (app===template) throw Error('Missing Pages version metadata');
+const lineZones=await writeWebLineMaps(join(target,'maps','lines'));
 await mkdir(join(target,'icons'));
 const overviews=new Map();
 const priority=file=>/-overview\.png$/.test(file)?2:/-entrance\.png$/.test(file)?1:0;
@@ -91,8 +71,12 @@ const links=[...exits.values()].flat().filter(({from,to})=>available.has(from) &
 await Promise.all([
   writeFile(join(target,'maps/exits.json'),JSON.stringify(links)),
   copyFile(join(root,'web/index.html'),join(target,'index.html')),
-  writeFile(join(target,'app.html'),app),writeFile(join(target,'.nojekyll'),''),
-  writeFile(join(target,'version.json'),JSON.stringify({version,build})),
+  copyFile(join(root,'web/index.html'),join(target,'app.html')),
+  copyFile(join(root,'web/zone.html'),join(target,'zone.html')),
+  copyFile(join(root,'web/zone.mjs'),join(target,'zone.mjs')),
+  writeFile(join(target,'.nojekyll'),''),
+  writeFile(join(target,'maps/line-zones.json'),JSON.stringify(lineZones)),
+  readZoneNames().then(names=>writeFile(join(target,'maps/zone-names.json'),JSON.stringify(Object.fromEntries(names)))),
   writeFile(join(target,'maps/catalog.json'),JSON.stringify(records.map(r=>r.entry))),
   copyFile(join(root,'web/sw.js'),join(target,'sw.js')),
   copyFile(join(root,'web/manifest.webmanifest'),join(target,'manifest.webmanifest')),
@@ -100,5 +84,5 @@ await Promise.all([
   ...['favicon-16','favicon-32','favicon-48','favicon-64','apple-touch-icon','icon-192','icon-512','maskable-192','maskable-512'].map(name=>copyFile(join(root,`web/icons/${name}.png`),join(target,`icons/${name}.png`))),
   ...records.map(({entry,png})=>copyFile(png,join(target,'maps',entry.file))),
 ]);
-console.log(`Built ${records.length} online color maps and app shell at ${target}`);
+console.log(`Built EQL Atlas with ${records.length} color maps and ${lineZones.length} line maps at ${target}`);
 if (process.env.GITHUB_OUTPUT) await writeFile(process.env.GITHUB_OUTPUT,`site=${target}\n`,{flag:'a'});

@@ -478,10 +478,13 @@
       homeLink.textContent = 'Back to zone map';
       homeLink.href = '#';
       homeLink.onclick = function (event) { event.preventDefault(); notifyApp({type:'eql-atlas-close'}); };
-    } else if (location.pathname.includes('/maps/world/')) homeLink.href = '../../app.html';
+    } else if (location.pathname.includes('/maps/world/')) {
+      homeLink.href = '../../zone.html';
+      homeLink.textContent = 'Zone maps';
+    }
 
     function appZoneUrl(zoneId) {
-      if (location.pathname.indexOf('/maps/world') !== -1) return '../../app.html?zone=' + encodeURIComponent(zoneId);
+      if (location.pathname.indexOf('/maps/world') !== -1) return '../../zone.html?zone=' + encodeURIComponent(zoneId);
       return '../EQLogTools.html?zone=' + encodeURIComponent(zoneId);
     }
 

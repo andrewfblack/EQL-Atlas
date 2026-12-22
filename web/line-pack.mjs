@@ -51,6 +51,21 @@ export async function bundledHTML(webFolder) {
   return html.replace('<!-- built-in-line-maps -->',()=>`<script type="application/json" id="builtInMaps">${data}</script>`);
 }
 
+export async function writeWebLineMaps(folder) {
+  await mkdir(folder,{recursive:true});
+  const zones=[];
+  for (const file of (await readdir(directory)).sort()) {
+    if (!/^[a-z][a-z0-9]*\.gz$/.test(file)) continue;
+    const zone=file.slice(0,-3);
+    const layers=JSON.parse(gunzipSync(await readFile(join(directory,file))));
+    if (!layers.length || layers.some(text=>!/^L /m.test(text) || /^P /m.test(text))) throw Error(`Invalid clean pack: ${zone}`);
+    await writeFile(join(folder,`${zone}.json`),JSON.stringify(layers));
+    zones.push(zone);
+  }
+  if (!zones.length) throw Error('Missing line maps');
+  return zones;
+}
+
 if (process.argv[1]===fileURLToPath(import.meta.url)) {
   if (process.argv[2]) await packLines(process.argv[2]);
   await mkdir(join(root,'dist'),{recursive:true});

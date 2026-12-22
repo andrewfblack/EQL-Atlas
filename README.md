@@ -1,8 +1,10 @@
-# EQL Map Tools
+# EQL Atlas
 
 Maps, quest tracking, and character tools for **EverQuest Legends**.
 
-[Open the web app](https://andrewfblack.github.io/EQL-Map-Tools/) · [Download the desktop app](https://github.com/andrewfblack/EQL-Map-Tools/releases/latest) · [Roadmap](ROADMAP.md)
+[Open EQL Atlas](https://andrewfblack.github.io/EQL-Atlas/) · [Legacy desktop releases](https://github.com/andrewfblack/EQL-Atlas/releases) · [Roadmap](ROADMAP.md)
+
+The public site opens the interactive Norrath atlas, with route planning and hosted zone maps. Log tools and desktop downloads are not part of the website. The documentation below also covers the older EQL Map Tools app.
 
 ## Web
 

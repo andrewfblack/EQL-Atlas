@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zone maps · EQL Atlas</title>
+  <link rel="icon" href="./favicon.ico">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #10141b; color: #ecf2ef; font: 16px/1.55 system-ui, sans-serif; }
+    main { max-width: 76rem; margin: auto; padding: 1rem; }
+    a { color: #a4dce9; }
+    h1 { color: #f0dfaf; font: 600 1.8rem Georgia, serif; }
+    .controls { display: flex; flex-wrap: wrap; gap: .8rem 1rem; align-items: end; }
+    label { display: grid; gap: .2rem; }
+    select, button { font: inherit; max-width: 90vw; padding: .35rem .5rem; color: inherit; background: #1c272e; border: 1px solid #5f717a; border-radius: .35rem; }
+    #map { max-height: 72dvh; overflow: auto; background: #151e25; border: 1px solid #36444a; border-radius: .4rem; }
+    #map img, #map svg { display: block; height: auto; }
+    ul { display: flex; flex-wrap: wrap; column-gap: 2rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <a href="./maps/world/norrath-atlas.html">← Norrath atlas</a>
+    <h1 id="heading">Zone maps</h1>
+    <div class="controls">
+      <label>Zone <select id="zone" disabled></select></label>
+      <label>Map <select id="style" disabled></select></label>
+      <div aria-label="Zoom controls"><button type="button" id="minus" aria-label="Zoom out">−</button> <button type="button" id="fit">Fit</button> <button type="button" id="plus" aria-label="Zoom in">+</button></div>
+    </div>
+    <p id="status" role="status">Loading map directory…</p>
+    <div id="map" tabindex="0" aria-label="Scrollable zone map"></div>
+    <section id="connections" hidden><h2>Connected zones</h2><ul id="exits"></ul></section>
+  </main>
+  <script type="module" src="./zone.mjs"></script>
+</body>
+</html>

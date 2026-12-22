@@ -3,83 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#10161b">
-  <meta name="description" content="Explore EverQuest Legends maps, find quest rewards, and plan routes through Norrath with EQL Map Tools.">
-  <title>EQL Map Tools · EverQuest Legends</title>
+  <title>EQL Atlas</title>
   <link rel="icon" href="./favicon.ico">
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
-  <link rel="manifest" href="./manifest.webmanifest">
   <script>
-    // Existing installations may still launch the original site root.
-    if (matchMedia('(display-mode: standalone), (display-mode: window-controls-overlay)').matches || navigator.standalone) location.replace('./app.html');
+    const zone = new URLSearchParams(location.search).get('zone');
+    location.replace(zone ? './zone.html?zone=' + encodeURIComponent(zone) : './maps/world/norrath-atlas.html');
   </script>
-  <style>
-    :root { color-scheme:dark; font:16px/1.6 system-ui,sans-serif; background:#10161b; color:#eaf0f4; --gold:#eec878 }
-    * { box-sizing:border-box }
-    body { margin:0; min-height:100svh; display:grid; place-items:center; padding:clamp(20px,5vw,64px); background:radial-gradient(ellipse at top,#203d50,transparent 73%) }
-    main { width:min(100%,42rem); text-align:center }
-    img { width:clamp(80px,15vw,110px); height:auto; filter:drop-shadow(0 8px 16px #0005) }
-    h1,h2,p { margin:0 }
-    h1 { font:600 clamp(2.25rem,7vw,4rem)/1.15 Georgia,serif; color:var(--gold); margin:.4rem 0 1rem }
-    p { color:#c4d2db; text-wrap:pretty }
-    .intro { font-size:1.1rem; max-width:36rem; margin:auto }
-    section { margin:2rem 0; padding:1.25rem; background:#19252e; border:1px solid #3a505e; border-radius:12px }
-    h2 { font-size:1.15rem; margin-bottom:.4rem }
-    details { margin-top:1rem; text-align:left }
-    summary { color:var(--gold); cursor:pointer; font-weight:600; text-align:center }
-    ol { padding-left:1.4rem; margin-bottom:0; color:#c4d2db }
-    li { margin-top:1rem }
-    strong,li::marker { color:#eaf0f4 }
-    kbd { background:#10161b; border:1px solid #496375; border-radius:4px; padding:.1rem .4rem; color:var(--gold) }
-    pre { background:#10161b; color:#eaf0f4; border-radius:6px; padding:.75rem; margin:.5rem 0; white-space:pre-wrap; overflow-wrap:anywhere; font-size:.9rem }
-    a { color:#96def4; text-underline-offset:4px }
-    a:focus-visible { outline:3px solid white; outline-offset:5px }
-    .launch { display:inline-flex; align-items:center; justify-content:center; gap:1rem; min-width:min(100%,15rem); background:var(--gold); padding:.85rem 1.8rem; color:#161d22; border-radius:8px; font-size:1.15rem; font-weight:700; text-decoration:none }
-    .launch:hover { background:#ffdb93 }
-    footer { margin-top:1.5rem; font-size:.9rem }
-  </style>
 </head>
 <body>
-  <main>
-    <img src="./icons/icon-192.png" width="192" height="192" alt="">
-    <h1>EQL Map Tools</h1>
-    <p class="intro">Explore EverQuest Legends with interactive maps of Norrath. Plan a route between zones, find NPCs and merchants, or search for quests by reward.</p>
-    <section aria-labelledby="setup">
-      <h2 id="setup">In-game setup</h2>
-      <p>Browse maps without setup, or use five hotbar macros to update your position as you move in the installed web app or desktop app.</p>
-      <details>
-        <summary>Set up movement tracking and exports</summary>
-        <ol>
-          <li><strong>Enable logging.</strong> Type <code>/log on</code> in EverQuest Legends. In EQL Map Tools, open Settings, select your game folder, and choose your character log.</li>
-          <li><strong>Create a dedicated hotbar.</strong> Place five macros in order: Forward, Back, Left, Right, and Output. Enter each command on its own line.</li>
-          <li><strong>Forward, Left, and Right:</strong> Create three separate macros with these same two lines:
-            <pre><code>/loc
-/doability Sense Heading</code></pre>
-          </li>
-          <li><strong>Back:</strong> Add an inventory export so moving backward also refreshes your inventory snapshot.
-            <pre><code>/loc
-/doability Sense Heading
-/outputfile inventory</code></pre>
-          </li>
-          <li><strong>Bind the first four hotbar slots.</strong> In the game’s key settings, keep your normal movement bindings and also assign these keys to the hotbar:
-            <ul>
-              <li>Slot 1 · Forward — <kbd>W</kbd></li>
-              <li>Slot 2 · Back — <kbd>S</kbd></li>
-              <li>Slot 3 · Left — <kbd>A</kbd></li>
-              <li>Slot 4 · Right — <kbd>D</kbd></li>
-            </ul>
-            Each movement keypress now logs your position for the map.
-          </li>
-          <li><strong>Output:</strong> Bind slot 5 to a key of your choice. Press it whenever you want to refresh faction standings, known spells, and missing spells.
-            <pre><code>/outputfile faction
-/outputfile spellbook
-/outputfile missingspells</code></pre>
-          </li>
-        </ol>
-      </details>
-    </section>
-    <a class="launch" href="./app.html">Load App <span aria-hidden="true">→</span></a>
-    <footer><a href="https://github.com/andrewfblack/EQL-Map-Tools/releases/latest">Download for Windows or Linux</a></footer>
-  </main>
+  <h1>EQL Atlas</h1>
+  <p><a href="./maps/world/norrath-atlas.html">Open the Norrath atlas</a> · <a href="./zone.html">Browse zone maps</a></p>
 </body>
 </html>

@@ -85,7 +85,7 @@ const cities=[
   ['Erudin',['erudnext','erudnint']], ['Guk',['guktop','gukbottom']]
 ];
 
-async function readZoneNames() {
+export async function readZoneNames() {
   const app=await readFile(new URL('../EQLogTools.html',import.meta.url),'utf8');
   const names=new Map();
   for (const table of ['names','zoneDisplayNames']) {
@@ -174,8 +174,10 @@ export async function buildPaintedAtlas(target,overviews,exits) {
   await writeFile(join(dir,'classic.html'),template.replace('/* atlas-data */',()=>`window.ATLAS=${data};`));
 
   await Promise.all([
-    ...['norrath-atlas.html','norrath-atlas-32k.dzi','norrath-atlas-labels.json','zone-exits.json']
+    ...['norrath-atlas-32k.dzi','norrath-atlas-labels.json','zone-exits.json']
       .map(file=>copyFile(new URL(file,import.meta.url),join(dir,file))),
+    readFile(new URL('./norrath-atlas.html',import.meta.url),'utf8').then(source=>writeFile(join(dir,'norrath-atlas.html'),source.replace('</head>',
+      '<link rel="manifest" href="../../manifest.webmanifest">\n<link rel="icon" href="../../favicon.ico">\n</head>'))),
     cp(new URL('./norrath-atlas-32k_files/',import.meta.url),join(dir,'norrath-atlas-32k_files'),{recursive:true}),
     cp(new URL('./vendor/openseadragon/',import.meta.url),join(dir,'vendor','openseadragon'),{recursive:true}),
     writeFile(join(dir,'index.html'),'<!doctype html><meta http-equiv="refresh" content="0; url=norrath-atlas.html"><a href="norrath-atlas.html">Norrath Atlas</a>'),
